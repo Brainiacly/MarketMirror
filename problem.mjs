@@ -1,0 +1,3 @@
+// /problem.mjs
+import {apiURL,API_ORIGIN} from "./config.mjs";
+const form=document.querySelector('#problem');form.addEventListener('submit',async e=>{e.preventDefault();const out=document.querySelector('#out');try{const response=await fetch(apiURL('/api/problem'),{...(API_ORIGIN?{credentials:'omit',signal:AbortSignal.timeout(30000)}:{}),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(form)))});if(!response.ok)throw Error();out.textContent='Thank you. Your report was submitted.';form.reset();}catch{out.textContent='Could not submit. Please try again.';}});

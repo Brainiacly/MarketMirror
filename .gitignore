@@ -1,0 +1,46 @@
+node_modules/
+.env
+.env.*
+*.pem
+*.key
+*.log
+*.zip
+.DS_Store
+Thumbs.db
+
+# Local-only launchers and exported source/log dumps
+*.[pP][sS]1
+[Cc]ontent*.txt
+[Pp]asted text*.txt
+.local/
+*.bak
+*.old
+*.tar
+*.tar.gz
+
+# Never publish private server or generated data
+/runtime/
+/backups/
+/market-transfer/
+/database.sql
+*.sql
+*.sql.gz
+*.dump
+*.sqlite*
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.p12
+*.pfx
+.venv/
+__pycache__/
+
+# Case-insensitive source dumps
+[Cc][Oo][Nn][Tt][Ee][Nn][Tt]*.[Tt][Xx][Tt]
+
+# Local account notes and lock files
+Note account.txt
+*.lock
+
+/public-release/

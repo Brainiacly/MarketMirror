@@ -1,0 +1,6 @@
+{
+  "name": "market-mirror-frontend",
+  "private": true,
+  "engines": {"node": ">=22.16.0 <23"},
+  "scripts": {"test": "node --test tests/*.test.mjs"}
+}
