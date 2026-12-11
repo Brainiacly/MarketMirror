@@ -1,0 +1,11 @@
+/* /footer-brand.css */
+@media screen {
+ body { padding-bottom: max(40px, calc(40px + env(safe-area-inset-bottom))) !important; }
+ footer.persistent-footer { box-sizing:border-box; position:fixed; inset:auto 0 0; z-index:100; min-height:36px; margin:0; padding:4px 12px calc(4px + env(safe-area-inset-bottom)); display:flex; align-items:center; justify-content:flex-end; flex-wrap:nowrap; gap:clamp(8px,2vw,22px); white-space:nowrap; font-size:.75rem; line-height:1.2; background:#101b20; color:#f4f6f6; border:0; border-top:1px solid #55ba65; overflow-x:auto; }
+ .persistent-footer .footer-name { margin-right:auto; font-weight:700; }
+ .persistent-footer a { color:#e4f9e8; min-height:24px; display:inline-flex; align-items:center; flex-shrink:0; text-decoration:underline; }
+ .persistent-footer a:focus-visible { outline:2px solid #a3ffb0; outline-offset:2px; }
+ .brand-symbol,.section-emblem { object-fit:contain; border-radius:0; box-shadow:none; }
+ @media(max-width:620px){.persistent-footer .footer-note{display:none;} footer.persistent-footer{padding-inline:6px;gap:8px;font-size:.69rem;}}
+}
+@media print {footer.persistent-footer{display:none;}}
