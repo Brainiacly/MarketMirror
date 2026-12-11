@@ -1,0 +1,7 @@
+/* /problem-layout.css */
+.problem-page { width: min(100% - 2rem, 42rem); max-width: 42rem; margin: 2rem auto; }
+.problem-page #problem { display: grid; gap: 1rem; max-width: 100%; }
+.problem-page #problem label { display: grid; gap: .4rem; min-width: 0; }
+.problem-page #problem select { width: min(100%, 18rem); }
+.problem-page #problem textarea { box-sizing: border-box; width: 100%; min-height: 9rem; height: 9rem; resize: vertical; }
+.problem-page #problem button { justify-self: start; width: auto; }
