@@ -70,7 +70,7 @@ export async function initialize(env, api = request) {
   periodYears?.addEventListener('change',changePeriod);periodMonths?.addEventListener('change',changePeriod);
   function limitsForSelection(){
     const f=form.elements;
-    return comparisonOptions?.[f.city.value]?.middle?.[String(f.term.value || '30')] || {};
+    return comparisonOptions?.[f.city.value]?.[f.price_tier?.value || 'middle']?.[String(f.term.value || '30')] || {};
   }
   function durationLabel(n){const y=Math.floor(n/12),m=n%12;return [y?`${y} ${y===1?'year':'years'}`:'',m?`${m} ${m===1?'month':'months'}`:''].filter(Boolean).join(', ');}
   function endDate(start,n){const [y,m]=start.split('-').map(Number),index=y*12+m-1+n;return `${Math.floor(index/12)}-${String(index%12+1).padStart(2,'0')}`;}
@@ -98,7 +98,7 @@ export async function initialize(env, api = request) {
     persist();
   }
   if(dateInfo){
-    for(const key of ['city','term','year'])form.elements[key]?.addEventListener('change',()=>updateDateOptions());
+    for(const key of ['city','term','year','price_tier'])form.elements[key]?.addEventListener('change',()=>updateDateOptions());
     form.elements.years.addEventListener('change',()=>updateDateOptions());
   }
   function validDates(){
@@ -112,8 +112,9 @@ export async function initialize(env, api = request) {
   function showPage(report, focus=false) {
     if (!reportPage) return;
     const open=Boolean(report && result);
-    for (const id of ['compare','learn','data','feedbackPanel']) if ($(id)) $(id).hidden=open;
+    for (const id of ['compare','learn','data']) if ($(id)) $(id).hidden=open;
     const intro=document.querySelector?.('.comparison-intro'); if(intro) intro.hidden=open;
+    if ($('feedbackPanel')) $('feedbackPanel').hidden=!open;
     $('results').hidden=!open;
     const compareLink=$('compareLink'), resultsLink=$('resultsLink');
     if(compareLink){if(open)compareLink.removeAttribute('aria-current');else compareLink.setAttribute('aria-current','page');}
@@ -252,6 +253,7 @@ export async function initialize(env, api = request) {
   });
   $('reset').addEventListener('click', () => {
     for (const key of [...Object.keys(fields),'loan','term']) form.elements[key].value = '';
+    if(form.elements.price_tier)form.elements.price_tier.value='middle';
     refreshAmounts();updateDateOptions();persist();
   });
   function download(rows, filename) {
