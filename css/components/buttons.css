@@ -1,0 +1,103 @@
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 20px;
+  font: 700 .95rem var(--font);
+  text-decoration: none;
+  white-space: nowrap;
+  border-radius: 8px;
+  border: 2px solid var(--blue);
+  cursor: pointer;
+}
+
+.btn-primary {
+  color: #fff;
+  background: var(--blue);
+}
+
+.btn-primary:hover {
+  background: var(--blue-dark);
+  border-color: var(--blue-dark);
+}
+
+.btn-secondary {
+  color: var(--blue);
+  background: #fff;
+}
+
+.btn-secondary:hover {
+  background: var(--surface-blue);
+}
+
+.btn-danger {
+  color: var(--red);
+  background: #fff;
+  border-color: var(--red);
+}
+
+.btn-danger:hover {
+  background: #fbeaea;
+}
+
+.btn:disabled,
+.btn[aria-disabled=true] {
+  color: #7d8a97;
+  background: #e9eef3;
+  border-color: #c5ced8;
+  cursor: not-allowed;
+}
+
+.actions {
+  display: grid;
+  gap: 10px;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  font: 700 .95rem var(--font);
+  color: var(--blue);
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: var(--surface-blue);
+}
+
+.icon-btn:disabled {
+  color: #a5b0bb;
+  cursor: not-allowed;
+  background: #f3f5f7;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 4px;
+  font: 600 .85rem var(--font);
+  color: var(--blue);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+
+.link-btn:disabled {
+  color: #9aa6b2;
+  text-decoration: none;
+  cursor: default;
+}

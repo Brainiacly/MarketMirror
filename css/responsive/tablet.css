@@ -1,0 +1,80 @@
+@media (min-width: 600px) {
+  .content {
+    padding: 24px 24px 40px;
+    gap: 24px;
+  }
+
+  .card {
+    padding: 24px;
+  }
+
+  .notice-strip {
+    padding-left: 24px;
+  }
+
+  .page-title {
+    font-size: 1.05rem;
+  }
+
+  .fields.two,
+  .fields.four {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  .btn {
+    width: auto;
+    min-width: 14rem;
+  }
+
+  .segmented {
+    grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  }
+
+  .segmented button,
+  .segmented button:last-child:nth-child(odd) {
+    grid-column: auto;
+  }
+
+  .segmented[role=group] {
+    display: inline-grid;
+    grid-template-columns: repeat(2, 9rem);
+  }
+
+  .toolbar {
+    grid-template-columns: 2fr 1fr;
+    align-items: end;
+  }
+
+  .segmented.categories {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .segmented.categories button {
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .site-footer .footer-note {
+    display: inline;
+    flex-basis: auto;
+    margin-right: auto;
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+}

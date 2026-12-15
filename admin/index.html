@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Dashboard | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard" aria-current="page"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data.html" title="Data management"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data management</span></a><a href="models.html" title="Model management"><span class="icon" aria-hidden="true">◈</span><span class="label">Model management</span></a><a href="tests.html" title="System tests"><span class="icon" aria-hidden="true">✓</span><span class="label">System tests</span></a><a href="recovery.html" title="Backup &amp; recovery"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup &amp; recovery</span></a><a href="alerts.html" title="Alerts &amp; logs"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts &amp; logs</span></a><a href="settings.html" title="Settings &amp; security"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings &amp; security</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Dashboard</h1><p>System conditions at a glance. Select a card to open its section.</p></div><div class="cards"><a class="stat warn" href="models.html"><span class="stat-label">Approved model</span><strong>None approved</strong></a><a class="stat neutral" href="models.html"><span class="stat-label">Candidates to review</span><strong>0</strong></a><a class="stat ok" href="alerts.html"><span class="stat-label">Open alerts</span><strong>0</strong></a><a class="stat ok" href="data.html"><span class="stat-label">Held data revisions</span><strong>0</strong></a><a class="stat neutral" href="data.html"><span class="stat-label">Published data</span><strong>Not yet</strong></a><a class="stat neutral" href="data.html"><span class="stat-label">Last scheduled check</span><strong>Not yet</strong></a><a class="stat neutral" href="tests.html"><span class="stat-label">Latest system tests</span><strong>No runs yet</strong></a><a class="stat neutral" href="settings.html#notices"><span class="stat-label">Scheduled maintenance</span><strong>None</strong></a></div><section class="card"><div class="card-head"><h2>Operations</h2><p>Update data downloads and checks every source, backs up the database and republishes the data. Train model creates a candidate; the approved model stays in use until you review and approve it.</p></div><div class="actions"><form method="post" action="#" data-week="4" data-action="job/update"><button class="btn btn-primary">Update data</button></form><form method="post" action="#" data-week="4" data-action="job/train"><button class="btn btn-secondary">Train model</button></form></div></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

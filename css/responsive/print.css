@@ -1,0 +1,31 @@
+@media print {
+  body {
+    display: block;
+    height: auto;
+    overflow: visible;
+    background: #fff;
+  }
+
+  .site-header,
+  .site-footer,
+  .actions,
+  .segmented,
+  .no-print,
+  dialog {
+    display: none !important;
+  }
+
+  .frame {
+    overflow: visible;
+  }
+
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
+  }
+
+  .table-wrap {
+    max-height: none;
+    overflow: visible;
+  }
+}

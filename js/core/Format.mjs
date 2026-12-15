@@ -1,0 +1,51 @@
+const MONTHS = Object.freeze(["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]);
+const ISO_DATE = /(?<![\w-])(\d{4})-(0[1-9]|1[0-2])(?:-(0[1-9]|[12]\d|3[01])(?:[T ]([01]\d|2[0-3]):([0-5]\d)(?::([0-5]\d)(?:\.\d+)?)?(Z|[+-]\d{2}:\d{2})?)?)?(?![\w-])/g;
+
+export class Format {
+  static get MONTHS() {
+    return MONTHS;
+  }
+
+  static isMonth(value) {
+    return /^\d{4}-\d{2}/.test(String(value));
+  }
+
+  static monthName(value) {
+    if (!Format.isMonth(value)) return String(value ?? "");
+    return `${MONTHS[Number(String(value).slice(5, 7)) - 1]} ${String(value).slice(0, 4)}`;
+  }
+
+  static shortMonth(value) {
+    if (!Format.isMonth(value)) return String(value ?? "");
+    return `${MONTHS[Number(String(value).slice(5, 7)) - 1].slice(0, 3)} ${String(value).slice(0, 4)}`;
+  }
+
+  static money(amount) {
+    if (!Number.isFinite(amount)) return "—";
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
+  }
+
+  static compactMoney(amount) {
+    if (!Number.isFinite(amount)) return "—";
+    if (Math.abs(amount) >= 1e6) return `$${(amount / 1e6).toFixed(Math.abs(amount) >= 1e7 ? 0 : 1)}M`;
+    if (Math.abs(amount) >= 1e3) return `$${Math.round(amount / 1e3)}K`;
+    return `$${Math.round(amount)}`;
+  }
+
+  static percent(value, digits = 2) {
+    return Number.isFinite(value) ? `${(value * 100).toFixed(digits)}%` : "—";
+  }
+
+  static plural(count, word) {
+    return `${count} ${word}${count === 1 ? "" : "s"}`;
+  }
+
+  static displayDates(value) {
+    return String(value ?? "Not recorded").replace(ISO_DATE, (_, year, month, day, hour, minute, second, zone) => {
+      const date = MONTHS[Number(month) - 1] + (day ? ` ${Number(day)},` : "") + ` ${year}`;
+      if (!hour) return date;
+      const h = Number(hour);
+      return `${date} at ${h % 12 || 12}:${minute}${second ? `:${second}` : ""}${h < 12 ? " AM" : " PM"}${zone ? ` ${zone === "Z" ? "UTC" : zone}` : ""}`;
+    });
+  }
+}

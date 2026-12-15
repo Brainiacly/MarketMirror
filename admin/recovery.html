@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backup &amp;amp; recovery | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data.html" title="Data management"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data management</span></a><a href="models.html" title="Model management"><span class="icon" aria-hidden="true">◈</span><span class="label">Model management</span></a><a href="tests.html" title="System tests"><span class="icon" aria-hidden="true">✓</span><span class="label">System tests</span></a><a href="recovery.html" title="Backup &amp; recovery" aria-current="page"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup &amp; recovery</span></a><a href="alerts.html" title="Alerts &amp; logs"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts &amp; logs</span></a><a href="settings.html" title="Settings &amp; security"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings &amp; security</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Backup &amp;amp; recovery</h1><p>The database is backed up before every data load and kept for 90 days.</p></div><section class="card" id="backups"><div class="card-head"><h2>Database backups</h2></div><p>No backups yet.</p><div class="actions"><form method="post" action="#" data-week="4" data-action="recovery/backup"><button class="btn btn-secondary">Create backup</button></form></div></section><section class="card"><div class="card-head"><h2>Restore a backup</h2><p>Restoring replaces the current database. Your password and a current code are required.</p></div><form method="post" action="#" data-week="4" data-action="recovery/restore" data-confirm-title="Restore this backup?" data-confirm="The current database is replaced by the backup." data-confirm-action="Restore backup" data-danger><label class="field"><span class="field-label">Backup to restore</span><select name="backup" required><option value="">No backups yet</option></select></label><div class="fields two"><label class="field"><span class="field-label">Your password</span><input name="password" type="password" autocomplete="current-password" required></label><label class="field"><span class="field-label">Your authenticator or recovery code</span><input name="code" autocomplete="one-time-code" required maxlength="14"></label></div><button class="btn btn-danger">Restore backup</button></form></section><section class="card"><div class="card-head"><h2>Previous approved models</h2></div><p>No previous models can be restored.</p></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

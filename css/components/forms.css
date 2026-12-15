@@ -1,0 +1,179 @@
+.fields {
+  display: grid;
+  gap: 18px;
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  font-weight: 650;
+  font-size: .95rem;
+}
+
+.field-label .grow {
+  flex: 1;
+}
+
+.field > legend {
+  padding: 0;
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  height: var(--control-h);
+  padding: 0 12px;
+  font: 500 1rem var(--font);
+  color: var(--text);
+  background: #fff;
+  border: 1px solid var(--control-line);
+  border-radius: 8px;
+}
+
+textarea {
+  height: auto;
+  min-height: 9rem;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+input[aria-invalid=true],
+select[aria-invalid=true] {
+  border: 2px solid var(--red);
+}
+
+.field-msg {
+  min-height: 1.2em;
+  font-size: .85rem;
+  color: var(--muted);
+}
+
+.field-msg.error {
+  color: var(--red);
+  font-weight: 600;
+}
+
+.source {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 8px;
+  font-size: .75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  color: var(--muted);
+  background: var(--surface-grey);
+  border: 1px solid var(--line);
+}
+
+.source.user {
+  color: #fff;
+  background: var(--green);
+  border-color: var(--green);
+}
+
+.value-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.value-row input {
+  flex: 1;
+}
+
+.groups {
+  display: grid;
+  gap: 12px;
+}
+
+.group {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface-grey);
+}
+
+.group > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 16px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  color: var(--navy);
+}
+
+.group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.group > summary::after {
+  content: "Show";
+  font-size: .85rem;
+  font-weight: 600;
+  color: var(--blue);
+}
+
+.group[open] > summary::after {
+  content: "Hide";
+}
+
+.group > summary .summary-note {
+  margin-left: auto;
+  font-size: .8rem;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.group-body {
+  display: grid;
+  gap: 18px;
+  padding: 4px 16px 18px;
+  background: #fff;
+  border-top: 1px solid var(--line);
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+
+.value-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+}
+
+.category[hidden] {
+  display: none;
+}
+
+.category .group-body {
+  padding: 8px 0 0;
+  border-top: 0;
+  background: none;
+}
+
+.field-msg:empty {
+  display: none;
+}

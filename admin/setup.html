@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>First sign-in setup | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="no-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><a class="btn btn-secondary" href="../index.html">Return to Market Mirror</a></div>
+</header>
+<div class="frame">
+
+<main id="main" tabindex="-1"><div class="content">
+<section class="card narrow"><div class="card-head"><h1>First sign-in setup</h1><p>Welcome. Choose your own password and set up your authenticator. This replaces your temporary password.</p></div><form method="post" action="#" data-week="4" data-action="login/setup" class="stack"><h2>1. Choose your password</h2><div class="fields two"><label class="field"><span class="field-label">New password (at least 15 characters)</span><input name="new" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label><label class="field"><span class="field-label">Type it again</span><input name="confirm" type="password" autocomplete="new-password" minlength="15" maxlength="256" required></label></div><h2>2. Add Market Mirror to your authenticator app</h2><p>In Microsoft Authenticator, Google Authenticator or a similar app, add an account and choose to enter a setup key. On this phone you can use the link instead.</p><dl class="facts"><dt>Setup key</dt><dd>—</dd></dl><h2>3. Confirm with a code</h2><label class="field"><span class="field-label">6-digit code from the app</span><input name="code" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required></label><div class="actions"><button class="btn btn-primary">Finish setup</button></div></form></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

@@ -1,0 +1,64 @@
+.toolbar {
+  display: grid;
+  gap: 12px;
+}
+
+.topic-group {
+  display: grid;
+  gap: 10px;
+}
+
+.topic-group h2 {
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.term {
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--blue);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.term > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 8px 14px;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.term > summary::-webkit-details-marker {
+  display: none;
+}
+
+.term > summary::after {
+  content: "+";
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+}
+
+.term[open] > summary::after {
+  content: "−";
+}
+
+.term-body {
+  display: grid;
+  gap: 8px;
+  padding: 0 14px 14px;
+}
+
+.term-body .meta {
+  font-size: .8rem;
+  color: var(--muted);
+}

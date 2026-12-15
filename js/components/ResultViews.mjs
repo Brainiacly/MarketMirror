@@ -1,0 +1,143 @@
+import { Html } from "../core/Html.mjs";
+import { Format } from "../core/Format.mjs";
+
+const LOANS = Object.freeze({ conventional: "Conventional", fha: "FHA", va: "VA" });
+const ASSUMPTION_ROWS = Object.freeze([
+  ["Home price", "home", (v) => Format.money(v)],
+  ["Mortgage rate", "rate", (v) => `${(v * (v < 1 ? 100 : 1)).toFixed(2)}%`],
+  ["Monthly rent", "rent", (v) => Format.money(v)],
+  ["Closing costs", "closing", (v) => Format.percent(v)],
+  ["Selling costs", "selling", (v) => Format.percent(v)],
+  ["Property tax (yearly)", "tax", (v) => Format.percent(v)],
+  ["Upkeep (yearly)", "maintenance", (v) => Format.percent(v)],
+  ["Home insurance (yearly)", "insurance", (v) => Format.money(v)],
+  ["Renters insurance (yearly)", "renter_insurance", (v) => Format.money(v)]
+]);
+const OVERRIDES = Object.freeze({ home: "price_override", rent: "rent_override", rate: "rate_override" });
+
+export class ResultViews {
+  static LOANS = LOANS;
+
+  static SOURCES = Object.freeze({
+    home: "Zillow Home Value Index (middle price level)",
+    home_lower: "Zillow Home Value Index (lower price level)",
+    home_upper: "Zillow Home Value Index (upper price level)",
+    rent: "Zillow Observed Rent Index",
+    rate30: "Freddie Mac 30-year mortgage rate (FRED)",
+    rate15: "Freddie Mac 15-year mortgage rate (FRED)",
+    cpi: "Consumer Price Index, U.S. Bureau of Labor Statistics (FRED)",
+    stock: "Stock market total returns, Robert Shiller (Yale)",
+    fhfa: "FHFA House Price Index (earlier home values)"
+  });
+
+  static EXPLANATION = "Both paths start with the same cash and spend the same amount each month. Whichever path costs less invests the difference. "
+    + "This is a hypothetical outcome under the assumptions shown, not a recommendation. Dollar amounts are nominal.";
+
+  static #difference(a, b) {
+    return Number.isFinite(a) && Number.isFinite(b) ? a - b : NaN;
+  }
+
+  static #last(result) {
+    return (result.monthly?.length ? result.monthly : result.yearly).at(-1);
+  }
+
+  static context(result) {
+    const s = result.scenario;
+    return `${s.city} · ${Format.monthName(result.comparison_start)} to ${Format.monthName(result.data_through)} · ${Format.money(s.cash)} available cash · `
+      + `${LOANS[s.loan] ?? s.loan} ${s.term}-year loan · ${s.price_tier || "middle"} price level`;
+  }
+
+  static outcome(result) {
+    const { buy, rent } = result.final;
+    if (!Number.isFinite(buy) || !Number.isFinite(rent)) return "Which path ended ahead";
+    if (buy === rent) return "Both paths ended even";
+    return `${buy > rent ? "Buying" : "Renting and investing"} ended ahead`;
+  }
+
+  static metrics(result) {
+    const end = ResultViews.#last(result);
+    const equity = end.equity ?? ResultViews.#difference(result.final.home, result.final.loan);
+    const invested = end.buyer_investment ?? Math.max(0, ResultViews.#difference(result.final.buy, equity));
+    const gap = Math.abs(ResultViews.#difference(result.final.buy, result.final.rent));
+    return `<div class="metric buy"><span class="label">Buying: ending wealth</span><span class="value">${Format.money(result.final.buy)}</span>`
+      + `<span class="detail">Home equity after selling costs ${Format.money(equity)} + investments ${Format.money(invested)}</span></div>`
+      + `<div class="metric rent"><span class="label">Renting and investing: ending wealth</span><span class="value">${Format.money(result.final.rent)}</span>`
+      + '<span class="detail">Investment portfolio</span></div>'
+      + `<div class="metric"><span class="label">Difference</span><span class="value">${Format.money(gap)}</span>`
+      + `<span class="detail">${ResultViews.outcome(result)}</span></div>`;
+  }
+
+  static notices(result) {
+    const counts = result.coverage_counts || {};
+    const out = (result.warnings || []).map((warning) => `<div class="message warn" role="note">${Html.escape(warning)}</div>`);
+    if (counts.Estimated || counts.Forecast) {
+      const parts = [];
+      if (counts.Estimated) parts.push(`${counts.Estimated} month${counts.Estimated === 1 ? "" : "s"} use estimated historical values`);
+      if (counts.Forecast) parts.push(`${counts.Forecast} month${counts.Forecast === 1 ? "" : "s"} use forecasts`);
+      out.push(`<div class="message warn" role="note">This comparison includes estimates or forecasts: ${Html.escape(parts.join(" and "))}. They are labeled in the graphs and tables. <a href="learn.html#labels">What do the labels mean?</a></div>`);
+    }
+    return out.join("");
+  }
+
+  static sideBySide(first, second) {
+    const row = (label, get) => [label, get(first), get(second)];
+    return Html.table("Two scenarios side by side", [{ title: "" }, { title: "Scenario 1 (pinned)" }, { title: "Scenario 2" }], [
+      row("Period", (r) => `${Format.monthName(r.comparison_start)} to ${Format.monthName(r.data_through)}`),
+      row("Available cash", (r) => Format.money(r.scenario.cash)),
+      row("Loan", (r) => `${LOANS[r.scenario.loan] ?? r.scenario.loan} ${r.scenario.term}-year`),
+      row("Home price level", (r) => r.scenario.price_tier || "middle"),
+      row("Monthly mortgage payment", (r) => Format.money(r.mortgage_payment)),
+      row("Buying: ending wealth", (r) => Format.money(r.final.buy)),
+      row("Renting and investing: ending wealth", (r) => Format.money(r.final.rent)),
+      row("Result", (r) => r.summary)
+    ]);
+  }
+
+  static costFacts(result) {
+    const facts = [
+      ["Monthly mortgage payment (principal and interest)", Format.money(result.mortgage_payment)],
+      ["Closing costs", Format.money(result.closing_cost)],
+      ["Down payment", Format.money(result.down_payment)],
+      ["Total mortgage interest", Format.money(result.interest)],
+      ["Home value at the end", Format.money(result.final.home)],
+      ["Mortgage still owed at the end", Format.money(result.final.loan)]
+    ];
+    if (result.upfront_fee) facts.splice(3, 0, ["Loan fee added to the loan", Format.money(result.upfront_fee)]);
+    return `<dl class="facts">${facts.map(([key, value]) => `<dt>${Html.escape(key)}</dt><dd>${Html.escape(value)}</dd>`).join("")}</dl>`;
+  }
+
+  static sourceList(result) {
+    const order = Object.keys(ResultViews.SOURCES);
+    const items = [...(result.sources || [])]
+      .sort((a, b) => order.indexOf(a.key) - order.indexOf(b.key))
+      .map((source) => `<li>${Html.escape(ResultViews.SOURCES[source.key] ?? source.key)}, downloaded ${Html.escape(Format.monthName(String(source.retrieved_at).slice(0, 7)))}</li>`);
+    return items.length ? `<ul class="plain">${items.join("")}</ul>` : '<p class="note">Data sources are listed once market data is connected.</p>';
+  }
+
+  static assumptions(result) {
+    const defaults = result.defaults || {};
+    const scenario = result.scenario || {};
+    return Html.table("Assumptions used", [{ title: "Assumption" }, { title: "Value", num: true }, { title: "Type" }], ASSUMPTION_ROWS.map(([label, key, format]) => {
+      const user = scenario[OVERRIDES[key] ?? key];
+      const value = user ?? defaults[key];
+      return [Html.escape(label), Html.escape(Number.isFinite(value) ? format(value) : "—"), Html.tag(user != null ? "User-entered" : "System value")];
+    }), { raw: true });
+  }
+
+  static yearlyTable(result) {
+    const ahead = (y) => (!Number.isFinite(y.buy) || !Number.isFinite(y.rent) ? "—" : y.buy > y.rent ? "Buying" : y.buy < y.rent ? "Renting" : "Even");
+    return Html.table("Value of each path by year", [{ title: "Year" }, { title: "Month ending" }, { title: "Buying", num: true }, { title: "Renting and investing", num: true }, { title: "Ahead" }, { title: "Figures" }],
+      result.yearly.map((y) => [Html.escape(y.year), Html.escape(Format.monthName(y.month)), Format.money(y.buy), Format.money(y.rent), ahead(y), Html.tag(y.label)]), { raw: true });
+  }
+
+  static reportPreview(result) {
+    return `<h3>Market Mirror comparison report</h3><p>${Html.escape(ResultViews.context(result))}</p>`
+      + `<p class="headline">${Html.escape(result.summary)}</p><div class="metrics">${ResultViews.metrics(result)}</div>${ResultViews.notices(result)}`
+      + `<h3>Inputs and assumptions</h3><div class="table-wrap">${ResultViews.assumptions(result)}</div>`
+      + `<h3>Upfront costs and financing</h3>${ResultViews.costFacts(result)}`
+      + `<h3>Value of each path by year</h3><div class="table-wrap">${ResultViews.yearlyTable(result)}</div>`
+      + `<h3>Data sources</h3>${ResultViews.sourceList(result)}`
+      + `<h3>How to read this report</h3><p>${Html.escape(ResultViews.EXPLANATION)}</p><p class="note">${Html.escape(result.notice)}</p>`
+      + '<p class="note">Market Mirror is an educational simulator. It does not provide financial advice and cannot guarantee future results.</p>';
+  }
+}

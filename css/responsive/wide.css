@@ -1,0 +1,9 @@
+@media (min-width: 1360px) {
+  .brand span {
+    position: static;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+  }
+}

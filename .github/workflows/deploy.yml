@@ -1,0 +1,56 @@
+name: Test and deploy Market Mirror
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: market-mirror-pages-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Run page tests
+        run: npm test
+      - name: Prepare only public browser assets
+        run: |
+          set -euo pipefail
+          mkdir -p public-release
+          cp -- *.html public-release/
+          cp -r -- admin css js assets public-release/
+          touch public-release/.nojekyll
+          test -f public-release/index.html
+          test -f public-release/admin/index.html
+          test -f public-release/css/main.css
+          test -f public-release/css/base/variables.css
+          test -f public-release/js/core/PublicPage.mjs
+          test -f public-release/css/admin.css
+      - name: Upload tested Pages artifact
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: public-release
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

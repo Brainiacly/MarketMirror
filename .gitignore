@@ -1,0 +1,9 @@
+node_modules/
+public-release/
+.DS_Store
+Thumbs.db
+.env
+.env.*
+*.env
+.venv/
+__pycache__/

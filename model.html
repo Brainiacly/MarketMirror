@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Model & data | Market Mirror</title>
+<link rel="icon" type="image/png" href="assets/brand.png">
+<link rel="stylesheet" href="css/main.css">
+<script type="module" src="js/pages/ModelPage.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="header-top">
+<div class="header-bar">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">Model &amp; data</h1>
+<button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
+</div>
+<nav id="siteNav" class="site-nav" aria-label="Main">
+<a href="index.html">Compare</a>
+<a href="results.html" data-results-link hidden>Results</a>
+<a href="learn.html">Learn</a>
+<a href="model.html" aria-current="page">Model &amp; data</a>
+<a href="help.html">Help</a>
+<a href="status.html">Status</a>
+</nav>
+</div>
+</header>
+<main id="main" class="frame" tabindex="-1">
+<div class="content">
+<section class="card">
+<div class="segmented" role="tablist" aria-label="Model and data topics" id="modelTabs"><button type="button" role="tab" id="tab-sources" aria-controls="sources" aria-selected="false">Data sources</button><button type="button" role="tab" id="tab-forecasting" aria-controls="forecasting" aria-selected="false">Forecasting model</button><button type="button" role="tab" id="tab-calculations" aria-controls="calculations" aria-selected="false">Calculations</button><button type="button" role="tab" id="tab-quality" aria-controls="quality" aria-selected="false">Data quality</button><button type="button" role="tab" id="tab-limitations" aria-controls="limitations" aria-selected="false">Limitations</button></div>
+<div class="tab-panel" id="sources" role="tabpanel" aria-labelledby="tab-sources">
+<h2>Data sources</h2>
+<p>Market Mirror uses public data from these organizations. The server downloads it each month and checks it before use.</p>
+<ul class="plain">
+<li><strong>Zillow</strong>: typical home values for lower, middle and upper price levels (Zillow Home Value Index), and typical rent (Zillow Observed Rent Index).</li>
+<li><strong>Freddie Mac</strong>, through FRED: average 30-year and 15-year fixed mortgage rates.</li>
+<li><strong>U.S. Bureau of Labor Statistics</strong>, through FRED: the Consumer Price Index, used for inflation.</li>
+<li><strong>Robert Shiller, Yale University</strong>: total stock market returns, including dividends.</li>
+<li><strong>Federal Housing Finance Agency (FHFA)</strong>: the House Price Index, used to estimate home values before Zillow's data begins.</li>
+</ul>
+<div id="sourceTable" class="table-wrap" tabindex="0" role="region" aria-label="Latest data by source"><p>Loading…</p></div>
+</div>
+<div class="tab-panel" id="forecasting" role="tabpanel" aria-labelledby="tab-forecasting" hidden>
+<h2>Forecasting model</h2>
+<p>For months after the latest published data, Market Mirror forecasts home values, rent and stock returns with a Long Short-Term Memory (LSTM) neural network trained only on historical, non-estimated data.</p>
+<p>Before a model is used, it is tested on data it has not seen and compared with a simple baseline that carries the last value forward. A series uses the model only if it beats the baseline and meets these limits: an average error of 5% or less for home values and 6% or less for rent, 12 months ahead, and 4 percentage points or less for monthly stock returns. Otherwise the baseline is used if it meets the limit. An administrator must approve each model.</p>
+<p>Forecasts include a low and high range. The further ahead, the less certain they are. Forecasts are never guarantees.</p>
+<h3>Approved model</h3>
+<div id="modelInfo"><p>Loading…</p></div>
+</div>
+<div class="tab-panel" id="calculations" role="tabpanel" aria-labelledby="tab-calculations" hidden>
+<h2>Calculations</h2>
+<ol class="how">
+<li><strong>Start.</strong> Both paths begin with your total available cash. The buying path pays closing costs, then the down payment; any cash left is invested. The renting path invests all of it.</li>
+<li><strong>Mortgage payment.</strong> A fixed monthly payment that repays the loan over its term at the starting mortgage rate: payment = loan × r ÷ (1 − (1 + r)<sup>−n</sup>), where r is the monthly rate and n the number of months.</li>
+<li><strong>Monthly costs.</strong> Owning: the mortgage payment, property tax, insurance, upkeep and any mortgage insurance. Renting: rent and renters insurance. Insurance and upkeep rise with inflation.</li>
+<li><strong>Equal spending.</strong> Each month, whichever path costs less invests the difference, so both paths spend the same amount.</li>
+<li><strong>Growth.</strong> Each portfolio grows by that month's total stock market return. The home's value follows the home value index for your price level.</li>
+<li><strong>Ending wealth.</strong> Buying: home value minus selling costs and the loan still owed, plus the buyer's investments. Renting: the renter's investments.</li>
+</ol>
+<p class="note">All amounts are nominal dollars. Taxes on income and investments are not included.</p>
+</div>
+<div class="tab-panel" id="quality" role="tabpanel" aria-labelledby="tab-quality" hidden>
+<h2>Data quality</h2>
+<p>Downloads are checked for missing months, impossible values and unexpected changes. Large changes to past values are held for an administrator to review.</p>
+<p>Missing values are filled only by three documented methods, and every filled value is labeled Estimated:</p>
+<ul class="plain">
+<li>Linear interpolation across short gaps, up to the limit set by the administrator.</li>
+<li>The FHFA House Price Index scaled to Zillow dollars, for home values before Zillow's data begins.</li>
+<li>The average rent-to-home-value ratio, for rent before Zillow's rent data begins.</li>
+</ul>
+<p>Estimated values are never used to train the forecasting model. A comparison can run up to 15 months of forecasts for every 12 months of continuous history, and at most 10 years, so only supported starting years and periods are offered.</p>
+</div>
+<div class="tab-panel" id="limitations" role="tabpanel" aria-labelledby="tab-limitations" hidden>
+<h2>Limitations</h2>
+<ul class="plain">
+<li>Results are educational estimates, not financial advice or guarantees.</li>
+<li>Income and investment taxes, investment account fees, HOA fees, moving costs and rental deposits are not included.</li>
+<li>Market Mirror does not check whether you qualify for a loan.</li>
+<li>Typical home values and rents may differ from a specific home.</li>
+<li>Forecasts become less certain further into the future.</li>
+<li>Amounts are in nominal dollars and are not adjusted for purchasing power.</li>
+</ul>
+</div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+<span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
+<a href="help.html">Help</a>
+<a href="help.html#report">Report a problem</a>
+<a href="status.html">Status</a>
+<a href="admin/signin.html">Admin sign in</a>
+</footer>
+</body>
+</html>

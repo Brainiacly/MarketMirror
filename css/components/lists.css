@@ -1,0 +1,29 @@
+dl.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  overflow: hidden;
+}
+
+dl.facts dt,
+dl.facts dd {
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid #dfe8f1;
+}
+
+dl.facts dd {
+  text-align: right;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+ul.plain {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 6px;
+}

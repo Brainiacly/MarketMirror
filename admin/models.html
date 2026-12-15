@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Model management | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data.html" title="Data management"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data management</span></a><a href="models.html" title="Model management" aria-current="page"><span class="icon" aria-hidden="true">◈</span><span class="label">Model management</span></a><a href="tests.html" title="System tests"><span class="icon" aria-hidden="true">✓</span><span class="label">System tests</span></a><a href="recovery.html" title="Backup &amp; recovery"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup &amp; recovery</span></a><a href="alerts.html" title="Alerts &amp; logs"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts &amp; logs</span></a><a href="settings.html" title="Settings &amp; security"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings &amp; security</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Model management</h1><p>A series uses the LSTM only when its tested error is below the baseline and within the limit: 5% for home values and 6% for rent 12 months ahead, and 4 percentage points for monthly stock returns (Table 10). A candidate is used only after its tests pass and you approve it.</p></div><h2 class="section-title">Approved model</h2><p class="message warn" role="status">No model is approved yet. Train a model, test it and approve it.</p><h2 class="section-title">Candidates</h2><p>No candidates. Select Train model to create one.</p><section class="card"><div class="card-head"><h2>Training settings</h2><p>Used the next time a model is trained, by you or by the monthly schedule. The defaults suit most data.</p></div><form method="post" action="#" data-week="4" data-action="models/settings"><div class="fields three"><label class="field"><span class="field-label">Most training passes (epochs)</span><input type="number" name="epochs" min="1" max="5000" step="1" value="300" required></label><label class="field"><span class="field-label">Learning rate</span><input type="number" name="learning_rate" min="1e-06" max="0.1" step="any" value="0.001" required></label><label class="field"><span class="field-label">Hidden units per layer</span><input type="number" name="hidden" min="8" max="256" step="1" value="64" required></label><label class="field"><span class="field-label">LSTM layers</span><input type="number" name="layers" min="1" max="4" step="1" value="2" required></label><label class="field"><span class="field-label">Months of history per forecast (lookback)</span><input type="number" name="lookback" min="2" max="600" step="1" value="24" required></label><label class="field"><span class="field-label">Stop after this many passes without improvement</span><input type="number" name="patience" min="1" max="2000" step="1" value="40" required></label></div><button class="btn btn-primary">Save settings</button></form></section><section class="card"><div class="card-head"><h2>Train a new model</h2><p>Training uses a copy of the verified data and never uses estimated values. It can take several minutes; progress appears below.</p></div><div class="actions"><form method="post" action="#" data-week="4" data-action="job/train"><button class="btn btn-primary">Train model</button></form></div></section><section class="card" id="history"><div class="card-head"><h2>Model history</h2><p>Previous approved versions can be restored from Backup &amp; recovery.</p></div><p>No models yet.</p></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

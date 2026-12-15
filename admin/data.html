@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Data management | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data.html" title="Data management" aria-current="page"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data management</span></a><a href="models.html" title="Model management"><span class="icon" aria-hidden="true">◈</span><span class="label">Model management</span></a><a href="tests.html" title="System tests"><span class="icon" aria-hidden="true">✓</span><span class="label">System tests</span></a><a href="recovery.html" title="Backup &amp; recovery"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup &amp; recovery</span></a><a href="alerts.html" title="Alerts &amp; logs"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts &amp; logs</span></a><a href="settings.html" title="Settings &amp; security"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings &amp; security</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Data management</h1><p>Published data version: Not yet.</p></div><section class="card"><div class="card-head"><h2>Market data sources</h2><p>Each source is downloaded and checked before it is used. Select Update data to check every source now.</p></div><div class="table-wrap" tabindex="0" role="region" aria-label="Market data sources"><table><caption class="visually-hidden">Market data sources</caption><thead><tr><th scope="col">Source</th><th scope="col">Latest download</th><th scope="col">Date range</th><th scope="col">Latest check</th><th scope="col">Estimated months</th><th scope="col">Held revisions</th></tr></thead><tbody><tr><td>Home values (lower price level)</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>Home values (middle price level)</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>Home values (upper price level)</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>Rent</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>30-year mortgage rate</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>15-year mortgage rate</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>Consumer Price Index</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>Stock market total returns</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr><tr><td>FHFA House Price Index</td><td>Not yet</td><td>—</td><td>Not yet</td><td>0</td><td>0</td></tr></tbody></table></div><div class="actions"><form method="post" action="#" data-week="4" data-action="job/update"><button class="btn btn-primary">Update data</button></form></div></section><section class="card"><div class="card-head"><h2>Held data revisions</h2><p>Large changes to past values wait here. Approve to replace the verified value, or reject to keep it.</p></div><p>No revisions are waiting for review.</p></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Are you sure?</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>
