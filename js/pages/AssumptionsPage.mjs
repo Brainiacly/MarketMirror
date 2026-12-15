@@ -63,6 +63,16 @@ export class AssumptionsPage extends PublicPage {
     const values = ["", ...Array.from({ length: Math.max(0, years - 1) }, (_, i) => String(i + 1))];
     select.innerHTML = values.map((v) => `<option value="${v}">${v === "" ? "Whole period" : Format.plural(Number(v), "year")}</option>`).join("");
     select.value = values.includes(String(chosen)) ? String(chosen) : "";
+    this.#explainStay();
+  }
+
+  static stayNote(stay, years) {
+    if (!stay) return "Sell earlier and invest the money for the rest of the period.";
+    return `The home is sold after ${Format.plural(stay, "year")}, and the money is invested for the remaining ${Format.plural(years - stay, "year")} of the ${years}-year period.`;
+  }
+
+  #explainStay() {
+    this.byId("msg-years_in_home").textContent = AssumptionsPage.stayNote(Number(this.#fields.years_in_home.value), Number(this.#draft.inputs.years));
   }
 
   async #loadDefaults() {
@@ -197,7 +207,10 @@ export class AssumptionsPage extends PublicPage {
       this.#markSources();
       this.#save();
     });
-    this.#fields.years_in_home.addEventListener("change", () => this.#save());
+    this.#fields.years_in_home.addEventListener("change", () => {
+      this.#explainStay();
+      this.#save();
+    });
     this.#fields.price_tier.addEventListener("change", async () => {
       this.#save();
       await this.#loadDefaults();

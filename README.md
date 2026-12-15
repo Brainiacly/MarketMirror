@@ -35,6 +35,24 @@ Every screen in the window navigation diagrams (Figures 21 and 22 of Deliverable
 | Backup and Restore | admin/backup-restore.html |
 | Confirm Action | dialog on Held Revisions, Models, Accounts, Backup and Restore |
 
+## Page layouts
+
+The HTML pages are built by `tools/build_pages.py` (public) and `tools/build_admin.py` (administrator) from the setting in `tools/layout.py`:
+
+| Setting | Header | Footer | Admin top bar |
+| --- | --- | --- | --- |
+| `diagram` (active) | Help, Status, Report a problem, as in Figure 21 | Admin sign in | Sign out only, as in Figure 22 |
+| `v2` (not active) | Home, Compare, Results, Help | Status, Report a problem, Admin sign in | Home link on every admin page |
+
+To switch, change `ACTIVE_LAYOUT` in `tools/layout.py`, then run:
+
+```
+python tools/build_pages.py
+python tools/build_admin.py
+```
+
+`tests/layout.test.mjs` checks the pages against Figures 21 and 22, so update it together with the diagrams when the layout changes.
+
 ## Layout
 
 ```
@@ -56,6 +74,7 @@ js/
   components/             SiteShell, Tabs, Dialog, MessageBox, LineChart, ResultViews, Overview, AdminSidebar
   pages/                  HomePage, InputsPage, AssumptionsPage, ResultsPage, SideBySidePage, ReportPage, SurveyPage,
                           LearnPage, StatusPage, ProblemPage, admin/AdminPage, admin/SignInGuard
+tools/                    page builders and the layout setting (not deployed)
 tests/                    node --test
 ```
 

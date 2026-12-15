@@ -411,3 +411,16 @@ dialog::backdrop {
 .narrow .facts dd {
   margin: 0 0 8px;
 }
+
+.codes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 16px;
+  margin: 0;
+  padding: 10px 14px;
+  list-style: none;
+  font-family: ui-monospace, Consolas, monospace;
+  background: #f5f8fb;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
