@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Held revisions | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data-updates.html" title="Data updates"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data updates</span></a><a href="held-revisions.html" title="Held revisions" aria-current="page"><span class="icon" aria-hidden="true">∥</span><span class="label">Held revisions</span></a><a href="models.html" title="Models"><span class="icon" aria-hidden="true">◈</span><span class="label">Models</span></a><a href="tests-logs.html" title="Tests and logs"><span class="icon" aria-hidden="true">✓</span><span class="label">Tests and logs</span></a><a href="alerts.html" title="Alerts"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts</span></a><a href="settings.html" title="Settings"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings</span></a><a href="accounts.html" title="Accounts"><span class="icon" aria-hidden="true">☺</span><span class="label">Accounts</span></a><a href="backup-restore.html" title="Backup and restore"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup and restore</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Held revisions</h1><p>Large changes to past values wait here until you accept or reject them.</p></div><section class="card"><div class="card-head"><h2>Revisions waiting for review</h2></div><div class="table-wrap" tabindex="0" role="region" aria-label="Held revisions"><table><caption class="visually-hidden">Held revisions</caption><thead><tr><th scope="col">Source</th><th scope="col">Month</th><th scope="col">Verified value</th><th scope="col">New value</th><th scope="col">Change</th><th scope="col">Actions</th></tr></thead><tbody><tr><td><span class="tag neutral">Example row</span></td><td>—</td><td>—</td><td>—</td><td>—</td><td><div class="actions"><form method="post" action="#" data-week="4" data-action="data/revisions/accept" data-confirm-title="Accept this revision?" data-confirm="The new value replaces the verified value. The previous value is kept in the record." data-confirm-action="Accept"><button class="btn btn-primary">Accept</button></form><form method="post" action="#" data-week="4" data-action="data/revisions/reject" data-confirm-title="Reject this revision?" data-confirm="The verified value is kept and the new value is discarded." data-confirm-action="Reject" data-danger><button class="btn btn-danger">Reject</button></form></div></td></tr></tbody></table></div><p class="note">Rows marked Example row show where real entries appear starting in Week 4.</p></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Confirm action</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

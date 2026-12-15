@@ -1,0 +1,11 @@
+.home .card-head h2 {
+  font-size: 1.45rem;
+  color: var(--navy);
+}
+
+ol.how {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+}

@@ -1,11 +1,11 @@
 import { PublicPage } from "../core/PublicPage.mjs";
 import { Html } from "../core/Html.mjs";
 import { Format } from "../core/Format.mjs";
-import { Dialog } from "../components/Dialog.mjs";
 import { LineChart } from "../components/LineChart.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 import { PrototypeApi } from "../core/PrototypeApi.mjs";
 import { Roadmap } from "../data/Roadmap.mjs";
+import { RunHistory } from "../core/RunHistory.mjs";
 
 const BLUE = "#175ca7";
 const GREEN = "#137257";
@@ -69,8 +69,7 @@ const TABS = Object.freeze({
 export class ResultsPage extends PublicPage {
   static TABS = TABS;
 
-  #data = {};
-  #view = "current";
+  #run = null;
   #tab = "overview";
   #rows = "year";
   #marketKey = "home";
@@ -100,67 +99,40 @@ export class ResultsPage extends PublicPage {
   }
 
   static exportCsv(result) {
-    const columns = [["Month", "month"], ["Data type", "month_data_type"], ["Buying wealth", "buy"], ["Renting wealth", "rent"], ["Home value", "home"],
-      ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"], ["Owning cost", "owner_cost"], ["Renting cost", "rent_cost"], ["Stock return", "stock_return"]];
+    const columns = [["Year", "year"], ["Month ending", "month"], ["Figures", "label"], ["Buying wealth", "buy"], ["Renting wealth", "rent"],
+      ["Home value", "home"], ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"]];
     const cell = (value) => {
       const text = typeof value === "number" ? String(Math.round(value * 10000) / 10000) : String(value ?? "");
       return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
     };
-    return [columns.map((c) => c[0]).join(","), ...(result.monthly || []).map((row) => columns.map(([, key]) => cell(row[key])).join(","))].join("\n");
+    return [columns.map((c) => c[0]).join(","), ...(result.yearly || []).map((row) => columns.map(([, key]) => cell(row[key])).join(","))].join("\n");
   }
 
-  static prototypeData(saved) {
-    const pinned = saved.pinned || { ...PrototypeApi.emptyResult(PrototypeApi.defaultBody()), id: "pinned-preview" };
-    const result = saved.result || { ...PrototypeApi.emptyResult(PrototypeApi.defaultBody({ loan: "fha" })), id: "current-preview" };
-    return { ...saved, pinned, result };
+  static surveyMessage(answer, prototype) {
+    if (answer === "submitted") return prototype ? Roadmap.notReady("Saving survey answers", 3) : "Thank you. Your answer was recorded.";
+    return "";
   }
 
   start() {
-    this.#data = this.isPrototype ? ResultsPage.prototypeData(this.session.load()) : this.session.load();
-    if (this.isPrototype) {
-      this.byId("prototypeNote").hidden = false;
-      this.byId("prototypeNote").textContent = "In the working site, this page fills in after you select Compare, and Scenario 1 appears after you pin a scenario. The values are calculated starting in Week 2.";
-    }
-    if (!this.#data.result) {
+    const history = new RunHistory(this.session);
+    this.#run = history.current || (this.isPrototype ? PrototypeApi.preview() : null);
+    if (!this.#run) {
       this.byId("noResults").hidden = false;
       return;
     }
+    this.showPrototypeNote(history.current
+      ? "This run is saved for this session. Its values are calculated starting in Week 2."
+      : "In the working site, Results opens after Run comparison and stays empty until then. The values are calculated starting in Week 2.");
+    const survey = new URLSearchParams(this.window.location.search || "").get("survey");
+    this.byId("actionStatus").textContent = ResultsPage.surveyMessage(survey, this.isPrototype);
     this.#bindEvents();
-    this.byId("survey").hidden = Boolean(this.#data.surveyDone);
     this.byId("report").hidden = false;
     this.#renderSummary();
   }
 
-  #scenarios() {
-    const pinned = this.#data.pinned;
-    const current = this.#data.result;
-    return { pinned, current, two: Boolean(pinned) && pinned.id !== current.id };
-  }
-
-  #selected() {
-    return this.#view === "pinned" ? this.#data.pinned : this.#data.result;
-  }
-
   #renderSummary() {
-    const { pinned, two } = this.#scenarios();
-    this.byId("scenarioSwitch").hidden = !pinned;
-    this.byId("show-2").disabled = this.byId("show-both").disabled = !two;
-    this.byId("switchNote").textContent = two ? "" : "Change your inputs on Compare and select Compare to create Scenario 2. Then you can compare the two.";
-    this.byId("show-1").setAttribute("aria-selected", String(this.#view === "pinned"));
-    this.byId("show-2").setAttribute("aria-selected", String(this.#view === "current"));
-    this.byId("show-both").setAttribute("aria-selected", String(this.#view === "both"));
-    this.byId("pinScenario").textContent = pinned ? (two ? "Unpin scenario 1" : "Unpin scenario") : "Pin scenario";
-    this.byId("single").hidden = this.#view === "both";
-    this.byId("both").hidden = this.#view !== "both";
-    this.byId("details").hidden = this.#view === "both";
-    if (this.#view === "both") {
-      this.byId("scenarioContext").textContent = "Scenario 1 and Scenario 2 side by side.";
-      this.byId("both").innerHTML = ResultViews.sideBySide(this.#data.pinned, this.#data.result);
-      this.byId("pinnedBadge").hidden = true;
-      return;
-    }
-    const result = this.#selected();
-    this.byId("pinnedBadge").hidden = !(pinned && result.id === pinned.id);
+    const result = this.#run;
+    this.byId("runBadge").textContent = `Run ${result.number}`;
     this.byId("scenarioContext").textContent = ResultViews.context(result);
     this.byId("headline").textContent = result.summary;
     this.byId("metrics").innerHTML = ResultViews.metrics(result);
@@ -174,7 +146,7 @@ export class ResultsPage extends PublicPage {
   }
 
   #renderTab() {
-    const result = this.#selected();
+    const result = this.#run;
     const spec = TABS[this.#tab];
     for (const key of Object.keys(TABS)) {
       this.byId(`tab-${key}`).setAttribute("aria-selected", String(key === this.#tab));
@@ -239,67 +211,19 @@ export class ResultsPage extends PublicPage {
     };
   }
 
-  #save(name, blob) {
-    const url = URL.createObjectURL(blob);
+  #exportYearly() {
+    const result = this.#run;
+    if (result.prototype) {
+      this.byId("actionStatus").textContent = Roadmap.notReady("Exporting the yearly values as a spreadsheet", 3);
+      return;
+    }
+    const url = URL.createObjectURL(new Blob([ResultsPage.exportCsv(result)], { type: "text/csv" }));
     const link = this.document.createElement("a");
     link.href = url;
-    link.download = name;
+    link.download = "MarketMirror-yearly.csv";
     link.click();
     URL.revokeObjectURL(url);
-  }
-
-  #reportResult() {
-    return this.#view === "both" ? this.#data.result : this.#selected();
-  }
-
-  async #downloadReport() {
-    const status = this.byId("reportStatus");
-    status.textContent = "Preparing your report…";
-    status.className = "status busy";
-    try {
-      this.#save("MarketMirror-report.pdf", await this.api.download("/api/report.pdf", this.#reportResult().scenario));
-      status.textContent = "Report downloaded.";
-    } catch (error) {
-      status.textContent = error.message;
-    }
-    status.className = "status";
-  }
-
-  #exportData() {
-    const result = this.#reportResult();
-    if (result.prototype) {
-      this.byId("reportStatus").textContent = "Exporting the monthly values arrives in Week 3: forecasts, reports and status.";
-      return;
-    }
-    this.#save("MarketMirror-monthly.csv", new Blob([ResultsPage.exportCsv(result)], { type: "text/csv" }));
-    this.byId("reportStatus").textContent = "Spreadsheet file downloaded.";
-  }
-
-  #togglePin() {
-    if (this.isPrototype) {
-      this.byId("actionStatus").textContent = Roadmap.notReady("Pinning a scenario", 3);
-      return;
-    }
-    if (this.#data.pinned) {
-      this.session.store({ pinned: undefined });
-      this.#view = "current";
-      this.byId("actionStatus").textContent = "Scenario unpinned. Your next calculation will replace it.";
-    } else {
-      this.session.store({ pinned: this.#data.result });
-      this.byId("actionStatus").textContent = "Scenario pinned. Change your inputs on Compare and select Compare to add Scenario 2.";
-    }
-    this.#data = this.session.load();
-    this.#renderSummary();
-  }
-
-  #finishSurvey(message) {
-    if (this.isPrototype) {
-      this.byId("feedbackStatus").textContent = Roadmap.notReady("The survey", 3);
-      return;
-    }
-    this.session.store({ surveyDone: true });
-    this.byId("survey").hidden = true;
-    this.byId("feedbackStatus").textContent = message;
+    this.byId("actionStatus").textContent = "Spreadsheet file downloaded.";
   }
 
   #bindEvents() {
@@ -321,27 +245,7 @@ export class ResultsPage extends PublicPage {
     this.byId("rows-year").addEventListener("click", () => { this.#rows = "year"; this.#renderTab(); });
     this.byId("rows-month").addEventListener("click", () => { this.#rows = "month"; this.#renderTab(); });
     this.byId("marketSeries").addEventListener("change", () => { this.#marketKey = this.byId("marketSeries").value; this.#renderTab(); });
-    this.byId("show-1").addEventListener("click", () => { this.#view = "pinned"; this.#renderSummary(); });
-    this.byId("show-2").addEventListener("click", () => { this.#view = "current"; this.#renderSummary(); });
-    this.byId("show-both").addEventListener("click", () => { this.#view = "both"; this.#renderSummary(); });
-    this.byId("pinScenario").addEventListener("click", () => this.#togglePin());
-    this.byId("downloadReport").addEventListener("click", () => this.#downloadReport());
-    this.byId("previewDownload").addEventListener("click", () => this.#downloadReport());
-    this.byId("previewReport").addEventListener("click", () => {
-      this.byId("previewBody").innerHTML = ResultViews.reportPreview(this.#reportResult());
-      Dialog.open(this.byId("previewDialog"));
-    });
-    this.byId("exportData").addEventListener("click", () => this.#exportData());
-    this.byId("skipSurvey").addEventListener("click", () => this.#finishSurvey(""));
-    this.byId("feedback").addEventListener("submit", async (event) => {
-      event.preventDefault();
-      try {
-        await this.api.request("/api/feedback", { answer: this.byId("answer").value });
-        this.#finishSurvey("Thank you. Your response was recorded.");
-      } catch (error) {
-        this.byId("feedbackStatus").textContent = error.message;
-      }
-    });
+    this.byId("exportYearly").addEventListener("click", () => this.#exportYearly());
   }
 }
 

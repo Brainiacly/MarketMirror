@@ -1,0 +1,213 @@
+import { PublicPage } from "../core/PublicPage.mjs";
+import { Html } from "../core/Html.mjs";
+import { Format } from "../core/Format.mjs";
+import { MoneyField } from "../core/MoneyField.mjs";
+import { ScenarioDraft } from "../core/ScenarioDraft.mjs";
+import { RunHistory } from "../core/RunHistory.mjs";
+import { ResultViews } from "../components/ResultViews.mjs";
+import { MessageBox } from "../components/MessageBox.mjs";
+
+const { PERCENT, MONEY, FILLED, OVERRIDES } = ScenarioDraft;
+
+export class AssumptionsPage extends PublicPage {
+  #draft = null;
+  #filled = {};
+  #busy = false;
+
+  get #form() {
+    return this.byId("assumptions");
+  }
+
+  get #fields() {
+    return this.#form.elements;
+  }
+
+  static coverageMessage(limit) {
+    return `There is not enough market data to run this comparison. It needs data from ${Format.monthName(limit.needed_from)} through ${Format.monthName(limit.needed_through)}, `
+      + `and the data covers ${Format.monthName(limit.data_start)} to ${Format.monthName(limit.data_end)}. Choose an earlier starting year or a shorter investment period.`;
+  }
+
+  async start() {
+    this.#draft = new ScenarioDraft(this.session);
+    if (!this.#draft.started) {
+      this.byId("noInputs").hidden = false;
+      this.byId("review").hidden = true;
+      return;
+    }
+    for (const name of MONEY) MoneyField.attach(this.#fields[name]);
+    this.showPrototypeNote("System values are filled in from market data starting in Week 2, so each field is empty for now. You can type your own values, and Reset to default clears them.");
+    this.#summary();
+    this.#fillYearsInHome();
+    this.#fields.price_tier.value = this.#draft.assumptions.price_tier;
+    await this.#loadDefaults();
+    this.#restore();
+    this.#bindEvents();
+  }
+
+  #summary() {
+    const inputs = this.#draft.inputs;
+    const facts = [
+      ["City", inputs.city],
+      ["Starting year", inputs.year],
+      ["Total available cash", Format.money(MoneyField.number(inputs.cash))],
+      ["Investment period", Format.plural(Number(inputs.years), "year")],
+      ["Loan", `${ResultViews.LOANS[inputs.loan] ?? inputs.loan}, ${inputs.term}-year fixed`]
+    ];
+    this.byId("inputSummary").innerHTML = facts.map(([key, value]) => `<dt>${Html.escape(key)}</dt><dd>${Html.escape(value)}</dd>`).join("");
+  }
+
+  #fillYearsInHome() {
+    const years = Number(this.#draft.inputs.years);
+    const select = this.#fields.years_in_home;
+    const chosen = this.#draft.assumptions.years_in_home;
+    const values = ["", ...Array.from({ length: Math.max(0, years - 1) }, (_, i) => String(i + 1))];
+    select.innerHTML = values.map((v) => `<option value="${v}">${v === "" ? "Whole period" : Format.plural(Number(v), "year")}</option>`).join("");
+    select.value = values.includes(String(chosen)) ? String(chosen) : "";
+  }
+
+  async #loadDefaults() {
+    try {
+      const d = await this.api.request("/api/defaults", { ...this.#draft.payload(), price_tier: this.#fields.price_tier.value });
+      this.#filled = Object.fromEntries(Object.values(FILLED).map((key) => [key, d[key]]));
+      this.#draft.saveFilled(this.#filled);
+    } catch (error) {
+      this.#filled = this.#draft.filled;
+      this.say("status", error.message, "error");
+    }
+  }
+
+  #system(name) {
+    return ScenarioDraft.display(name, this.#filled[FILLED[name]]);
+  }
+
+  #restore() {
+    const saved = this.#draft.assumptions;
+    for (const name of OVERRIDES) {
+      this.#fields[name].value = saved[name] !== "" ? saved[name] : this.#system(name);
+      this.#fields[name].placeholder = this.#system(name) === "" && this.isPrototype ? "Filled in from Week 2" : "";
+      MoneyField.refresh(this.#fields[name]);
+    }
+    this.#markSources();
+  }
+
+  #isUser(name) {
+    const raw = String(this.#fields[name].value).trim();
+    const system = this.#filled[FILLED[name]];
+    if (raw === "") return false;
+    if (system === undefined || system === null) return true;
+    let value = ScenarioDraft.numberOf(name, raw);
+    if (PERCENT.includes(name)) value /= 100;
+    const tolerance = MONEY.includes(name) ? 0.5 : name === "rate_override" ? 0.005 : 1e-7;
+    return !(Math.abs(value - system) <= tolerance);
+  }
+
+  #markSources() {
+    for (const name of OVERRIDES) {
+      const user = this.#isUser(name);
+      this.byId(`src-${name}`).textContent = user ? "Your value" : "System value";
+      this.byId(`src-${name}`).className = `source${user ? " user" : ""}`;
+      this.document.querySelector(`[data-reset="${name}"]`).disabled = !user;
+    }
+  }
+
+  #save() {
+    const values = { price_tier: this.#fields.price_tier.value, years_in_home: this.#fields.years_in_home.value };
+    for (const name of OVERRIDES) values[name] = this.#isUser(name) ? this.#fields[name].value : "";
+    this.#draft.saveAssumptions(values);
+  }
+
+  #validate(name) {
+    const field = this.#fields[name];
+    if (!field || field.tagName === "SELECT") return true;
+    let message = "";
+    const raw = String(field.value).trim();
+    if (raw !== "") {
+      const value = ScenarioDraft.numberOf(name, raw);
+      const min = Number(field.min || field.dataset.moneyMin || 0);
+      const max = Number(field.max || field.dataset.moneyMax || 100000000);
+      if (!Number.isFinite(value)) message = "Enter a number.";
+      else if (value < min || value > max) message = `Enter a value from ${min.toLocaleString("en-US")} to ${max.toLocaleString("en-US")}.`;
+    }
+    const note = this.byId(`msg-${name}`);
+    note.textContent = message;
+    note.className = message ? "field-msg error" : "field-msg";
+    if (message) field.setAttribute("aria-invalid", "true");
+    else field.removeAttribute("aria-invalid");
+    return !message;
+  }
+
+  #reset(name) {
+    this.#fields[name].value = this.#system(name);
+    MoneyField.refresh(this.#fields[name]);
+    this.#validate(name);
+    this.#markSources();
+    this.#save();
+    const label = this.byId(`f-${name}`).labels?.[0]?.textContent ?? "The field";
+    this.say("status", `${label} reset to its default.`);
+  }
+
+  #setBusy(busy) {
+    this.#busy = busy;
+    const button = this.byId("runComparison");
+    button.disabled = busy;
+    button.textContent = busy ? "Running…" : "Run comparison";
+    if (busy) this.#form.setAttribute("aria-busy", "true");
+    else this.#form.removeAttribute("aria-busy");
+  }
+
+  async #run(event) {
+    event.preventDefault();
+    if (this.#busy) return;
+    const valid = OVERRIDES.map((name) => this.#validate(name)).every(Boolean);
+    if (!valid) {
+      this.say("status", "Some values need attention. Check the messages under the highlighted fields.", "error");
+      this.#form.querySelector("[aria-invalid=true]")?.focus?.();
+      return;
+    }
+    this.#save();
+    this.#setBusy(true);
+    this.say("status", "Running your comparison. This usually takes a few seconds.", "busy");
+    try {
+      const result = await this.api.request("/api/compare", this.#draft.payload());
+      if (result.coverage_limited) {
+        this.say("status", "");
+        this.byId("coverageText").textContent = AssumptionsPage.coverageMessage(result);
+        await MessageBox.show(this.byId("coverageLimit"));
+        this.byId("runComparison").focus?.();
+        return;
+      }
+      new RunHistory(this.session).add(result);
+      this.go("results.html");
+    } catch (error) {
+      this.say("status", `${error.message} Your values are still here.`, "error");
+    } finally {
+      this.#setBusy(false);
+    }
+  }
+
+  #bindEvents() {
+    this.#form.addEventListener("submit", (event) => this.#run(event));
+    for (const button of this.document.querySelectorAll("[data-reset]")) {
+      button.addEventListener("click", () => this.#reset(button.dataset.reset));
+    }
+    this.#form.addEventListener("input", (event) => {
+      const name = event.target?.name;
+      if (OVERRIDES.includes(name)) this.#validate(name);
+      if (!this.#form.querySelector("[aria-invalid=true]") && this.byId("status").classList.contains("error")) this.say("status", "");
+      this.#markSources();
+      this.#save();
+    });
+    this.#fields.years_in_home.addEventListener("change", () => this.#save());
+    this.#fields.price_tier.addEventListener("change", async () => {
+      this.#save();
+      await this.#loadDefaults();
+      for (const name of OVERRIDES) {
+        if (!this.#draft.assumptions[name]) this.#fields[name].value = this.#system(name);
+        MoneyField.refresh(this.#fields[name]);
+      }
+      this.#markSources();
+    });
+  }
+}
+
+AssumptionsPage.boot();

@@ -164,16 +164,6 @@ select[aria-invalid=true] {
   min-height: 32px;
 }
 
-.category[hidden] {
-  display: none;
-}
-
-.category .group-body {
-  padding: 8px 0 0;
-  border-top: 0;
-  background: none;
-}
-
 .field-msg:empty {
   display: none;
 }

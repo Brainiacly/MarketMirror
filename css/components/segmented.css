@@ -42,8 +42,3 @@
 .tab-panel:focus {
   outline: none;
 }
-
-.segmented.categories {
-  grid-auto-rows: 1fr;
-  margin-bottom: 4px;
-}

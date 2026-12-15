@@ -11,7 +11,7 @@ export class PublicPage {
     this.#document = document;
     this.#window = window;
     this.#api = api;
-    this.#shell = new SiteShell(document, window, { alwaysShowResults: api.isPrototype });
+    this.#shell = new SiteShell(document, window);
   }
 
   static boot() {
@@ -48,6 +48,23 @@ export class PublicPage {
 
   byId(id) {
     return this.#document.getElementById(id);
+  }
+
+  go(href) {
+    this.#window.location.assign(href);
+  }
+
+  say(id, text, kind = "") {
+    const out = this.byId(id);
+    out.textContent = text;
+    out.className = kind ? `status ${kind}` : "status";
+  }
+
+  showPrototypeNote(text) {
+    const note = this.byId("prototypeNote");
+    if (!note || !this.isPrototype) return;
+    note.textContent = text;
+    note.hidden = false;
   }
 
   start() {}

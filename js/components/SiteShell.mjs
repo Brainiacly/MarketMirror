@@ -5,15 +5,11 @@ import { TermLibrary } from "../data/TermLibrary.mjs";
 const DIALOGS = `
 <dialog id="infoDialog" aria-labelledby="infoTitle"><div class="dialog-body">
 <h2 id="infoTitle"></h2><p id="infoText"></p>
-<div class="actions"><a class="btn btn-secondary" id="infoLink" href="learn.html">Read more in Learn</a><button class="btn btn-primary" type="button" data-close>Close</button></div>
-</div></dialog>
-<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
-<h2 id="confirmTitle"></h2><p id="confirmText"></p>
-<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+<div class="actions"><a class="btn btn-secondary" id="infoLink" href="learn.html">Read more in Learning resources</a><button class="btn btn-primary" type="button" data-close>Close</button></div>
 </div></dialog>
 <dialog id="sessionDialog" aria-labelledby="sessionTitle"><div class="dialog-body">
 <h2 id="sessionTitle">Your session will end soon</h2>
-<p>For your privacy, your inputs, results and pinned scenarios are cleared after 45 minutes without activity. Continue to keep them, or clear them now.</p>
+<p>For your privacy, your inputs and runs are cleared after 45 minutes without activity. Continue to keep them, or clear them now.</p>
 <div class="actions"><button class="btn btn-secondary" type="button" id="sessionClear">Clear session</button><button class="btn btn-primary" type="button" id="sessionContinue">Continue session</button></div>
 </div></dialog>`;
 
@@ -23,14 +19,12 @@ export class SiteShell {
   #session;
   #terms;
   #lastActivity = 0;
-  #alwaysShowResults;
 
-  constructor(document, window, { session = new Session(window), terms = TermLibrary.standard(), alwaysShowResults = false } = {}) {
+  constructor(document, window, { session = new Session(window), terms = TermLibrary.standard() } = {}) {
     this.#document = document;
     this.#window = window;
     this.#session = session;
     this.#terms = terms;
-    this.#alwaysShowResults = alwaysShowResults;
   }
 
   get session() {
@@ -44,36 +38,9 @@ export class SiteShell {
   start() {
     if (!this.#byId("infoDialog")) this.#document.body.insertAdjacentHTML("beforeend", DIALOGS);
     this.#bindMenu();
-    this.refreshResultsLink();
     this.#bindInformation();
     this.#watchSession();
     return this;
-  }
-
-  refreshResultsLink() {
-    const hasResult = this.#alwaysShowResults || Boolean(this.#session.load().result);
-    for (const link of this.#document.querySelectorAll("[data-results-link]")) link.hidden = !hasResult;
-  }
-
-  confirm({ title, message, action = "Continue", danger = false }) {
-    const dialog = this.#byId("confirmDialog");
-    this.#byId("confirmTitle").textContent = title;
-    this.#byId("confirmText").textContent = message;
-    const ok = this.#byId("confirmOk");
-    const cancel = this.#byId("confirmCancel");
-    ok.textContent = action;
-    ok.className = `btn ${danger ? "btn-danger" : "btn-primary"}`;
-    return new Promise((resolve) => {
-      const done = (value) => {
-        ok.onclick = cancel.onclick = dialog.oncancel = null;
-        Dialog.close(dialog);
-        resolve(value);
-      };
-      ok.onclick = () => done(true);
-      cancel.onclick = () => done(false);
-      dialog.oncancel = () => done(false);
-      Dialog.open(dialog);
-    });
   }
 
   showTerm(id) {

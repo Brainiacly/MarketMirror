@@ -55,16 +55,6 @@
     align-items: end;
   }
 
-  .segmented.categories {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .segmented.categories button {
-    min-width: 0;
-    white-space: normal;
-  }
-
   .site-footer .footer-note {
     display: inline;
     flex-basis: auto;

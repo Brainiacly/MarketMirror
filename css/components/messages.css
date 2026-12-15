@@ -17,6 +17,14 @@
   font-weight: 600;
 }
 
+.status.error {
+  color: var(--red);
+}
+
+.status.success {
+  color: var(--green);
+}
+
 .status:empty {
   display: none;
 }

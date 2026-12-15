@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tests and logs | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="with-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"><span class="who">Signed in as administrator</span><form method="post" action="#" data-week="4" data-action="logout"><button class="btn btn-secondary">Sign out</button></form></div>
+</header>
+<div class="frame">
+<aside class="sidebar" id="sidebar"><button class="sidebar-toggle" type="button" id="sidebarToggle" aria-expanded="true" aria-controls="sidebarNav"><span class="icon" aria-hidden="true">«</span><span class="label">Collapse sidebar</span></button><nav id="sidebarNav" aria-label="Administration"><a href="index.html" title="Dashboard"><span class="icon" aria-hidden="true">▦</span><span class="label">Dashboard</span></a><a href="data-updates.html" title="Data updates"><span class="icon" aria-hidden="true">⇅</span><span class="label">Data updates</span></a><a href="held-revisions.html" title="Held revisions"><span class="icon" aria-hidden="true">∥</span><span class="label">Held revisions</span></a><a href="models.html" title="Models"><span class="icon" aria-hidden="true">◈</span><span class="label">Models</span></a><a href="tests-logs.html" title="Tests and logs" aria-current="page"><span class="icon" aria-hidden="true">✓</span><span class="label">Tests and logs</span></a><a href="alerts.html" title="Alerts"><span class="icon" aria-hidden="true">!</span><span class="label">Alerts</span></a><a href="settings.html" title="Settings"><span class="icon" aria-hidden="true">⚙</span><span class="label">Settings</span></a><a href="accounts.html" title="Accounts"><span class="icon" aria-hidden="true">☺</span><span class="label">Accounts</span></a><a href="backup-restore.html" title="Backup and restore"><span class="icon" aria-hidden="true">⟲</span><span class="label">Backup and restore</span></a></nav></aside>
+<main id="main" tabindex="-1"><div class="content">
+<div class="page-head"><h1>Tests and logs</h1><p>Run the automated tests and review the logs.</p></div><section class="card" id="run"><div class="card-head"><h2>Run tests</h2></div><div class="actions"><form method="post" action="#" data-week="4" data-action="tests/run"><button class="btn btn-primary">Run all tests</button></form></div><div class="output"><div class="output-head"><strong>Latest test run output</strong><button class="btn btn-secondary" type="button" data-copy="test-output">Copy output</button></div><pre id="test-output" class="log" tabindex="0">No test run yet.</pre></div></section><section class="card"><div class="card-head"><h2>Test categories</h2></div><div class="table-wrap" tabindex="0" role="region" aria-label="Test categories"><table><caption class="visually-hidden">Test categories</caption><thead><tr><th scope="col">Category</th><th scope="col">When it runs</th></tr></thead><tbody><tr><td>Startup tests</td><td>Every time the server starts; the server does not start if one fails.</td></tr><tr><td>Weekly tests</td><td>Every week at the time set in Settings.</td></tr><tr><td>Manual run</td><td>When you select Run all tests.</td></tr></tbody></table></div></section><section class="card"><div class="card-head"><h2>Previous runs</h2></div><p>No test runs recorded yet.</p></section><section class="card" id="logs"><div class="card-head"><h2>Logs</h2></div><div class="segmented" role="group" aria-label="Logs"><a href="tests-logs.html#logs" aria-current="true">Operations log</a><a href="tests-logs.html#logs">Data and model jobs</a><a href="tests-logs.html#logs">Test runs</a></div><div class="output"><div class="output-head"><strong>Operations log</strong><button class="btn btn-secondary" type="button" data-copy="log">Copy output</button></div><pre id="log" class="log" tabindex="0">No log entries yet.</pre></div></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Confirm action</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

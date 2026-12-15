@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Two-factor code | Market Mirror Admin</title>
+<link rel="icon" type="image/png" href="../assets/brand.png">
+<link rel="stylesheet" href="../css/admin.css">
+<script type="module" src="../js/pages/admin/AdminPage.mjs"></script>
+</head>
+<body class="no-sidebar">
+<a class="skip" href="#main">Skip to content</a>
+<header class="top">
+<button class="menu-button" type="button" id="menuButton" aria-expanded="false" aria-controls="sidebar">Menu</button>
+<a class="brand" href="../index.html"><img src="../assets/brand.png" alt="" width="40" height="40"><span>Market Mirror <small>Admin</small></span></a>
+<div class="account"></div>
+</header>
+<div class="frame">
+
+<main id="main" tabindex="-1"><div class="content">
+<section class="card narrow"><div class="card-head"><h1>Two-factor code</h1><p>Enter the 6-digit code from your authenticator app, or one of your recovery codes.</p></div><form method="post" action="#" id="codeForm" class="stack" novalidate><label class="field"><span class="field-label">Authenticator or recovery code</span><input name="code" autocomplete="one-time-code" maxlength="14" required></label><p class="message error" id="codeError" role="alert" hidden></p><div class="actions"><button class="btn btn-primary">Verify</button></div></form><p class="note">Prototype: codes are checked starting in Week 4. Any 6-digit code opens the dashboard. An account that still has its temporary password goes to <a href="setup.html" id="firstSignIn">first sign-in setup</a> instead.</p></section>
+</div></main>
+</div>
+<dialog id="confirmDialog" aria-labelledby="confirmTitle"><div class="dialog-body">
+<h2 id="confirmTitle">Confirm action</h2><p id="confirmText"></p>
+<div class="actions"><button class="btn btn-secondary" type="button" id="confirmCancel">Cancel</button><button class="btn btn-primary" type="button" id="confirmOk">Continue</button></div>
+</div></dialog>
+</body>
+</html>

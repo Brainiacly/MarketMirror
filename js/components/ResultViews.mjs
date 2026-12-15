@@ -79,13 +79,14 @@ export class ResultViews {
     return out.join("");
   }
 
-  static sideBySide(first, second) {
+  static sideBySide(first, second, names = ["First run", "Second run"]) {
     const row = (label, get) => [label, get(first), get(second)];
-    return Html.table("Two scenarios side by side", [{ title: "" }, { title: "Scenario 1 (pinned)" }, { title: "Scenario 2" }], [
+    return Html.table("Two runs side by side", [{ title: "" }, { title: names[0] }, { title: names[1] }], [
       row("Period", (r) => `${Format.monthName(r.comparison_start)} to ${Format.monthName(r.data_through)}`),
       row("Available cash", (r) => Format.money(r.scenario.cash)),
       row("Loan", (r) => `${LOANS[r.scenario.loan] ?? r.scenario.loan} ${r.scenario.term}-year`),
       row("Home price level", (r) => r.scenario.price_tier || "middle"),
+      row("Years in the home", (r) => (r.scenario.years_in_home ? Format.plural(r.scenario.years_in_home, "year") : "Whole period")),
       row("Monthly mortgage payment", (r) => Format.money(r.mortgage_payment)),
       row("Buying: ending wealth", (r) => Format.money(r.final.buy)),
       row("Renting and investing: ending wealth", (r) => Format.money(r.final.rent)),
