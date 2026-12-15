@@ -57,19 +57,19 @@
   width: auto;
 }
 
-.menu-button {
-  height: var(--control-h);
-  padding: 0 14px;
-  font: 700 .95rem var(--font);
+.top-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 12px;
   color: #fff;
-  background: transparent;
-  border: 1px solid #ffffff80;
+  font-weight: 600;
+  text-decoration: none;
   border-radius: 8px;
-  cursor: pointer;
 }
 
-.no-sidebar .menu-button {
-  display: none;
+.top-link:hover {
+  background: #ffffff1a;
 }
 
 .frame {
@@ -78,22 +78,24 @@
   min-height: 0;
 }
 
+.with-sidebar .frame {
+  grid-template-columns: 64px 1fr;
+}
+
 .sidebar {
-  display: none;
+  display: block;
   background: #17344d;
   color: #fff;
   overflow-y: auto;
 }
 
-.sidebar.open {
-  display: block;
-  position: fixed;
-  top: 63px;
-  bottom: 0;
-  left: 0;
-  width: min(85vw, 300px);
-  z-index: 30;
-  box-shadow: 0 10px 30px #0006;
+.sidebar .label {
+  display: none;
+}
+
+.sidebar a {
+  justify-content: center;
+  padding: 0;
 }
 
 .sidebar nav {

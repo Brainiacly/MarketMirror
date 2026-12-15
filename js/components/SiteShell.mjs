@@ -37,7 +37,6 @@ export class SiteShell {
 
   start() {
     if (!this.#byId("infoDialog")) this.#document.body.insertAdjacentHTML("beforeend", DIALOGS);
-    this.#bindMenu();
     this.#bindInformation();
     this.#watchSession();
     return this;
@@ -51,22 +50,6 @@ export class SiteShell {
     this.#byId("infoLink").setAttribute("href", `learn.html#${term.id}`);
     Dialog.open(this.#byId("infoDialog"));
     return true;
-  }
-
-  #bindMenu() {
-    const menu = this.#byId("menuButton");
-    const nav = this.#byId("siteNav");
-    menu?.addEventListener("click", () => {
-      const opened = menu.getAttribute("aria-expanded") !== "true";
-      menu.setAttribute("aria-expanded", String(opened));
-      nav.classList.toggle("open", opened);
-    });
-    this.#document.addEventListener("keydown", (event) => {
-      if (event.key !== "Escape" || menu?.getAttribute("aria-expanded") !== "true") return;
-      menu.setAttribute("aria-expanded", "false");
-      nav.classList.remove("open");
-      menu.focus();
-    });
   }
 
   #bindInformation() {

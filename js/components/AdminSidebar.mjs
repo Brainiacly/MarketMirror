@@ -11,16 +11,9 @@ export class AdminSidebar {
 
   start() {
     const toggle = this.#document.getElementById("sidebarToggle");
-    const menu = this.#document.getElementById("menuButton");
-    const side = this.#document.getElementById("sidebar");
-    if (!side) return false;
+    if (!toggle) return false;
     this.#set(toggle, this.#saved() === "collapsed");
     toggle.addEventListener("click", () => this.#set(toggle, !this.#document.body.classList.contains("collapsed")));
-    menu?.addEventListener("click", () => {
-      const open = menu.getAttribute("aria-expanded") !== "true";
-      menu.setAttribute("aria-expanded", String(open));
-      side.classList.toggle("open", open);
-    });
     return true;
   }
 

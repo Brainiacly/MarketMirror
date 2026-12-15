@@ -37,55 +37,22 @@
   border-radius: 6px;
 }
 
-.menu-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: var(--control-h);
-  min-width: 96px;
-  padding: 0 14px;
-  font: 700 .95rem var(--font);
-  color: #fff;
-  background: transparent;
-  border: 1px solid #ffffff80;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.menu-button::before {
-  content: "☰";
-  font-size: 1.1rem;
-}
-
-.menu-button[aria-expanded=true]::before {
-  content: "✕";
-}
-
 .site-nav {
-  display: none;
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 100%;
-  padding: 8px 16px 16px;
-  background: #17344d;
-  border-bottom: 3px solid var(--gold);
-  box-shadow: 0 10px 24px #0004;
-}
-
-.site-nav.open {
-  display: grid;
-  gap: 4px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 0 8px 8px;
 }
 
 .site-nav a {
   display: flex;
   align-items: center;
-  min-height: var(--control-h);
-  padding: 0 12px;
+  min-height: 40px;
+  padding: 0 9px;
   color: #fff;
+  font-size: .92rem;
   font-weight: 600;
+  white-space: nowrap;
   text-decoration: none;
   border-radius: 8px;
 }
@@ -95,12 +62,11 @@
 }
 
 .site-nav a[aria-current=page] {
-  background: #ffffff26;
-  box-shadow: inset 4px 0 0 var(--gold);
+  background: #ffffff1f;
+  box-shadow: inset 0 -3px 0 var(--gold);
 }
 
-.site-header a:focus-visible,
-.menu-button:focus-visible {
+.site-header a:focus-visible {
   outline-color: #ffd36b;
 }
 
@@ -122,43 +88,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.notice-strip {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 4px 8px 4px 16px;
-  font-size: .85rem;
-  line-height: 1.35;
-  color: var(--text);
-  background: #fbf1d8;
-}
-
-.notice-strip[hidden] {
-  display: none;
-}
-
-.notice-strip p {
-  flex: 1;
-  margin: 0;
-}
-
-.strip-close {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 40px;
-  height: 40px;
-  font-size: 1rem;
-  color: var(--navy);
-  background: transparent;
-  border: 0;
-  border-radius: 8px;
-  cursor: pointer;
-}
-
-.strip-close:hover {
-  background: #0000000f;
 }

@@ -41,10 +41,6 @@
 }
 
 @media (min-width: 900px) {
-  .menu-button {
-    display: none;
-  }
-
   .with-sidebar .frame {
     grid-template-columns: 250px 1fr;
   }
@@ -53,12 +49,13 @@
     grid-template-columns: 64px 1fr;
   }
 
-  .sidebar,
-  .sidebar.open {
-    display: block;
-    position: static;
-    width: auto;
-    box-shadow: none;
+  .sidebar .label {
+    display: inline;
+  }
+
+  .sidebar a {
+    justify-content: flex-start;
+    padding: 0 12px;
   }
 
   .sidebar-toggle {
