@@ -3,7 +3,7 @@
   align-items: center;
   gap: 6px 18px;
   flex-wrap: wrap;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
   font-size: .8rem;
   color: #f4f6f6;
   background: #101b20;
@@ -14,9 +14,21 @@
   display: none;
 }
 
-.site-footer a {
+.footer-links {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+
+.footer-links a {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
   color: #e4f9e8;
+}
+
+.footer-links a[aria-current=page] {
+  font-weight: 700;
+  color: #fff;
 }
