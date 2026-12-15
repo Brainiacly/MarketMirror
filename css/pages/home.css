@@ -9,3 +9,48 @@ ol.how {
   margin: 0;
   padding-left: 22px;
 }
+
+.home-points {
+  display: grid;
+  gap: 20px;
+}
+
+.point {
+  align-content: start;
+  gap: 10px;
+}
+
+.point h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 1.1rem;
+  color: var(--navy);
+}
+
+.point p {
+  color: var(--muted);
+}
+
+.point a {
+  font-weight: 700;
+  color: var(--blue);
+}
+
+.point-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  font-size: 1.05rem;
+  color: #fff;
+  background: var(--blue);
+  border-radius: 50%;
+}
+
+@media (min-width: 900px) {
+  .home-points {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

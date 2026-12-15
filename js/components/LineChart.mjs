@@ -64,6 +64,7 @@ export class LineChart {
       LineChart.#drawSeries(parts, { series, kinds, range, count, x, y, point, box });
     }
 
+    if (empty) return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" data-empty="true" role="img" aria-label="${Html.escape(title)}. No values yet.">${parts.join("")}</svg>`;
     parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" stroke="#172f49" stroke-width="1.5" visibility="hidden"/>`);
     return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" role="img" tabindex="0" aria-label="${Html.escape(title)}. Use the left and right arrow keys to read values by month.">${parts.join("")}</svg>`;
   }
@@ -106,7 +107,7 @@ export class LineChart {
   }
 
   static attachReadout(svg, readout, count, describe) {
-    if (!svg) return null;
+    if (!svg || svg.getAttribute?.("data-empty") === "true") return null;
     let index = count - 1;
     const box = LineChart.box(Number(svg.getAttribute?.("data-width")) || 720);
     const cursor = svg.querySelector?.("[data-role=cursor]");

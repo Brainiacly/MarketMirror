@@ -115,14 +115,14 @@ export class AdminPage {
     if (!problems.length) this.#go("index.html");
   }
 
-  async #confirm(form) {
+  async #confirm(source) {
     const dialog = this.#byId("confirmDialog");
-    this.#byId("confirmTitle").textContent = form.dataset.confirmTitle || "Confirm action";
-    this.#byId("confirmText").textContent = form.dataset.confirm;
+    this.#byId("confirmTitle").textContent = source.dataset.confirmTitle || "Confirm action";
+    this.#byId("confirmText").textContent = source.dataset.confirm;
     const ok = this.#byId("confirmOk");
     const cancel = this.#byId("confirmCancel");
-    ok.textContent = form.dataset.confirmAction || "Continue";
-    ok.className = `btn ${form.hasAttribute("data-danger") ? "btn-danger" : "btn-primary"}`;
+    ok.textContent = source.dataset.confirmAction || "Continue";
+    ok.className = `btn ${source.hasAttribute("data-danger") ? "btn-danger" : "btn-primary"}`;
     return new Promise((resolve) => {
       const done = (value) => {
         ok.onclick = cancel.onclick = dialog.oncancel = null;
@@ -143,8 +143,10 @@ export class AdminPage {
       this.#go("signin.html");
       return;
     }
-    const label = (form.querySelector("button:not([type=reset])")?.textContent || "This action").trim();
-    if (form.dataset.confirm && !(await this.#confirm(form))) {
+    const submitter = event.submitter?.tagName === "BUTTON" ? event.submitter : form.querySelector("button:not([type=reset])");
+    const label = (submitter?.textContent || "This action").trim();
+    const asks = submitter?.dataset.confirm ? submitter : form.dataset.confirm ? form : null;
+    if (asks && !(await this.#confirm(asks))) {
       this.#show(`“${label}” was cancelled. Nothing changed.`);
       return;
     }

@@ -62,3 +62,43 @@
   font-size: .8rem;
   color: var(--muted);
 }
+
+.questions .term {
+  border-left-color: var(--gold);
+}
+
+.question > summary {
+  justify-content: flex-start;
+}
+
+.question .q-text {
+  flex: 1;
+}
+
+.q-mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 26px;
+  height: 26px;
+  font-weight: 800;
+  color: #fff;
+  background: var(--navy);
+  border-radius: 50%;
+}
+
+.still-help {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+  background: var(--surface-blue);
+}
+
+.still-help .btn {
+  justify-self: start;
+}
+
+.learn-list {
+  display: grid;
+  gap: 20px;
+}

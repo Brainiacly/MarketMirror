@@ -1,23 +1,35 @@
+.assumption-groups {
+  display: grid;
+  gap: 16px;
+}
+
 .assumption-group {
   display: grid;
+  align-content: start;
   gap: 12px;
   min-width: 0;
   margin: 0;
-  padding: 12px 0 0;
-  border: 0;
-}
-
-.assumption-group .group-body {
-  padding: 0;
-  border-top: 0;
-  background: none;
+  padding: 14px 16px 16px;
+  background: var(--surface-grey);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
 }
 
 .assumption-group legend {
-  padding: 0 8px 0 0;
+  float: left;
+  width: 100%;
+  padding: 0 0 10px;
   font-size: 1.05rem;
   font-weight: 700;
   color: var(--navy);
+  border-bottom: 1px solid var(--line);
+}
+
+.assumption-group .group-body {
+  clear: both;
+  padding: 0;
+  border-top: 0;
+  background: none;
 }
 
 .choice-group {
@@ -45,4 +57,37 @@
 
 .report-page .report-preview {
   max-height: none;
+}
+
+@media (min-width: 600px) {
+  .assumption-group[data-span="2"] .group-body.fields,
+  .assumption-group[data-span="3"] .group-body.fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .assumption-groups {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .assumption-group[data-span="2"] {
+    grid-column: span 2;
+  }
+
+  .assumption-group[data-span="3"] {
+    grid-column: span 3;
+  }
+
+  .assumption-group[data-span="1"] .group-body.fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .assumption-group[data-span="2"] .group-body.fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .assumption-group[data-span="3"] .group-body.fields {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

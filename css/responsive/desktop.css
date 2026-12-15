@@ -49,12 +49,23 @@
   }
 
   .learn-list {
+    display: block;
     columns: 2;
     column-gap: 24px;
   }
 
   .learn-list .topic-group {
+    display: block;
+    margin-bottom: 14px;
+  }
+
+  .learn-list .topic-group h2 {
+    margin-bottom: 10px;
+    break-after: avoid;
+  }
+
+  .learn-list .term {
+    margin-bottom: 10px;
     break-inside: avoid;
-    margin-bottom: 24px;
   }
 }

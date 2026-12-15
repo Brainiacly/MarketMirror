@@ -166,8 +166,14 @@ export class ResultsPage extends PublicPage {
     const describe = this.#tab === "market"
       ? this.#renderMarket(result, monthly, months, shownRows)
       : this.#renderPath(spec, monthly, months, shownRows);
-    this.byId("readout").textContent = "Select a point on the graph to see its month and values.";
-    LineChart.attachReadout(this.byId("chart").querySelector("svg"), this.byId("readout"), months.length, describe);
+    const svg = this.byId("chart").querySelector("svg");
+    const interactive = svg?.getAttribute("data-empty") !== "true";
+    this.byId("readout").textContent = interactive ? "Select a point on the graph to see its month and values." : "";
+    this.byId("readout").hidden = !interactive;
+    this.byId("detailsNote").textContent = interactive
+      ? "Select a tab. Each graph is followed by its table. Select or tap the graph, or use the arrow keys, to read a month."
+      : "Select a tab. Each graph is followed by its table.";
+    LineChart.attachReadout(svg, this.byId("readout"), months.length, describe);
   }
 
   #renderPath(spec, monthly, months, shownRows) {
