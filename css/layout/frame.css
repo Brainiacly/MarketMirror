@@ -1,3 +1,12 @@
+/* /css/layout/frame.css */
+body.site {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--page-background);
+}
+
 .frame {
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -9,15 +18,20 @@
 }
 
 .content {
+  display: grid;
+  gap: 20px;
   width: 100%;
-  max-width: 1180px;
+  max-width: var(--content-max);
   margin: 0 auto;
   padding: 20px 16px 32px;
+}
+
+.content-stack {
   display: grid;
   gap: 20px;
 }
 
-.content-stack {
+.split {
   display: grid;
   gap: 20px;
 }

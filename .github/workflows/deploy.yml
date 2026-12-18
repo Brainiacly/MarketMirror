@@ -34,7 +34,7 @@ jobs:
           touch public-release/.nojekyll
           test -f public-release/index.html
           test -f public-release/js/core/config.mjs
-          test -f public-release/css/base.css
+          test -f public-release/css/main.css
       - name: Upload tested Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

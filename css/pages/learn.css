@@ -1,6 +1,12 @@
+/* /css/pages/learn.css */
 .toolbar {
   display: grid;
   gap: 12px;
+}
+
+.learn-list {
+  display: grid;
+  gap: 24px;
 }
 
 .topic-group {
@@ -14,10 +20,10 @@
 }
 
 .term {
+  background: var(--surface);
   border: 1px solid var(--line);
   border-left: 4px solid var(--blue);
-  border-radius: 8px;
-  background: #fff;
+  border-radius: var(--radius-sm);
 }
 
 .term > summary {
@@ -27,10 +33,10 @@
   gap: 12px;
   min-height: 52px;
   padding: 8px 14px;
-  cursor: pointer;
-  list-style: none;
   font-weight: 700;
   color: var(--blue);
+  list-style: none;
+  cursor: pointer;
 }
 
 .term > summary::-webkit-details-marker {
@@ -39,66 +45,21 @@
 
 .term > summary::after {
   content: "+";
+  display: grid;
   flex: none;
+  place-items: center;
   width: 28px;
   height: 28px;
-  display: grid;
-  place-items: center;
   border: 1px solid var(--line);
   border-radius: 50%;
 }
 
 .term[open] > summary::after {
-  content: "−";
+  content: "\2212";
 }
 
 .term-body {
   display: grid;
   gap: 8px;
   padding: 0 14px 14px;
-}
-
-.term-body .meta {
-  font-size: .8rem;
-  color: var(--muted);
-}
-
-.questions .term {
-  border-left-color: var(--gold);
-}
-
-.question > summary {
-  justify-content: flex-start;
-}
-
-.question .q-text {
-  flex: 1;
-}
-
-.q-mark {
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 26px;
-  height: 26px;
-  font-weight: 800;
-  color: #fff;
-  background: var(--navy);
-  border-radius: 50%;
-}
-
-.still-help {
-  display: grid;
-  gap: 10px;
-  padding: 14px;
-  background: var(--surface-blue);
-}
-
-.still-help .btn {
-  justify-self: start;
-}
-
-.learn-list {
-  display: grid;
-  gap: 20px;
 }

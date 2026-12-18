@@ -1,3 +1,4 @@
+/* /css/base/reset.css */
 * {
   box-sizing: border-box;
 }
@@ -8,16 +9,19 @@ body {
   margin: 0;
 }
 
-body {
-  display: grid;
-  grid-template-rows: auto 1fr auto;
-  height: 100dvh;
-  overflow: hidden;
-  font: 16px/1.55 var(--font);
-  color: var(--text);
-  background: linear-gradient(160deg, #dcebfa 0%, #eef4fa 45%, #e6f3ec 100%);
-}
-
 [hidden] {
   display: none !important;
+}
+
+img,
+svg {
+  display: block;
+  max-width: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
 }

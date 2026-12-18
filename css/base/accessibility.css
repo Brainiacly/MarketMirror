@@ -1,3 +1,4 @@
+/* /css/base/accessibility.css */
 :focus-visible {
   outline: 3px solid var(--blue);
   outline-offset: 2px;
@@ -18,10 +19,19 @@
   top: 8px;
   z-index: 50;
   padding: 8px 12px;
-  background: #fff;
+  background: var(--surface);
   border-radius: 6px;
 }
 
 .skip:focus {
   left: 8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }

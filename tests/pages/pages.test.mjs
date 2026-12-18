@@ -43,17 +43,17 @@ test('every page uses the same frame: header, menu, navigation, scrolling conten
   assert.match(first, /<button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="siteNav">Menu<\/button>/);
   assert.match(first, /<main id="main" class="frame" tabindex="-1">/);
   assert.match(first, /<footer class="site-footer">[^]*data-admin-link[^]*<\/footer>/);
-  for (const css of ['base', 'layout', 'components', 'pages', 'responsive']) assert.match(first, new RegExp(`href="css/${css}\\.css`));
+  assert.match(first, /href="css\/main\.css/);
 });
 
 test('buttons share one style: primary, secondary or danger', () => {
   for (const page of Object.keys(PAGES)) {
     for (const [, cls] of read(page).matchAll(/<(?:button|a) class="(btn[^"]*)"/g)) assert.match(cls, /^btn btn-(primary|secondary|danger)$/, `${page}: ${cls}`);
   }
-  const css = read('css/components.css');
+  const css = read('css/components/buttons.css');
   assert.match(css, /\.btn \{[^}]*height: var\(--control-h\)/);
-  assert.match(read('css/responsive.css'), /\.btn \{ width: auto; min-width: 14rem; \}/);
-  assert.match(read('css/base.css'), /grid-template-rows: auto 1fr auto/);
+  assert.match(read('css/responsive/tablet.css'), /\.btn \{\s*width: auto;\s*min-width: 14rem;/);
+  assert.match(read('css/layout/frame.css'), /grid-template-rows: auto 1fr auto/);
 });
 
 test('Learn: search, organize and open a topic from the address', () => {
@@ -214,4 +214,14 @@ test('Results tabs: every tab has a graph and table drawn from the monthly value
   assert.match(csv[1], /^2020-01,Historical,1000,1000,500000,400000,100000,0,3000,2500,0.01$/);
   assert.equal(exportCSV({monthly: [{month: 'a,"b"'}]}).split('\n')[1].startsWith('"a,""b"""'), true);
   assert.equal(exportCSV({}).split('\n').length, 1);
+});
+
+test('Week 1 visual stylesheet is the public entry point and Home is first', () => {
+  assert.match(read('css/main.css'), /@import url\("base\/variables.css"\)/);
+  for (const page of Object.keys(PAGES)) {
+    const html = read(page);
+    assert.match(html, /<body class="site">/);
+    assert.match(html, /<nav id="siteNav"[^>]*>\s*<a href="index.html"/);
+    assert.doesNotMatch(html, /prototype-banner|data-week=/);
+  }
 });

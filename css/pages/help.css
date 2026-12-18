@@ -1,0 +1,17 @@
+/* /css/pages/help.css */
+ol.how {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding-left: 22px;
+}
+
+.faq dt {
+  margin-top: 12px;
+  font-weight: 700;
+}
+
+.faq dd {
+  margin: 4px 0 0;
+  color: var(--text);
+}

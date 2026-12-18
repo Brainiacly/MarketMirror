@@ -1,11 +1,16 @@
+/* /css/responsive/tablet.css */
 @media (min-width: 600px) {
   .content {
-    padding: 24px 24px 40px;
     gap: 24px;
+    padding: 24px 24px 40px;
   }
 
   .card {
     padding: 24px;
+  }
+
+  .notice-strip {
+    padding-left: 24px;
   }
 
   .page-title {
@@ -13,6 +18,7 @@
   }
 
   .fields.two,
+  .fields.three,
   .fields.four {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -32,6 +38,10 @@
     min-width: 14rem;
   }
 
+  .admin .btn {
+    min-width: 12rem;
+  }
+
   .segmented {
     grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
   }
@@ -41,9 +51,13 @@
     grid-column: auto;
   }
 
-  .segmented[role=group] {
+  .segmented[role="group"] {
     display: inline-grid;
     grid-template-columns: repeat(2, 9rem);
+  }
+
+  .segmented.categories {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 
   .toolbar {
@@ -53,19 +67,20 @@
 
   .site-footer .footer-note {
     display: inline;
-    flex-basis: auto;
     margin-right: auto;
   }
 
-  .footer-links {
-    flex: none;
-    justify-content: flex-end;
+  .split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 24px;
   }
 
-  .split {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 24px;
-    align-items: start;
+  .cards {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .admin-account .who {
+    display: inline;
   }
 }

@@ -1,10 +1,11 @@
+/* /css/components/results.css */
 .headline {
   padding: 14px 16px;
   font-size: 1.15rem;
   font-weight: 700;
   background: var(--surface-blue);
   border-left: 5px solid var(--blue);
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
 }
 
 .metrics {
@@ -14,51 +15,66 @@
 
 .metric {
   display: grid;
-  gap: 2px;
+  gap: 6px;
   padding: 14px 16px;
-  border: 1px solid var(--line);
-  border-top: 4px solid #8496a5;
-  border-radius: 8px;
   background: var(--surface-grey);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--neutral-path);
+  border-radius: var(--radius-sm);
 }
 
 .metric .label {
-  font-size: .9rem;
+  font-size: 0.9rem;
 }
 
 .metric .value {
   font-size: 1.7rem;
   font-weight: 700;
-  color: #3d5164;
+  color: var(--neutral-value);
 }
 
 .metric .detail {
-  font-size: .85rem;
+  font-size: 0.85rem;
   color: var(--muted);
 }
 
 .metric.buy {
-  border-top-color: var(--blue);
   background: var(--surface-blue);
+  border-top-color: var(--buy);
 }
 
 .metric.buy .value {
-  color: var(--blue);
+  color: var(--buy);
 }
 
 .metric.rent {
-  border-top-color: var(--green);
   background: var(--surface-green);
+  border-top-color: var(--rent);
 }
 
 .metric.rent .value {
-  color: var(--green);
+  color: var(--rent);
 }
 
-.stale {
-  padding: 10px 14px;
-  border-radius: 8px;
-  background: var(--surface-warn);
-  border: 1px dashed var(--line-warn);
-  font-weight: 600;
+dl.facts {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  margin: 0;
+  overflow: hidden;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+dl.facts dt,
+dl.facts dd {
+  margin: 0;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+dl.facts dd {
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
 }

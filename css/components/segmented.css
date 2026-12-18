@@ -1,3 +1,4 @@
+/* /css/components/segmented.css */
 .segmented {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -5,29 +6,41 @@
   gap: 8px;
 }
 
+.segmented button,
+.segmented a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  min-height: var(--control-h);
+  padding: 6px 14px;
+  font-weight: 700;
+  font-size: 0.92rem;
+  line-height: 1.2;
+  white-space: normal;
+  text-align: center;
+  text-decoration: none;
+  color: var(--navy);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
 .segmented button:last-child:nth-child(odd) {
   grid-column: span 2;
 }
 
-.segmented button {
-  min-width: 0;
-  min-height: var(--control-h);
-  padding: 6px 14px;
-  font: 700 .92rem var(--font);
-  line-height: 1.2;
-  white-space: normal;
-  color: var(--navy);
-  background: #fff;
-  border: 2px solid var(--line);
-  border-radius: 8px;
-  cursor: pointer;
+.segmented button[aria-selected="true"],
+.segmented button[aria-pressed="true"],
+.segmented a[aria-current="true"] {
+  color: #fff;
+  background: var(--surface-selected);
+  border-color: var(--surface-selected);
 }
 
-.segmented button[aria-selected=true],
-.segmented button[aria-pressed=true] {
-  color: #fff;
-  background: #172f49;
-  border-color: #172f49;
+.segmented.categories {
+  margin-bottom: 4px;
 }
 
 .tab-panel {
