@@ -34,6 +34,10 @@ export async function initialize(env, api = request) {
   let options = {};          // city -> tier -> term -> {YYYY-MM: most months supported}
   let filled = {};           // system values, for Reset field and the System value / Your value labels
   let busy = false;
+  let stage = "details";
+  let defaultsPending = 0;
+  let defaultsRevision = 0;
+  let defaultsReady = false;
   const say = (text, kind = '') => { $('status').textContent = text; $('status').className = 'status ' + kind; };
 
   for (const name of ['cash', ...MONEY]) attachMoney(f[name]);
@@ -57,6 +61,8 @@ export async function initialize(env, api = request) {
     if (!years.length) {
       for (const id of ['startYear', 'periodYears']) fill($(id), [], String);
       $('dateAvailability').textContent = 'No comparison years are available for these choices. Try another loan term or price level.';
+      defaultsReady = false;
+      updateAssumptionContext();
       return refreshButtons();
     }
     const wantedYear = preferStart && years.includes(Number(preferStart.slice(0, 4))) ? Number(preferStart.slice(0, 4))
@@ -71,6 +77,7 @@ export async function initialize(env, api = request) {
     fill(f.years_in_home, ['', ...Array.from({length: Math.max(0, stays - 1)}, (_, i) => i + 1)], v => v === '' ? 'Whole period' : plural(v, 'year'), stay);
     f.years_in_home.disabled = false;
     $('dateAvailability').textContent = `Starting years ${years[0]} to ${years.at(-1)} have data. Starting in ${$('startYear').value}, the investment period can be up to ${plural(maxYears, 'year')}.`;
+    updateAssumptionContext();
     refreshButtons();
   }
 
@@ -106,14 +113,21 @@ export async function initialize(env, api = request) {
     markSources();
   }
   async function loadDefaults() {
-    if (!Object.keys(limits()).length) return;
+    const revision = ++defaultsRevision;
+    defaultsReady = false;
+    if (!startKey() || !duration()) { refreshButtons(); return; }
+    defaultsPending++; refreshButtons();
     try {
       const d = await api('/api/defaults', payload(true));
+      if (revision !== defaultsRevision) return;
       const user = Object.fromEntries(ASSUMPTIONS.filter(isUser).map(n => [n, f[n].value]));
       filled = {home: d.home, rate: d.rate, rent: d.rent, closing: d.closing, selling: d.selling, tax: d.tax, maintenance: d.maintenance, insurance: d.insurance, renter_insurance: d.renter_insurance};
       showFilled(ASSUMPTIONS.filter(n => !(n in user)));
       $('filledNote').textContent = `System values are for ${monthName(startKey())}. Change any value you know; Reset field restores the system value.`;
-    } catch (err) { say(err.message, 'error'); }
+      defaultsReady = true;
+      $('retry').hidden = true;
+    } catch (err) { if (revision === defaultsRevision) { say(err.message, 'error'); if (stage === 'assumptions') $('retry').hidden = false; } }
+    finally { defaultsPending--; refreshButtons(); }
   }
 
   // ---------- validation near each field ----------
@@ -157,8 +171,11 @@ export async function initialize(env, api = request) {
 
   function refreshButtons() {
     const ready = Object.keys(limits()).length > 0 && !$('startYear').disabled;
-    $('calculate').disabled = busy || !ready;
-    $('calculate').title = ready ? '' : 'Choose a supported starting year first.';
+    $('assumptionsToggle').disabled = busy || !ready || defaultsPending > 0;
+    $('calculate').disabled = busy || !ready || defaultsPending > 0 || !defaultsReady;
+    $('calculate').title = ready ? (defaultsReady ? '' : 'System assumptions must load before comparing.') : 'Choose a supported starting year first.';
+    for (const id of ['backDetails', 'resetAll']) $(id).disabled = busy;
+    $('retry').disabled = busy || defaultsPending > 0;
   }
   function notes() {
     $('msg-loan').textContent = LOAN_NOTES[f.loan.value];
@@ -172,7 +189,7 @@ export async function initialize(env, api = request) {
   }
   function renderSummary() {
     const data = load(win), r = data.result;
-    $('summary').hidden = !r;
+    $('summary').hidden = stage !== 'results' || !r;
     if (!r) return;
     $('summaryContext').textContent = context(r);
     $('headline').textContent = r.summary;
@@ -186,21 +203,26 @@ export async function initialize(env, api = request) {
     else if (pinnedHere) { pin.textContent = 'Unpin scenario'; $('pinStatus').textContent = 'This scenario is pinned. Change your inputs and select Compare to create a second scenario.'; }
     else { pin.textContent = 'Pin scenario'; $('pinStatus').textContent = ''; }
   }
-  function markStale() { if (load(win).result) $('stale').hidden = false; }
+  function markStale() { if (load(win).result) { $('stale').hidden = false; store(win, {resultStale: true}); } }
 
   // ---------- events ----------
   form.addEventListener('submit', async event => {
     event.preventDefault();
-    if (busy) return;
+    if (busy || defaultsPending) return;
+    if (stage === 'details') { await continueToAssumptions(); return; }
+    if (stage !== 'assumptions' || !defaultsReady || !startKey() || !duration()) return;
     if (!allValid()) {
       say('Some values need attention. Check the messages under the highlighted fields.', 'error');
       const bad = doc.querySelector?.('#scenario [aria-invalid=true]');
       const panel = bad?.closest?.('[role=tabpanel]');
-      if (panel) { openAssumptions(true); showCategory(panel.id); }
+      if (panel) { setStage('assumptions'); showCategory(panel.id); }
+      else setStage('details');
       bad?.focus?.();
       return;
     }
     busy = true; refreshButtons();
+    const disabledBefore = [...f].filter(el => !el.disabled);
+    for (const el of disabledBefore) el.disabled = true;
     $('retry').hidden = true;
     $('calculate').textContent = 'Processing…';
     form.setAttribute('aria-busy', 'true');
@@ -210,6 +232,7 @@ export async function initialize(env, api = request) {
       const check = await api('/api/cash-check', body).catch(() => undefined);
       if (check?.blocked) {
         $('msg-cash').textContent = check.blocked; $('msg-cash').className = 'field-msg error'; f.cash.setAttribute('aria-invalid', 'true');
+        setStage('details');
         say('This comparison cannot be calculated. Increase your available cash or choose a lower home price.', 'error');
         return;
       }
@@ -219,9 +242,9 @@ export async function initialize(env, api = request) {
       }
       const result = await api('/api/compare', body);
       result.id = `${Date.now()}`;
-      save({result});
+      save({result, resultStale: false});
       $('stale').hidden = true;
-      renderSummary();
+      setStage('results');
       say('Comparison complete. Your results are below.', 'success');
       for (const link of doc.querySelectorAll('[data-results-link]')) link.hidden = false;
       $('summary').focus?.();
@@ -230,13 +253,15 @@ export async function initialize(env, api = request) {
       say(`${err.message} Your inputs are still here.`, 'error');
       $('retry').hidden = false;
     } finally {
+      for (const el of disabledBefore) el.disabled = false;
       busy = false;
       $('calculate').textContent = 'Compare';
       form.removeAttribute('aria-busy');
       refreshButtons();
+      if (stage === 'details' && f.cash.getAttribute('aria-invalid') === 'true') f.cash.focus?.();
     }
   });
-  $('retry').addEventListener('click', () => form.requestSubmit ? form.requestSubmit() : form.dispatchEvent?.(new env.window.Event('submit')));
+  $('retry').addEventListener('click', async () => { if (!defaultsReady) { await loadDefaults(); if (defaultsReady) say('Review the assumptions, then select Compare.'); } else form.requestSubmit(); });
   for (const button of doc.querySelectorAll('[data-reset]')) {
     button.addEventListener('click', () => { const name = button.dataset.reset; showFilled([name]); save(); markStale(); say(`${$('f-' + name).labels?.[0]?.textContent ?? 'The field'} reset to its system value.`); });
   }
@@ -249,6 +274,7 @@ export async function initialize(env, api = request) {
     await loadDefaults();
     showFilled();
     save(); markStale();
+    updateAssumptionContext();
     say('All values were reset.');
   });
   $('pinScenario').addEventListener('click', () => {
@@ -258,19 +284,45 @@ export async function initialize(env, api = request) {
     renderSummary();
     say('Scenario pinned for this session.');
   });
-  // ---------- assumptions: hidden until asked for, one category at a time ----------
+  // ---------- separate comparison steps, using the Week 1 cards and categories ----------
   const showCategory = $('categoryTabs') ? initTabs(doc, $('categoryTabs')) : () => {};
-  const openAssumptions = open => {
-    $('assumptions').hidden = !open;
-    $('assumptionsToggle').setAttribute('aria-expanded', String(open));
-    $('assumptionsToggle').textContent = open ? 'Hide assumptions' : 'Assumptions';
-    store(win, {assumptionsOpen: open});
-  };
-  $('assumptionsToggle').addEventListener('click', () => {
-    const open = $('assumptions').hidden;
-    openAssumptions(open);
-    if (open) $('assumptions').scrollIntoView?.({behavior: 'smooth', block: 'start'});
-  });
+  function updateAssumptionContext() {
+    $('assumptionContext').textContent = `${f.city.value} · ${startKey() ? monthName(startKey()) : 'No supported starting year'} · ${periodText(duration())} · $${f.cash.value} available cash`;
+    if ($('msg-period').textContent) $('assumptionContext').textContent += `. ${$('msg-period').textContent}`;
+  }
+  function setStage(next, focus = true) {
+    stage = next;
+    $('requiredDetails').hidden = next !== 'details';
+    $('assumptions').hidden = next !== 'assumptions';
+    form.hidden = next === 'results';
+    $('assumptionsToggle').setAttribute('aria-expanded', String(next === 'assumptions'));
+    for (const name of ['details', 'assumptions', 'results']) {
+      const step = $('step-' + name);
+      if (name === next) step.setAttribute('aria-current', 'step');
+      else step.removeAttribute('aria-current');
+    }
+    updateAssumptionContext();
+    $('retry').hidden = true;
+    if (next === 'assumptions' && !defaultsReady) $('retry').hidden = false;
+    store(win, {comparisonStage: next, assumptionsOpen: next === 'assumptions'});
+    renderSummary();
+    if (focus) {
+      const heading = $(next === 'details' ? 'requiredHeading' : next === 'assumptions' ? 'assumptionsHeading' : 'summary');
+      heading.focus?.();
+      heading.scrollIntoView?.({block: 'start'});
+    }
+  }
+  async function continueToAssumptions() {
+    if (!validate('cash')) { say('Check your available cash before continuing.', 'error'); f.cash.focus?.(); return; }
+    if (!startKey() || !duration()) { say('Choose a supported starting year and investment period.', 'error'); return; }
+    if (!defaultsReady) await loadDefaults();
+    if (!defaultsReady) { say('System assumptions could not be loaded. Continue again to retry.', 'error'); return; }
+    save(); setStage('assumptions');
+    say('Review the assumptions, then select Compare.');
+  }
+  $('backDetails').addEventListener('click', () => { if (!busy) { save(); setStage('details'); say('Edit your details, then continue to assumptions.'); } });
+  $('editDetails').addEventListener('click', () => { setStage('details'); say('Edit your details, then continue to assumptions.'); });
+  $('editAssumptions').addEventListener('click', () => { if (defaultsReady) { setStage('assumptions'); say('Review the assumptions, then select Compare.'); } else setStage('details'); });
   $('dismissDisclaimer').addEventListener('click', () => { $('disclaimer').hidden = true; store(win, {disclaimerDismissed: true}); });
   for (const name of ['city', 'price_tier', 'term']) f[name].addEventListener('change', async () => { notes(); updateDates(startKey(), duration()); save(); markStale(); await loadDefaults(); save(); });
   f.loan.addEventListener('change', () => { notes(); save(); markStale(); });
@@ -283,7 +335,6 @@ export async function initialize(env, api = request) {
   if (params.get('expired')) { clear(win); $('expiredNotice').hidden = false; }
   const saved = load(win);
   if (saved.disclaimerDismissed) $('disclaimer').hidden = true;
-  if (saved.assumptionsOpen) openAssumptions(true);
   notes();
   try {
     const data = await api('/api/data');
@@ -295,11 +346,15 @@ export async function initialize(env, api = request) {
     refreshMoney(f.cash); notes();
     updateDates(saved.start, saved.months, !!saved.months);
     if (saved.inputs?.years_in_home !== undefined) f.years_in_home.value = saved.inputs.years_in_home;
-    if (saved.filled && Object.keys(saved.filled).length) { filled = saved.filled; markSources(); }
-    else await loadDefaults();
-    renderSummary();
+    if (saved.filled && Object.keys(saved.filled).length) filled = saved.filled;
+    await loadDefaults();
+    $('stale').hidden = !saved.resultStale;
+    const restored = saved.comparisonStage === 'results' && saved.result && !saved.resultStale ? 'results' : saved.comparisonStage === 'assumptions' && defaultsReady ? 'assumptions' : 'details';
+    setStage(restored, false);
+    save();
     if (!Object.keys(limits()).length) say('Comparison data is not available yet. Please check back later.', 'error');
-    else say(saved.result ? 'Your inputs and results from this session are shown.' : 'Ready. Enter your details and select Compare.');
+    else if (!defaultsReady) say('System assumptions could not be loaded. Continue again to retry.', 'error');
+    else say(restored === 'results' ? 'Your inputs and results from this session are shown.' : restored === 'assumptions' ? 'Review the assumptions, then select Compare.' : 'Ready. Enter your details and continue to assumptions.');
   } catch (err) {
     say(err.message, 'error');
     $('dateAvailability').textContent = 'Dates could not be loaded. Refresh the page to try again.';

@@ -18,3 +18,13 @@ input[aria-invalid=true], select[aria-invalid=true] { border: 2px solid var(--re
 .icon-btn:disabled { color: #a5b0bb; cursor: not-allowed; background: #f3f5f7; }
 .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .value-row { display: flex; align-items: center; gap: 8px; }
+
+/* Three-stop comparison workflow. Use the original Week 1 palette and spacing. */
+.comparison-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.comparison-steps li { padding: 10px 8px; font-size: .85rem; font-weight: 650; text-align: center; color: var(--muted); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+.comparison-steps li[aria-current=step] { color: #fff; background: var(--surface-selected); box-shadow: inset 0 -3px 0 var(--gold); }
+#status:empty { display: none; }
+#requiredHeading:focus, #assumptionsHeading:focus { outline: none; }
+
+.status.error { color: var(--red); }
+.status.success { color: var(--green-dark); }

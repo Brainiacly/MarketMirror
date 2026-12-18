@@ -7,7 +7,7 @@ export const TERMS = [
   {id: 'how-it-works', topic: 0, stage: 0, title: 'Same money, two paths',
     text: 'You start with the same cash on both paths. On the buying path, the cash pays closing costs and the down payment. On the renting path, all of it is invested. Each month, both paths spend the same amount. Whichever path costs less that month invests the difference. At the end, Market Mirror compares what each path is worth.'},
   {id: 'steps', topic: 0, stage: 0, title: 'How to use the comparison',
-    text: 'Choose a city, a starting year, your total available cash and an investment period in years. Market Mirror fills in the home price, mortgage rate, rent and costs for that year. Change any value you know, then select Compare. Review the summary, then open the detailed results or download a report.'},
+    text: 'Choose a city, a starting year, your total available cash and an investment period in years. Market Mirror fills in the home price, mortgage rate, rent and costs for that year. Continue to assumptions, review or change the values, then select Compare. Review the summary, then open the detailed results or download a report.'},
   {id: 'cash', topic: 0, stage: 1, title: 'Total available cash',
     text: 'All the money you have at the start, including what you would spend on closing costs and the down payment. On the renting path, all of it is invested.'},
   {id: 'period', topic: 0, stage: 1, title: 'Starting year and investment period',

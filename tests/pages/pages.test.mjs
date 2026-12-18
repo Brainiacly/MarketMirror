@@ -35,7 +35,7 @@ test('every page uses the same frame: header, menu, navigation, scrolling conten
     assert.equal(frame(html), first, `${page} frame differs`);
     assert.match(html, new RegExp(`<a href="${page}"[^>]* aria-current="page">${label}</a>`), page);
     assert.equal((html.match(/aria-current="page"/g) || []).length, 1, page);
-    assert.match(html, /<script type="module" src="js\/pages\/\w+\.mjs"><\/script>/);
+    assert.match(html, /<script type="module" src="js\/pages\/\w+\.mjs(?:\?[^\"]+)?"><\/script>/);
     assert.doesNotMatch(html, /style="/, `${page} has inline styles`);
   }
   assert.match(first, /<a href="results.html" data-results-link hidden>Results<\/a>/);
@@ -224,4 +224,17 @@ test('Week 1 visual stylesheet is the public entry point and Home is first', () 
     assert.match(html, /<nav id="siteNav"[^>]*>\s*<a href="index.html"/);
     assert.doesNotMatch(html, /prototype-banner|data-week=/);
   }
+});
+
+
+test('comparison requires a separate assumptions step before calculating', () => {
+  const html = read('compare.html');
+  const at = id => html.indexOf(`id="${id}"`);
+  assert.ok(at('requiredHeading') < at('assumptionsToggle') && at('assumptionsToggle') < at('assumptionsHeading'));
+  assert.ok(at('assumptionsHeading') < at('calculate') && at('calculate') < at('summary'));
+  assert.match(html, /id="assumptionsToggle"[^>]*>Continue to assumptions/);
+  assert.match(html, /id="assumptions"[^>]* hidden>/);
+  assert.match(html, /id="summary"[^>]* hidden>/);
+  assert.match(html, /id="backDetails"/);
+  assert.match(html, /id="editAssumptions"/);
 });

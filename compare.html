@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Compare | Market Mirror</title>
 <link rel="icon" type="image/svg+xml" href="assets/market-mirror.svg">
-<link rel="stylesheet" href="css/main.css?v=week1-final-2">
-<script type="module" src="js/pages/compare.mjs"></script>
+<link rel="stylesheet" href="css/main.css?v=week1-workflow-3">
+<script type="module" src="js/pages/compare.mjs?v=week1-workflow-3"></script>
 </head>
 <body class="site">
 <a class="skip" href="#main">Skip to content</a>
@@ -35,9 +35,15 @@
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
 
+<ol class="comparison-steps" aria-label="Comparison progress">
+<li id="step-details" aria-current="step">1. Your details</li>
+<li id="step-assumptions">2. Assumptions</li>
+<li id="step-results">3. Results</li>
+</ol>
+<p id="status" class="status" role="status" aria-live="polite">Loading market data…</p>
 <form id="scenario" class="content-stack" novalidate>
-<section class="card" aria-labelledby="requiredHeading">
-<div class="card-head"><h2 id="requiredHeading">Your details <span class="badge required">Required</span></h2>
+<section class="card" id="requiredDetails" aria-labelledby="requiredHeading">
+<div class="card-head"><h2 id="requiredHeading" tabindex="-1">Your details <span class="badge required">Required</span></h2>
 <p>Market Mirror fills in everything else from market data.</p></div>
 <div class="fields four">
 <div class="field">
@@ -63,18 +69,17 @@
 </div>
 <p id="dateAvailability" class="note" role="status">Checking which dates have data…</p>
 <div class="actions">
-<button class="btn btn-primary" type="submit" id="calculate" disabled>Compare</button>
-<button class="btn btn-secondary" type="button" id="assumptionsToggle" aria-expanded="false" aria-controls="assumptions">Assumptions</button>
-<button class="btn btn-secondary" type="button" id="retry" hidden>Retry</button>
+<button class="btn btn-primary" type="submit" id="assumptionsToggle" aria-expanded="false" aria-controls="assumptions" disabled>Continue to assumptions</button>
 </div>
-<p id="status" class="status" role="status" aria-live="polite">Loading market data…</p>
 <p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
 </section>
 
 
 <section class="card" id="assumptions" aria-labelledby="assumptionsHeading" hidden>
-<div class="card-head"><h2 id="assumptionsHeading">Assumptions <span class="badge optional">Optional</span></h2>
+<div class="card-head"><h2 id="assumptionsHeading" tabindex="-1">Assumptions <span class="badge optional">Optional changes</span></h2>
 <p id="filledNote">Filled in from market data for your starting year. Each value is marked System value or Your value.</p></div>
+<p id="assumptionContext" class="note"></p>
+<p class="note">Review the categories below. You can keep all the system values or change any assumption before comparing.</p>
 <div class="segmented categories" role="tablist" aria-label="Assumption categories" id="categoryTabs"><button type="button" role="tab" id="tab-property" aria-controls="cat-property" aria-selected="false">Property</button><button type="button" role="tab" id="tab-financing" aria-controls="cat-financing" aria-selected="false">Financing</button><button type="button" role="tab" id="tab-purchase" aria-controls="cat-purchase" aria-selected="false">Purchase costs</button><button type="button" role="tab" id="tab-ownership" aria-controls="cat-ownership" aria-selected="false">Ownership costs</button><button type="button" role="tab" id="tab-renting" aria-controls="cat-renting" aria-selected="false">Renting costs</button><button type="button" role="tab" id="tab-selling" aria-controls="cat-selling" aria-selected="false">Selling and investing</button></div>
 <div class="category" role="tabpanel" id="cat-property" aria-labelledby="tab-property">
 <div class="group-body fields">
@@ -175,7 +180,12 @@
 <div class="field"><div class="field-label"><span>Investment returns</span><span class="grow"></span><button type="button" class="icon-btn" data-term="investing" aria-label="About investment returns">i</button></div><p class="note">Money not spent on housing earns the total stock market return for each month: historical, or forecast after the data ends.</p></div>
 </div>
 </div>
-<div class="actions"><button class="btn btn-secondary" type="button" id="resetAll">Reset all</button></div>
+<div class="actions">
+<button class="btn btn-primary" type="submit" id="calculate" disabled>Compare</button>
+<button class="btn btn-secondary" type="button" id="backDetails">Back to your details</button>
+<button class="btn btn-secondary" type="button" id="resetAll">Reset all</button>
+<button class="btn btn-secondary" type="button" id="retry" hidden>Retry</button>
+</div>
 </section>
 </form>
 
@@ -188,6 +198,8 @@
 <p class="note" id="explanation"></p>
 <div class="actions">
 <a class="btn btn-primary" href="results.html" id="viewDetails">View detailed results</a>
+<button class="btn btn-secondary" type="button" id="editDetails">Change inputs</button>
+<button class="btn btn-secondary" type="button" id="editAssumptions">Edit assumptions</button>
 <button class="btn btn-secondary" type="button" id="pinScenario">Pin scenario</button>
 </div>
 <p id="pinStatus" class="note" role="status"></p>

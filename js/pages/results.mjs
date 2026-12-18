@@ -59,6 +59,8 @@ export function initializeResults(env, api = request, fetchFile = download) {
   let view = 'current', tab = 'overview', rows = 'year', marketKey = 'home';
   if (!data.result) { $('noResults').hidden = false; return false; }
 
+  $('previousResultsNotice').hidden = !data.resultStale;
+
   const scenarios = () => ({pinned: data.pinned, current: data.result, two: data.pinned && data.pinned.id !== data.result.id});
   const selected = () => view === 'pinned' ? data.pinned : data.result;
 
