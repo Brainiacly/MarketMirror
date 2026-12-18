@@ -4,7 +4,7 @@ dl.facts {
   margin: 0;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
   overflow: hidden;
 }
 
@@ -12,7 +12,7 @@ dl.facts dt,
 dl.facts dd {
   margin: 0;
   padding: 10px 12px;
-  border-bottom: 1px solid #dfe8f1;
+  border-bottom: 1px solid var(--line);
 }
 
 dl.facts dd {

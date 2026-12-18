@@ -17,7 +17,7 @@
   border: 1px solid var(--line);
   border-left: 4px solid var(--blue);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 .term > summary {
@@ -83,7 +83,7 @@
   height: 26px;
   font-weight: 800;
   color: #fff;
-  background: var(--navy);
+  background: var(--navy-bg, var(--navy));
   border-radius: 50%;
 }
 

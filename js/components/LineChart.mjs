@@ -1,8 +1,8 @@
 import { Html } from "../core/Html.mjs";
 import { Format } from "../core/Format.mjs";
 
-const AXIS = "#4f6174";
-const GRID = "#dfe6ee";
+const AXIS = "var(--muted)";
+const GRID = "var(--line)";
 
 export class LineChart {
   static box(width = 720) {
@@ -45,18 +45,18 @@ export class LineChart {
     for (let step = 0; step <= 4; step += 1) {
       const value = lo + ((hi - lo) * step) / 4;
       const yy = y(value).toFixed(1);
-      parts.push(`<line x1="${box.left}" y1="${yy}" x2="${box.width - box.right}" y2="${yy}" stroke="${GRID}"/>`);
-      parts.push(`<text x="${box.left - 8}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="12" fill="${AXIS}">${Html.escape(empty ? "—" : format(value))}</text>`);
+      parts.push(`<line x1="${box.left}" y1="${yy}" x2="${box.width - box.right}" y2="${yy}" style="stroke:${GRID}"/>`);
+      parts.push(`<text x="${box.left - 8}" y="${(Number(yy) + 4).toFixed(1)}" text-anchor="end" font-size="12" style="fill:${AXIS}">${Html.escape(empty ? "—" : format(value))}</text>`);
     }
 
     const ticks = [...new Set(count > 2 ? [0, Math.floor((count - 1) / 2), count - 1] : [0, count - 1])];
     for (const index of ticks) {
       const anchor = index === 0 ? "start" : index === count - 1 ? "end" : "middle";
-      parts.push(`<text x="${x(index).toFixed(1)}" y="${box.height - 10}" text-anchor="${anchor}" font-size="12" fill="${AXIS}">${Html.escape(Format.shortMonth(months[index]))}</text>`);
+      parts.push(`<text x="${x(index).toFixed(1)}" y="${box.height - 10}" text-anchor="${anchor}" font-size="12" style="fill:${AXIS}">${Html.escape(Format.shortMonth(months[index]))}</text>`);
     }
 
     if (empty) {
-      parts.push(`<text x="${((box.left + box.width - box.right) / 2).toFixed(1)}" y="${(box.top + plotHeight / 2).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="600" fill="${AXIS}">Values appear here when the comparison is calculated.</text>`);
+      parts.push(`<text x="${((box.left + box.width - box.right) / 2).toFixed(1)}" y="${(box.top + plotHeight / 2).toFixed(1)}" text-anchor="middle" font-size="14" font-weight="600" style="fill:${AXIS}">Values appear here when the comparison is calculated.</text>`);
       series.forEach((item, index) => {
         parts.push(`<text x="${box.width - box.right + 6}" y="${box.top + 14 + index * 18}" font-size="12" font-weight="700" fill="${item.color}">${Html.escape(item.name)}</text>`);
       });
@@ -65,7 +65,7 @@ export class LineChart {
     }
 
     if (empty) return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" data-empty="true" role="img" aria-label="${Html.escape(title)}. No values yet.">${parts.join("")}</svg>`;
-    parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" stroke="#172f49" stroke-width="1.5" visibility="hidden"/>`);
+    parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" style="stroke:var(--text)" stroke-width="1.5" visibility="hidden"/>`);
     return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" role="img" tabindex="0" aria-label="${Html.escape(title)}. Use the left and right arrow keys to read values by month.">${parts.join("")}</svg>`;
   }
 
@@ -79,7 +79,7 @@ export class LineChart {
     }
     if (firstForecast >= 0) {
       const fx = x(firstForecast).toFixed(1);
-      parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="#9aa6b2" stroke-dasharray="3 4"/><text x="${(Number(fx) + 4).toFixed(1)}" y="${box.top + 12}" font-size="11" fill="${AXIS}">Forecast</text>`);
+      parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="#9aa6b2" stroke-dasharray="3 4"/><text x="${(Number(fx) + 4).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Forecast</text>`);
     }
     for (const item of series) {
       const solidEnd = firstForecast < 0 ? count - 1 : Math.max(0, firstForecast - 1);
@@ -92,7 +92,7 @@ export class LineChart {
         if (kind !== "Estimated") return;
         const cx = x(i);
         const cy = y(item.values[i]);
-        parts.push(`<path data-role="estimated" d="M${cx.toFixed(1)} ${(cy - 5).toFixed(1)}l5 5-5 5-5-5z" fill="#fff" stroke="${item.color}" stroke-width="1.6"/>`);
+        parts.push(`<path data-role="estimated" d="M${cx.toFixed(1)} ${(cy - 5).toFixed(1)}l5 5-5 5-5-5z" style="fill:var(--surface)" stroke="${item.color}" stroke-width="1.6"/>`);
       });
       parts.push(`<text x="${box.width - box.right + 6}" y="${(y(item.values[count - 1]) + 4).toFixed(1)}" font-size="12" font-weight="700" fill="${item.color}">${Html.escape(item.name)}</text>`);
     }
@@ -102,7 +102,7 @@ export class LineChart {
     const line = (color, dash) => `<svg viewBox="0 0 30 14" aria-hidden="true"><line x1="1" y1="7" x2="29" y2="7" stroke="${color}" stroke-width="3"${dash ? ' stroke-dasharray="6 4"' : ""}/></svg>`;
     const out = items.map((item) => `<li>${line(item.color)}${Html.escape(item.name)}</li>`);
     if (forecast) out.push(`<li>${line(AXIS, true)}Forecast (dashed, shaded range)</li>`);
-    if (estimated) out.push(`<li><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M15 2l5 5-5 5-5-5z" fill="#fff" stroke="${AXIS}" stroke-width="1.6"/></svg>Estimated value</li>`);
+    if (estimated) out.push(`<li><svg viewBox="0 0 30 14" aria-hidden="true"><path d="M15 2l5 5-5 5-5-5z" style="fill:var(--surface);stroke:${AXIS}" stroke-width="1.6"/></svg>Estimated value</li>`);
     return `<ul class="legend">${out.join("")}</ul>`;
   }
 

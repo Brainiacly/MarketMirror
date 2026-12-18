@@ -7,6 +7,7 @@ import { RunHistory } from "../core/RunHistory.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 import { MessageBox } from "../components/MessageBox.mjs";
 import { InputRules } from "../core/InputRules.mjs";
+import { Controls } from "../components/Controls.mjs";
 
 const { PERCENT, MONEY, FILLED, OVERRIDES } = ScenarioDraft;
 const PRIMARY = Object.freeze(["city", "year", "cash", "years", "loan", "term"]);
@@ -34,6 +35,17 @@ export class AssumptionsPage extends PublicPage {
       + `and the data covers ${Format.monthName(limit.data_start)} to ${Format.monthName(limit.data_end)}. Choose an earlier starting year or a shorter investment period.`;
   }
 
+  /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
+  #enhanceControls() {
+    try {
+      Controls.choices(this.#primary.term, (o) => `${o.value} yr`);
+      Controls.choices(this.#primary.loan);
+      Controls.choices(this.#fields.price_tier);
+      const slide = { rate_override: [0, 15, 0.05], closing: [0, 10, 0.1], tax: [0, 5, 0.05], maintenance: [0, 5, 0.1], selling: [0, 12, 0.1] };
+      for (const [name, [min, max, step]] of Object.entries(slide)) Controls.slider(this.#fields[name] || this.byId(`f-${name}`), { min, max, step });
+    } catch { /* plain fields still work */ }
+  }
+
   async start() {
     this.#draft = new ScenarioDraft(this.session);
     // One comparison page: your details, then the assumptions (collapsed), then Run comparison.
@@ -48,6 +60,7 @@ export class AssumptionsPage extends PublicPage {
     this.#fields.price_tier.value = this.#draft.assumptions.price_tier;
     await this.#loadDefaults();
     this.#restore();
+    this.#enhanceControls();
     this.#bindEvents();
   }
 

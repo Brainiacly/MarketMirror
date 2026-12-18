@@ -12,7 +12,7 @@
   overflow: auto;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: #fff;
+  background: var(--surface);
 }
 
 table {
@@ -31,7 +31,7 @@ th,
 td {
   padding: 9px 10px;
   text-align: left;
-  border-bottom: 1px solid #dfe8f1;
+  border-bottom: 1px solid var(--line);
   white-space: nowrap;
 }
 
@@ -44,7 +44,7 @@ thead th {
 }
 
 tbody tr:nth-child(even) {
-  background: #f6f9fc;
+  background: var(--surface-grey);
 }
 
 .num {
@@ -63,12 +63,12 @@ tbody tr:nth-child(even) {
 }
 
 .tag.Forecast {
-  background: #fff2d9;
+  background: var(--surface-warn);
   border-color: #e5c07b;
 }
 
 .tag.Estimated {
-  background: #f3e8ff;
+  background: var(--surface-purple);
   border-color: #c9a7ea;
 }
 

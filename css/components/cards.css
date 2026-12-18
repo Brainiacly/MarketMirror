@@ -44,7 +44,7 @@
 
 .badge.required {
   color: #7a2e0e;
-  background: #fde8d9;
+  background: var(--surface-warn);
 }
 
 .badge.optional {
@@ -55,5 +55,5 @@
 
 .badge.pinned {
   color: #fff;
-  background: var(--navy);
+  background: var(--navy-bg, var(--navy));
 }

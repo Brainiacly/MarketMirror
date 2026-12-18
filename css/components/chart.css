@@ -1,6 +1,6 @@
 .chart {
   padding: 8px;
-  background: #fbfdff;
+  background: var(--surface-grey);
   border: 1px solid var(--line);
   border-radius: 8px;
 }

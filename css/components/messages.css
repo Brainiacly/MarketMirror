@@ -62,7 +62,7 @@
 
 .message.error {
   color: var(--red);
-  background: #fbeaea;
+  background: var(--surface-red);
   border: 1px solid #e5b3b3;
 }
 

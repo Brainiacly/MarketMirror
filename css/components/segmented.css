@@ -17,7 +17,7 @@
   line-height: 1.2;
   white-space: normal;
   color: var(--navy);
-  background: #fff;
+  background: var(--surface);
   border: 2px solid var(--line);
   border-radius: 8px;
   cursor: pointer;
