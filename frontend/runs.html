@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Side-by-side view | Market Mirror</title>
+<link rel="icon" type="image/png" href="assets/brand.png">
+<link rel="stylesheet" href="css/main.css">
+<script type="module" src="js/pages/SideBySidePage.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="header-top">
+<div class="header-bar">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">Side-by-side view</h1>
+</div>
+<nav id="siteNav" class="site-nav" aria-label="Site">
+<a href="index.html">Home</a>
+<a href="learn.html">Help</a>
+<a href="status.html">Status</a>
+<a href="problem.html">Report a problem</a>
+</nav>
+</div>
+</header>
+<main id="main" class="frame" tabindex="-1">
+<div class="content">
+<section class="card" id="noRuns" hidden>
+<div class="card-head"><h2>No runs yet</h2><p>Run a comparison first, then edit the assumptions and run it again to compare the two.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
+<div class="card-head"><h2 id="runsHeading">Two runs side by side</h2><p>Choose two runs from this session.</p></div>
+<p class="message warn" id="prototypeNote" role="note" hidden></p>
+<div class="fields two">
+<div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>
+<div class="field"><label class="field-label" for="secondRun">Second run</label><select id="secondRun"></select></div>
+</div>
+<p class="note" id="runsNote"></p>
+<div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
+<div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+<span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
+<nav class="footer-links" aria-label="Site information">
+<a href="https://142.44.240.172/admin/login">Admin sign in</a>
+</nav>
+</footer>
+</body>
+</html>

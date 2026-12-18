@@ -1,0 +1,340 @@
+import pathlib
+import sys
+
+sys.path.insert(0, str(pathlib.Path(__file__).parent))
+from layout import ACTIVE_LAYOUT, ADMIN_SIGN_IN
+
+OUT = pathlib.Path(__file__).resolve().parent.parent
+LAYOUTS = {
+    "diagram": {
+        "header": (("index.html", "Home"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
+        "footer": ((ADMIN_SIGN_IN, "Admin sign in"),),
+    },
+    "v2": {
+        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
+        "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
+    },
+}
+NAV = LAYOUTS[ACTIVE_LAYOUT]["header"]
+FOOTER = LAYOUTS[ACTIVE_LAYOUT]["footer"]
+
+
+def info(term, label):
+    return f'<button type="button" class="icon-btn" data-term="{term}" aria-label="About {label.lower()}">i</button>'
+
+
+def field(ident, label, control, term=None, message=""):
+    button = f'<span class="grow"></span>{info(term, label)}' if term else ""
+    return (f'<div class="field">\n<div class="field-label"><label for="f-{ident}">{label}</label>{button}</div>\n{control}\n'
+            f'<p class="field-msg" id="msg-{ident}">{message}</p>\n</div>')
+
+
+def assumption(ident, label, term, kind="number", lo=0, hi=100):
+    if kind == "money":
+        control = f'<input id="f-{ident}" name="{ident}" inputmode="decimal" aria-describedby="msg-{ident}" data-money>'
+    else:
+        control = f'<input id="f-{ident}" name="{ident}" inputmode="decimal" aria-describedby="msg-{ident}" type="number" step="any" min="{lo}" max="{hi}">'
+    return (f'<div class="field" data-field="{ident}">\n<div class="field-label"><label for="f-{ident}">{label}</label><span class="grow"></span>{info(term, label)}</div>\n'
+            f'{control}\n<div class="value-meta"><span class="source" id="src-{ident}">System value</span>'
+            f'<button type="button" class="link-btn" data-reset="{ident}" disabled>Reset to default</button></div>\n'
+            f'<p class="field-msg" id="msg-{ident}"></p>\n</div>')
+
+
+def group(title, fields):
+    span = len(fields)
+    return (f'<fieldset class="assumption-group" data-span="{span}">\n<legend>{title}</legend>\n'
+            f'<div class="group-body fields">\n' + "\n".join(fields) + "\n</div>\n</fieldset>")
+
+
+def message_box(ident, title, body, action):
+    return (f'<dialog id="{ident}" aria-labelledby="{ident}Title"><form method="dialog" class="dialog-body">\n'
+            f'<h2 id="{ident}Title">{title}</h2>\n{body}\n'
+            f'<div class="actions"><button class="btn btn-primary" value="close">{action}</button></div>\n</form></dialog>')
+
+
+def page(name, title, header_title, script, body, current=None):
+    links = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV)
+    footer = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
+    html = f"""<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{title} | Market Mirror</title>
+<link rel="icon" type="image/png" href="assets/brand.png">
+<link rel="stylesheet" href="css/main.css">
+<script type="module" src="js/pages/{script}.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="header-top">
+<div class="header-bar">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">{header_title}</h1>
+</div>
+<nav id="siteNav" class="site-nav" aria-label="Site">
+{links}
+</nav>
+</div>
+</header>
+<main id="main" class="frame" tabindex="-1">
+<div class="content">
+{body.strip()}
+</div>
+</main>
+<footer class="site-footer">
+<span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
+<nav class="footer-links" aria-label="Site information">
+{footer}
+</nav>
+</footer>
+</body>
+</html>
+"""
+    (OUT / name).write_text(html, encoding="utf-8", newline="\n")
+
+
+HOME = """
+<div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
+<div class="banner" id="maintenanceNotice" role="status" hidden></div>
+<section class="card home" aria-labelledby="homeHeading">
+<div class="card-head"><h2 id="homeHeading">Should you buy a home, or rent and invest the difference?</h2>
+<p>Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p></div>
+<p class="message warn" role="note"><strong>Estimates, not advice.</strong> Results are estimates based on historical data. They are not financial advice or a prediction of what will happen to you, and uncertainty grows over longer periods.</p>
+<ol class="how">
+<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
+<li><strong>Review the assumptions.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs. Change any value you know.</li>
+<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
+</ol>
+<div class="actions"><a class="btn btn-primary" href="compare.html" id="startComparison">Start comparison</a></div>
+</section>
+<div class="home-points">
+<section class="card point" aria-labelledby="pointData">
+<h2 id="pointData"><span class="point-icon" aria-hidden="true">▤</span>Real market data</h2>
+<p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the Bureau of Labor Statistics and stock returns from Robert Shiller, from January 2000 on.</p>
+<a href="status.html">See the data sources</a>
+</section>
+<section class="card point" aria-labelledby="pointPrivate">
+<h2 id="pointPrivate"><span class="point-icon" aria-hidden="true">✓</span>Nothing to sign up for</h2>
+<p>No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 minutes without activity.</p>
+<a href="learn.html#questions">Common questions</a>
+</section>
+<section class="card point" aria-labelledby="pointLearn">
+<h2 id="pointLearn"><span class="point-icon" aria-hidden="true">?</span>Learn as you go</h2>
+<p>Every term has an <strong>i</strong> button with a plain-language definition, and Help explains each step and how to read the results.</p>
+<a href="learn.html">Open Help</a>
+</section>
+</div>
+"""
+
+INPUTS = """
+<form id="inputs" class="content-stack" novalidate>
+<section class="card" aria-labelledby="inputsHeading">
+<div class="card-head"><h2 id="inputsHeading">Your details</h2>
+<p>Enter the four required values, then choose a loan type and term.</p></div>
+<div class="fields four">
+""" + "\n".join([
+    field("city", "City", '<select id="f-city" name="city" aria-describedby="msg-city"><option value="San Diego, CA">San Diego, CA</option></select>', "how-it-works", "More cities may be added later."),
+    field("year", "Starting year", '<select id="f-year" name="year" aria-describedby="msg-year" disabled><option>Loading…</option></select>', "period"),
+    field("cash", "Total available cash ($)", '<input id="f-cash" name="cash" required data-money aria-describedby="msg-cash">', "cash", "Include money for closing costs."),
+    field("years", "Investment period", '<select id="f-years" name="years" aria-describedby="msg-years" disabled></select>', "period"),
+]) + """
+</div>
+<div class="fields two">
+""" + "\n".join([
+    field("loan", "Loan type", '<select id="f-loan" name="loan" aria-describedby="msg-loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>', "loan-types"),
+    field("term", "Loan term", '<select id="f-term" name="term" aria-describedby="msg-term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
+]) + """
+</div>
+<p id="dataRange" class="note" role="status">Checking which dates have data…</p>
+<div class="actions"><button class="btn btn-primary" type="submit" id="continue">Continue</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+<p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
+</section>
+</form>
+""" + message_box("inputError", "Input error", '<p>These values need attention before you continue:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form")
+
+ASSUMPTIONS = """
+<section class="card" id="noInputs" hidden>
+<div class="card-head"><h2>No comparison inputs yet</h2><p>Enter your details first. The assumptions for them appear here.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<div id="review" class="content-stack">
+<p class="message warn" id="prototypeNote" role="note" hidden></p>
+<section class="card" aria-labelledby="yourInputsHeading">
+<div class="card-head"><h2 id="yourInputsHeading">Your comparison</h2></div>
+<dl class="facts" id="inputSummary"></dl>
+</section>
+<form id="assumptions" class="card" novalidate aria-labelledby="assumptionsHeading">
+<div class="card-head"><h2 id="assumptionsHeading">Assumptions</h2>
+<p id="filledNote">Each value is filled in from market data for your starting year and marked System value. Change any value you know; Reset to default restores it.</p></div>
+""" + '<div class="assumption-groups">\n' + "\n".join([
+    group("Property", [
+        field("price_tier", "Home price level", '<select id="f-price_tier" name="price_tier" aria-describedby="msg-price_tier"><option value="middle">Middle</option><option value="lower">Lower</option><option value="upper">Upper</option></select>', "home-price", "Changing the level updates the home price."),
+        assumption("price_override", "Home price ($)", "home-price", "money"),
+    ]),
+    group("Financing", [assumption("rate_override", "Mortgage rate (%)", "loan-terms", hi=30)]),
+    group("Purchase costs", [assumption("closing", "Closing costs (% of price)", "down-payment", hi=20)]),
+    group("Renting costs", [
+        assumption("rent_override", "Monthly rent ($)", "rent", "money"),
+        assumption("renter_insurance", "Renters insurance ($ a year)", "rent", "money"),
+    ]),
+    group("Ownership costs", [
+        assumption("tax", "Property tax (% a year)", "property-tax", hi=10),
+        assumption("insurance", "Home insurance ($ a year)", "insurance-upkeep", "money"),
+        assumption("maintenance", "Upkeep (% a year)", "insurance-upkeep", hi=10),
+    ]),
+    group("Selling and investing", [
+        field("years_in_home", "Years in the home", '<select id="f-years_in_home" name="years_in_home" aria-describedby="msg-years_in_home"><option value="">Whole period</option></select>', "selling", "Sell earlier and invest the money for the rest of the period."),
+        assumption("selling", "Selling costs (% of price)", "selling", hi=20),
+        '<div class="field"><div class="field-label"><span>Investment returns</span><span class="grow"></span>' + info("investing", "Investment returns") + '</div><p class="note">Money not spent on housing earns the total stock market return for each month.</p></div>',
+    ]),
+]) + """
+</div>
+<div class="actions"><button class="btn btn-primary" type="submit" id="runComparison">Run comparison</button></div>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</form>
+</div>
+""" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to review")
+
+RESULTS = """
+<section class="card" id="noResults" hidden>
+<div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. Its results appear here.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<div id="report" class="content-stack" hidden>
+<p class="message warn" id="prototypeNote" role="note" hidden></p>
+<section class="card" aria-labelledby="summaryHeading">
+<div class="card-head"><h2 id="summaryHeading">Results summary <span class="badge optional" id="runBadge"></span></h2><p id="scenarioContext"></p></div>
+<p id="headline" class="headline"></p>
+<div id="metrics" class="metrics"></div>
+<div id="notices" class="content-stack"></div>
+<p class="note" id="explanation"></p>
+<div class="actions">
+<a class="btn btn-secondary" href="assumptions.html" id="editAssumptions">Edit assumptions</a>
+<a class="btn btn-secondary" href="runs.html" id="compareRuns">Compare runs</a>
+<button class="btn btn-secondary" type="button" id="exportYearly">Export yearly values</button>
+<a class="btn btn-primary" href="report.html" id="downloadReport">Download report</a>
+</div>
+<p id="actionStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+<section class="card" id="details" aria-labelledby="detailsHeading">
+<div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
+<div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
+<div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
+<div class="card-head"><h3 id="panelTitle"></h3><p id="panelNote" class="note"></p></div>
+<div id="marketPicker" class="field" hidden><label for="marketSeries" class="field-label">Market series</label>
+<select id="marketSeries"><option value="home">Home value</option><option value="rent">Rent</option><option value="stock">Stock market return</option><option value="cpi">Consumer Price Index</option></select></div>
+<div class="chart" id="chart"></div>
+<p class="readout" id="readout" aria-live="polite"></p>
+<div id="legend"></div>
+<div class="table-tools"><strong id="tableTitle"></strong>
+<div class="segmented" role="group" aria-label="Table rows"><button type="button" id="rows-year" aria-pressed="true">Yearly</button><button type="button" id="rows-month" aria-pressed="false">Monthly</button></div></div>
+<div id="table" class="table-wrap" tabindex="0" role="region" aria-labelledby="tableTitle"></div>
+<p class="note">All amounts are nominal dollars: a dollar in a later year buys less than a dollar today.</p>
+</div>
+</section>
+</div>
+"""
+
+RUNS = """
+<section class="card" id="noRuns" hidden>
+<div class="card-head"><h2>No runs yet</h2><p>Run a comparison first, then edit the assumptions and run it again to compare the two.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
+<div class="card-head"><h2 id="runsHeading">Two runs side by side</h2><p>Choose two runs from this session.</p></div>
+<p class="message warn" id="prototypeNote" role="note" hidden></p>
+<div class="fields two">
+<div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>
+<div class="field"><label class="field-label" for="secondRun">Second run</label><select id="secondRun"></select></div>
+</div>
+<p class="note" id="runsNote"></p>
+<div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
+<div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>
+</section>
+"""
+
+REPORT = """
+<section class="card" id="noReport" hidden>
+<div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. Its report appears here.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<section class="card report-page" id="reportCard" aria-labelledby="reportHeading" hidden>
+<div class="card-head"><h2 id="reportHeading">PDF report</h2><p>Your inputs, assumptions, results, yearly values, data sources and limits.</p></div>
+<p class="message warn" id="prototypeNote" role="note" hidden></p>
+<div class="report-preview" id="reportBody" tabindex="0"></div>
+<div class="actions">
+<button class="btn btn-primary" type="button" id="savePdf">Save PDF</button>
+<button class="btn btn-secondary" type="button" id="doneReport">Done</button>
+</div>
+<p id="reportStatus" class="status" role="status" aria-live="polite"></p>
+</section>
+"""
+
+SURVEY = """
+<section class="card" aria-labelledby="surveyHeading">
+<div class="card-head"><h2 id="surveyHeading">Were these results easy to understand?</h2>
+<p>This question is optional. Only your answer and the time are stored, with nothing that identifies you.</p></div>
+<form id="survey" class="content-stack">
+<fieldset class="choice-group"><legend class="field-label">Your answer</legend>
+<label class="check"><input type="radio" name="answer" value="yes" checked> Yes</label>
+<label class="check"><input type="radio" name="answer" value="partly"> Partly</label>
+<label class="check"><input type="radio" name="answer" value="no"> No</label>
+</fieldset>
+<div class="actions"><button class="btn btn-primary" type="submit" id="submitSurvey">Submit</button><button class="btn btn-secondary" type="button" id="skipSurvey">Skip</button></div>
+<p id="surveyStatus" class="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+"""
+
+LEARN = """
+<section class="card" aria-label="Find a topic">
+<form id="learnForm" class="toolbar" role="search">
+<div class="field"><label class="field-label" for="learnSearch">Search topics</label><input id="learnSearch" type="search" placeholder="For example: down payment, forecast, equity" autocomplete="off"></div>
+<div class="field"><label class="field-label" for="learnOrganize">Organize by</label><select id="learnOrganize"><option value="topic">Topic</option><option value="stage">Comparison step</option></select></div>
+</form>
+<p id="learnCount" class="note" role="status" aria-live="polite"></p>
+</section>
+<div id="learnList" class="learn-list"></div>
+"""
+
+STATUS = """
+<p id="pageStatus" class="message" role="status">Checking…</p>
+<section class="card" aria-labelledby="maintenanceHeading"><div class="card-head"><h2 id="maintenanceHeading">Scheduled maintenance</h2></div><div id="maintenance"><p>Loading…</p></div></section>
+<section class="card" aria-labelledby="dataHeading"><div class="card-head"><h2 id="dataHeading">Market data</h2><p id="updated"></p></div>
+<div id="sources" class="table-wrap" tabindex="0" role="region" aria-label="Market data by source"></div></section>
+<section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecasting model</h2></div><div id="model"><p>Loading…</p></div></section>
+"""
+
+PROBLEM = """
+<section class="card" aria-labelledby="problemHeading">
+<div class="card-head"><h2 id="problemHeading">Report a problem</h2><p>Tell us what went wrong. Do not include personal or financial information.</p></div>
+<form id="problem" class="content-stack" novalidate>
+<div class="field"><label class="field-label" for="problemCategory">Type of problem</label>
+<select id="problemCategory" name="category"><option value="general">General</option><option value="calculation">A result looks wrong</option><option value="data">Data or dates</option><option value="accessibility">Accessibility</option></select></div>
+<div class="field"><label class="field-label" for="problemMessage">What happened?</label>
+<textarea id="problemMessage" name="message" maxlength="2000" required aria-describedby="problemStatus"></textarea></div>
+<div class="actions"><button class="btn btn-primary" type="submit" id="submitProblem">Submit</button></div>
+<p id="problemStatus" class="status" role="status" aria-live="polite"></p>
+</form>
+</section>
+""" + message_box("reportReceived", "Report received", '<p>Thank you. Your report was received and will be reviewed by an administrator.</p>\n<p class="note" id="receivedNote" hidden></p>', "Close")
+
+PAGES = (
+    ("index.html", "Home", "Compare buying a home with renting and investing", "HomePage", HOME, "index.html"),
+    ("compare.html", "Comparison inputs", "Comparison inputs", "InputsPage", INPUTS, "compare.html"),
+    ("assumptions.html", "Review assumptions", "Review assumptions", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
+    ("results.html", "Results", "Results", "ResultsPage", RESULTS, "results.html"),
+    ("runs.html", "Side-by-side view", "Side-by-side view", "SideBySidePage", RUNS, "results.html"),
+    ("report.html", "PDF report", "PDF report", "ReportPage", REPORT, "results.html"),
+    ("survey.html", "Survey question", "Survey question", "SurveyPage", SURVEY, "results.html"),
+    ("learn.html", "Learning resources", "Learning resources", "LearnPage", LEARN, "learn.html"),
+    ("status.html", "Status", "Status", "StatusPage", STATUS, "status.html"),
+    ("problem.html", "Report a problem", "Report a problem", "ProblemPage", PROBLEM, "problem.html"),
+)
+
+for row in PAGES:
+    page(*row)
+print(sorted(p.name for p in OUT.glob("*.html")))
