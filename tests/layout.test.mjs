@@ -10,10 +10,11 @@ function links(html, selector) {
   return [...block.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
 }
 
-test("every public page has the Figure 21 site header", () => {
+test("every public page has the site header, with Home on every page but Home", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), ["Home", "Help", "Status", "Report a problem"], name);
+    const header = name === "index" ? ["Help", "Status", "Report a problem"] : ["Home", "Help", "Status", "Report a problem"];
+    assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
     assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["Admin sign in"], name);
   }
 });

@@ -53,7 +53,8 @@ def message_box(ident, title, body, action):
 
 
 def page(name, title, header_title, script, body, current=None):
-    links = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV)
+    # Home is on every page except the Home screen itself.
+    links = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if not (href == "index.html" and name == "index.html"))
     footer = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>
 <html lang="en">
