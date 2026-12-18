@@ -18,6 +18,7 @@
 </div>
 <nav id="siteNav" class="site-nav" aria-label="Site">
 <a href="index.html">Home</a>
+<a href="results.html" data-needs-results hidden aria-current="page">Results</a>
 <a href="learn.html">Help</a>
 <a href="status.html">Status</a>
 <a href="problem.html">Report a problem</a>
@@ -39,12 +40,12 @@
 <div id="notices" class="content-stack"></div>
 <p class="note" id="explanation"></p>
 <div class="actions">
-<a class="btn btn-secondary" href="assumptions.html" id="editAssumptions">Edit assumptions</a>
-<a class="btn btn-secondary" href="runs.html" id="compareRuns">Compare side by side</a>
-<button class="btn btn-secondary" type="button" id="exportYearly">Export yearly values</button>
-<a class="btn btn-primary" href="report.html" id="downloadReport">Download report</a>
+<a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions</a>
+<a class="btn btn-secondary" href="runs.html" id="compareRuns">See runs side by side</a>
+<button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
+<a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
-<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">See side by side with</label>
+<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">Compare this result with another run</label>
 <select id="compareWithRun"></select><a class="btn btn-secondary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
 </section>

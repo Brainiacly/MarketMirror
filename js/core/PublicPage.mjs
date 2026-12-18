@@ -18,6 +18,7 @@ export class PublicPage {
     if (typeof document === "undefined") return null;
     const page = new this(document, window);
     page.shell.start();
+    page.showResultsLink();
     page.start();
     return page;
   }
@@ -68,4 +69,10 @@ export class PublicPage {
   }
 
   start() {}
+
+  // The Results link in the header appears once this browser tab has at least one result.
+  showResultsLink() {
+    const runs = this.session?.load?.().runs || [];
+    for (const link of this.document.querySelectorAll?.("[data-needs-results]") || []) link.hidden = runs.length === 0;
+  }
 }

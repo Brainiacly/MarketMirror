@@ -1,4 +1,4 @@
-// /js/core/InputRules.mjs — the primary comparison inputs, shared by Comparison Inputs and Assumptions.
+// /js/core/InputRules.mjs — the primary comparison inputs, used on the Comparison page.
 import { MoneyField } from "./MoneyField.mjs";
 
 export class InputRules {

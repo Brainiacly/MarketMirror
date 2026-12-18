@@ -7,7 +7,7 @@ from layout import ACTIVE_LAYOUT, ADMIN_SIGN_IN
 OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
-        "header": (("index.html", "Home"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
+        "header": (("index.html", "Home"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
         "footer": (("#about", "About"), (ADMIN_SIGN_IN, "Admin sign in")),
     },
     "v2": {
@@ -54,7 +54,8 @@ def message_box(ident, title, body, action):
 
 def page(name, title, header_title, script, body, current=None):
     # Home is on every page except the Home screen itself.
-    links = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if not (href == "index.html" and name == "index.html"))
+    # Results appears once this browser tab has a result (data-needs-results; PublicPage shows it).
+    links = "\n".join(f'<a href="{href}"{" data-needs-results hidden" if href == "results.html" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if not (href == "index.html" and name == "index.html"))
     footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>
 <html lang="en">
@@ -105,7 +106,7 @@ HOME = """
 <p class="message warn" role="note"><strong>Estimates, not advice.</strong> Results are estimates based on historical data. They are not financial advice or a prediction of what will happen to you, and uncertainty grows over longer periods.</p>
 <ol class="how">
 <li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
-<li><strong>Review the assumptions.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs. Change any value you know.</li>
+<li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
 <li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
 </ol>
 <div class="actions"><a class="btn btn-primary" href="compare.html" id="startComparison">Start comparison</a></div>
@@ -129,43 +130,12 @@ HOME = """
 </div>
 """
 
-INPUTS = """
-<form id="inputs" class="content-stack" novalidate>
-<section class="card" aria-labelledby="inputsHeading">
-<div class="card-head"><h2 id="inputsHeading">Your details</h2>
-<p>Enter the four required values, then choose a loan type and term.</p></div>
-<div class="fields four">
-""" + "\n".join([
-    field("city", "City", '<select id="f-city" name="city" aria-describedby="msg-city"><option value="San Diego, CA">San Diego, CA</option></select>', "how-it-works", "More cities may be added later."),
-    field("year", "Starting year", '<select id="f-year" name="year" aria-describedby="msg-year" disabled><option>Loading…</option></select>', "period"),
-    field("cash", "Total available cash ($)", '<input id="f-cash" name="cash" required data-money aria-describedby="msg-cash">', "cash", "Include money for closing costs."),
-    field("years", "Investment period", '<select id="f-years" name="years" aria-describedby="msg-years" disabled></select>', "period"),
-]) + """
-</div>
-<div class="fields two">
-""" + "\n".join([
-    field("loan", "Loan type", '<select id="f-loan" name="loan" aria-describedby="msg-loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>', "loan-types"),
-    field("term", "Loan term", '<select id="f-term" name="term" aria-describedby="msg-term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
-]) + """
-</div>
-<p id="dataRange" class="note" role="status">Checking which dates have data…</p>
-<div class="actions"><button class="btn btn-primary" type="submit" id="continue">Continue</button></div>
-<p id="status" class="status" role="status" aria-live="polite"></p>
-<p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
-</section>
-</form>
-""" + message_box("inputError", "Input error", '<p>These values need attention before you continue:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form")
-
 ASSUMPTIONS = """
-<section class="card" id="noInputs" hidden>
-<div class="card-head"><h2>No comparison inputs yet</h2><p>Enter your details first. The assumptions for them appear here.</p></div>
-<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
-</section>
 <div id="review" class="content-stack">
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <form id="primary" class="card" novalidate aria-labelledby="yourInputsHeading">
-<div class="card-head"><h2 id="yourInputsHeading">Your comparison</h2>
-<p>Change your main values here at any time. The system values below update for them; values you typed yourself are kept.</p></div>
+<div class="card-head"><h2 id="yourInputsHeading">Your details</h2>
+<p>Enter the four required values, then choose a loan type and term. The assumptions below fill in for them.</p></div>
 <div class="fields three">
 """ + "\n".join([
     field("p_city", "City", '<select id="f-p_city" name="city" aria-describedby="msg-p_city"><option value="San Diego, CA">San Diego, CA</option></select>', "how-it-works"),
@@ -176,11 +146,12 @@ ASSUMPTIONS = """
     field("p_term", "Loan term", '<select id="f-p_term" name="term" aria-describedby="msg-p_term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
 ]) + """
 </div>
+<p id="dataRange" class="note" role="status">Checking which dates have data…</p>
 <p id="primaryStatus" class="status" role="status" aria-live="polite"></p>
 </form>
 <form id="assumptions" class="card" novalidate aria-labelledby="assumptionsHeading">
 <div class="card-head"><h2 id="assumptionsHeading">Assumptions</h2>
-<p id="filledNote">Each value is filled in from market data for your starting year and marked System value. You can run the comparison now, or open Change assumptions to adjust any value.</p></div>
+<p id="filledNote">Every assumption is filled in from market data for your details and marked System value. Run the comparison now, or open Change assumptions to adjust any value first.</p></div>
 <details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional)</summary>
 """ + '<div class="assumption-groups">\n' + "\n".join([
     group("Property", [
@@ -208,9 +179,10 @@ ASSUMPTIONS = """
 </details>
 <div class="actions"><button class="btn btn-primary" type="submit" id="runComparison">Run comparison</button></div>
 <p id="status" class="status" role="status" aria-live="polite"></p>
+<p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
 </form>
 </div>
-""" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to review")
+""" + message_box("inputError", "Input error", '<p>These values need attention before you run the comparison:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form") + "\n" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to the comparison")
 
 RESULTS = """
 <section class="card" id="noResults" hidden>
@@ -226,12 +198,12 @@ RESULTS = """
 <div id="notices" class="content-stack"></div>
 <p class="note" id="explanation"></p>
 <div class="actions">
-<a class="btn btn-secondary" href="assumptions.html" id="editAssumptions">Edit assumptions</a>
-<a class="btn btn-secondary" href="runs.html" id="compareRuns">Compare side by side</a>
-<button class="btn btn-secondary" type="button" id="exportYearly">Export yearly values</button>
-<a class="btn btn-primary" href="report.html" id="downloadReport">Download report</a>
+<a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions</a>
+<a class="btn btn-secondary" href="runs.html" id="compareRuns">See runs side by side</a>
+<button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
+<a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
-<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">See side by side with</label>
+<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">Compare this result with another run</label>
 <select id="compareWithRun"></select><a class="btn btn-secondary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
 </section>
@@ -340,8 +312,7 @@ PROBLEM = """
 
 PAGES = (
     ("index.html", "Home", "Compare buying a home with renting and investing", "HomePage", HOME, "index.html"),
-    ("compare.html", "Comparison inputs", "Comparison inputs", "InputsPage", INPUTS, "compare.html"),
-    ("assumptions.html", "Review assumptions", "Review assumptions", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
+    ("compare.html", "Comparison", "Comparison", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
     ("results.html", "Results", "Results", "ResultsPage", RESULTS, "results.html"),
     ("runs.html", "Side-by-side view", "Side-by-side view", "SideBySidePage", RUNS, "results.html"),
     ("report.html", "PDF report", "PDF report", "ReportPage", REPORT, "results.html"),
@@ -353,4 +324,8 @@ PAGES = (
 
 for row in PAGES:
     page(*row)
+# Comparison inputs and assumptions are one page now; an old link to assumptions.html opens it with Change assumptions open.
+(OUT / "assumptions.html").write_text('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>Comparison | Market Mirror</title>'
+                                      '<meta http-equiv="refresh" content="0; url=compare.html#assumptionDetails">'
+                                      '<link rel="canonical" href="compare.html"></head><body><p><a href="compare.html#assumptionDetails">Open the comparison</a></p></body></html>\n', encoding="utf-8")
 print(sorted(p.name for p in OUT.glob("*.html")))

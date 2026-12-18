@@ -4,7 +4,7 @@ const QUESTIONS = Object.freeze([
   { id: "q-account", question: "Do I need an account?",
     answer: "No. Your inputs and runs stay in this browser tab and are cleared when you close it or after 45 minutes without activity." },
   { id: "q-coverage", question: "Why did I get a coverage message?",
-    answer: "The market data does not cover every month of the comparison you chose. Choose an earlier starting year or a shorter investment period on Comparison Inputs, then run it again." },
+    answer: "The market data does not cover every month of the comparison you chose. Choose a starting year from 1950 or a period that ends by 2100 on the Comparison page, then run it again." },
   { id: "q-defaults", question: "Where do the assumptions come from?",
     answer: "Market Mirror fills in the home price, mortgage rate, rent and costs from market data for your starting year. Change any value you know; Reset to default puts the system value back." },
   { id: "q-runs", question: "How do I compare two runs?",

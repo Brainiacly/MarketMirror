@@ -24,7 +24,7 @@ export class AssumptionsPage extends PublicPage {
     return this.#form.elements;
   }
 
-  // "Your comparison": the main values from Comparison Inputs, editable here.
+  // "Your details": the main values at the top of the Comparison page.
   get #primary() {
     return this.byId("primary").elements;
   }
@@ -36,14 +36,13 @@ export class AssumptionsPage extends PublicPage {
 
   async start() {
     this.#draft = new ScenarioDraft(this.session);
-    if (!this.#draft.started) {
-      this.byId("noInputs").hidden = false;
-      this.byId("review").hidden = true;
-      return;
-    }
+    // One comparison page: your details, then the assumptions (collapsed), then Run comparison.
+    if (!this.#draft.started) this.#draft.saveInputs(this.#draft.inputs);
+    if ((this.window?.location?.hash || "") === "#assumptionDetails") this.byId("assumptionDetails").open = true;
     for (const name of MONEY) MoneyField.attach(this.#fields[name]);
     MoneyField.attach(this.#primary.cash);
     await this.#loadPrimary();
+    if (InputRules.cashProblem(this.#primary.cash.value) === "") this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
     this.showPrototypeNote("System values are filled in from market data starting in Week 2, so each field is empty for now. You can type your own values, and Reset to default clears them.");
     this.#fillYearsInHome();
     this.#fields.price_tier.value = this.#draft.assumptions.price_tier;
@@ -53,23 +52,40 @@ export class AssumptionsPage extends PublicPage {
   }
 
   async #loadPrimary() {
+    // Fill what needs no server data first, so anything typed while the dates load is kept.
+    const early = this.#draft.inputs;
+    for (const name of ["city", "cash", "loan", "term"]) {
+      const field = this.#primary[name];
+      if ([...(field.options || [{ value: early[name] }])].some((o) => o.value === String(early[name]))) field.value = early[name];
+    }
+    MoneyField.refresh(this.#primary.cash);
     const fill = (select, values, label) => {
       select.innerHTML = values.map((v) => `<option value="${Html.escape(v)}">${Html.escape(label(v))}</option>`).join("");
     };
     try {
-      fill(this.#primary.year, InputRules.years(await this.api.request("/api/data")), String);
+      const data = await this.api.request("/api/data");
+      fill(this.#primary.year, InputRules.years(data), String);
+      const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
+      this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(from)} to ${Format.monthName(to)}. `
+        + "Earlier months are estimated from the trend of the data and later months are forecast. The further a month is from the data, the less reliable it is.";
     } catch (error) {
       fill(this.#primary.year, [String(this.#draft.inputs.year)], String);
+      this.byId("dataRange").textContent = "Dates could not be loaded. Refresh the page to try again.";
       this.say("primaryStatus", error.message, "error");
     }
     fill(this.#primary.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
-    const inputs = this.#draft.inputs;
-    for (const name of PRIMARY) {
+    const inputs = { ...this.#draft.inputs, ...this.#typed() };
+    for (const name of ["year", "years"]) {
       const field = this.#primary[name];
       if ([...(field.options || [{ value: inputs[name] }])].some((o) => o.value === String(inputs[name]))) field.value = inputs[name];
     }
     MoneyField.refresh(this.#primary.cash);
     this.#primaryNotes();
+  }
+
+  // Values typed before the dates finished loading.
+  #typed() {
+    return Object.fromEntries(["city", "cash", "loan", "term"].map((name) => [name, this.#primary[name].value]));
   }
 
   #primaryNotes() {
@@ -95,7 +111,7 @@ export class AssumptionsPage extends PublicPage {
     this.#fillYearsInHome();
     this.#save();
     await this.#refreshSystemValues();
-    this.say("primaryStatus", "Updated. System values now match your comparison.");
+    this.say("primaryStatus", "Assumptions updated for your details.");
   }
 
   async #refreshSystemValues() {
@@ -225,10 +241,13 @@ export class AssumptionsPage extends PublicPage {
     event.preventDefault();
     if (this.#busy) return;
     if (!this.#cashValid()) {
-      this.say("status", "Check Total available cash under Your comparison.", "error");
+      // Input Error (Figure 30): say what needs attention, then return to the field.
+      this.byId("inputErrorList").innerHTML = `<li><strong>Total available cash:</strong> ${Html.escape(InputRules.cashProblem(this.#primary.cash.value))}</li>`;
+      await MessageBox.show(this.byId("inputError"));
       this.#primary.cash.focus?.();
       return;
     }
+    this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
     const valid = OVERRIDES.map((name) => this.#validate(name)).every(Boolean);
     if (!valid) {
       this.say("status", "Some values need attention. Check the messages under the highlighted fields.", "error");

@@ -10,7 +10,7 @@ import { RunHistory } from "../js/core/RunHistory.mjs";
 import { ResultViews } from "../js/components/ResultViews.mjs";
 import { LineChart } from "../js/components/LineChart.mjs";
 import { TermLibrary } from "../js/data/TermLibrary.mjs";
-import { InputsPage } from "../js/pages/InputsPage.mjs";
+import { InputRules } from "../js/core/InputRules.mjs";
 import { AssumptionsPage } from "../js/pages/AssumptionsPage.mjs";
 import { ResultsPage } from "../js/pages/ResultsPage.mjs";
 import { SideBySidePage } from "../js/pages/SideBySidePage.mjs";
@@ -51,13 +51,13 @@ test("session stores and clears values", () => {
 });
 
 test("comparison inputs reject cash outside a reasonable range", () => {
-  assert.match(InputsPage.cashProblem(""), /Enter your total available cash/);
-  assert.match(InputsPage.cashProblem("abc"), /dollar amount/);
-  assert.equal(InputsPage.cashProblem("500"), "");
-  assert.equal(InputsPage.cashProblem("50,000,000"), "");
-  assert.match(InputsPage.cashProblem("0"), /more than \$0/);
-  assert.match(InputsPage.termNote("20"), /estimated from the 15- and 30-year rates/);
-  assert.equal(InputsPage.cashProblem("80,000"), "");
+  assert.match(InputRules.cashProblem(""), /Enter your total available cash/);
+  assert.match(InputRules.cashProblem("abc"), /dollar amount/);
+  assert.equal(InputRules.cashProblem("500"), "");
+  assert.equal(InputRules.cashProblem("50,000,000"), "");
+  assert.match(InputRules.cashProblem("0"), /more than \$0/);
+  assert.match(InputRules.termNote("20"), /estimated from the 15- and 30-year rates/);
+  assert.equal(InputRules.cashProblem("80,000"), "");
 });
 
 test("the draft builds the comparison request from inputs and assumptions", () => {
