@@ -1,57 +1,102 @@
+<!-- /compare.html -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Comparison inputs | Market Mirror</title>
-<link rel="icon" type="image/png" href="assets/brand.png">
-<link rel="stylesheet" href="css/main.css">
-<script type="module" src="js/pages/InputsPage.mjs"></script>
+<title>Compare | Market Mirror</title>
+<link rel="icon" type="image/svg+xml" href="assets/market-mirror.svg">
+<link rel="stylesheet" href="css/base.css?v=14">
+<link rel="stylesheet" href="css/layout.css?v=14">
+<link rel="stylesheet" href="css/components.css?v=14">
+<link rel="stylesheet" href="css/pages.css?v=14">
+<link rel="stylesheet" href="css/responsive.css?v=14">
+<script type="module" src="js/pages/compare.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
-<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
-<h1 class="page-title">Comparison inputs</h1>
+<a class="brand" href="index.html"><img src="assets/market-mirror.svg" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">Compare buying a home with renting and investing</h1>
+<button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
 </div>
-<nav id="siteNav" class="site-nav" aria-label="Site">
-<a href="learn.html">Help</a>
+<nav id="siteNav" class="site-nav" aria-label="Main">
+<a href="index.html">Home</a>
+<a href="compare.html" aria-current="page">Compare</a>
+<a href="results.html" data-results-link hidden>Results</a>
+<a href="learn.html">Learn</a>
+<a href="model.html">Model &amp; data</a>
+<a href="help.html">Help</a>
 <a href="status.html">Status</a>
-<a href="problem.html">Report a problem</a>
 </nav>
 </div>
+<div class="notice-strip" id="disclaimer" role="note"><p><strong>Educational simulator.</strong> Results are estimates, not financial advice.</p><button class="strip-close" type="button" id="dismissDisclaimer" aria-label="Dismiss notice">✕</button></div>
 </header>
 <main id="main" class="frame" tabindex="-1">
 <div class="content">
-<form id="inputs" class="content-stack" novalidate>
-<section class="card" aria-labelledby="inputsHeading">
-<div class="card-head"><h2 id="inputsHeading">Your details</h2>
-<p>Enter the four required values, then choose a loan type and term.</p></div>
+<div class="banner" id="maintenanceNotice" role="status" hidden></div>
+<div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
+
+<form id="scenario" class="content-stack" novalidate>
+<section class="card" aria-labelledby="requiredHeading">
+<div class="card-head"><h2 id="requiredHeading">Your details <span class="badge required">Required</span></h2>
+<p>Market Mirror fills in everything else from market data.</p></div>
 <div class="fields four">
 <div class="field">
 <div class="field-label"><label for="f-city">City</label><span class="grow"></span><button type="button" class="icon-btn" data-term="how-it-works" aria-label="About city">i</button></div>
-<select id="f-city" name="city" aria-describedby="msg-city"><option value="San Diego, CA">San Diego, CA</option></select>
+<select id="f-city" name="city" required aria-describedby="msg-city"><option value="San Diego, CA">San Diego, CA</option></select>
 <p class="field-msg" id="msg-city">More cities may be added later.</p>
 </div>
 <div class="field">
-<div class="field-label"><label for="f-year">Starting year</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About starting year">i</button></div>
-<select id="f-year" name="year" aria-describedby="msg-year" disabled><option>Loading…</option></select>
-<p class="field-msg" id="msg-year"></p>
+<div class="field-label"><label for="startYear">Starting year</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About starting year">i</button></div>
+<select id="startYear" aria-describedby="msg-start" disabled><option>Loading…</option></select>
+<p class="field-msg" id="msg-start"></p>
 </div>
 <div class="field">
 <div class="field-label"><label for="f-cash">Total available cash ($)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="cash" aria-label="About total available cash ($)">i</button></div>
-<input id="f-cash" name="cash" required data-money aria-describedby="msg-cash">
+<input id="f-cash" name="cash" required data-money value="80,000" aria-describedby="msg-cash">
 <p class="field-msg" id="msg-cash">Include money for closing costs.</p>
 </div>
 <div class="field">
-<div class="field-label"><label for="f-years">Investment period</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About investment period">i</button></div>
-<select id="f-years" name="years" aria-describedby="msg-years" disabled></select>
-<p class="field-msg" id="msg-years"></p>
+<div class="field-label"><label for="periodYears">Investment period</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About investment period">i</button></div>
+<select id="periodYears" aria-describedby="msg-period" disabled></select>
+<p class="field-msg" id="msg-period"></p>
 </div>
 </div>
-<div class="fields two">
+<p id="dateAvailability" class="note" role="status">Checking which dates have data…</p>
+<div class="actions">
+<button class="btn btn-primary" type="submit" id="calculate" disabled>Compare</button>
+<button class="btn btn-secondary" type="button" id="assumptionsToggle" aria-expanded="false" aria-controls="assumptions">Assumptions</button>
+<button class="btn btn-secondary" type="button" id="retry" hidden>Retry</button>
+</div>
+<p id="status" class="status" role="status" aria-live="polite">Loading market data…</p>
+<p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
+</section>
+
+
+<section class="card" id="assumptions" aria-labelledby="assumptionsHeading" hidden>
+<div class="card-head"><h2 id="assumptionsHeading">Assumptions <span class="badge optional">Optional</span></h2>
+<p id="filledNote">Filled in from market data for your starting year. Each value is marked System value or Your value.</p></div>
+<div class="segmented categories" role="tablist" aria-label="Assumption categories" id="categoryTabs"><button type="button" role="tab" id="tab-property" aria-controls="cat-property" aria-selected="false">Property</button><button type="button" role="tab" id="tab-financing" aria-controls="cat-financing" aria-selected="false">Financing</button><button type="button" role="tab" id="tab-purchase" aria-controls="cat-purchase" aria-selected="false">Purchase costs</button><button type="button" role="tab" id="tab-ownership" aria-controls="cat-ownership" aria-selected="false">Ownership costs</button><button type="button" role="tab" id="tab-renting" aria-controls="cat-renting" aria-selected="false">Renting costs</button><button type="button" role="tab" id="tab-selling" aria-controls="cat-selling" aria-selected="false">Selling and investing</button></div>
+<div class="category" role="tabpanel" id="cat-property" aria-labelledby="tab-property">
+<div class="group-body fields">
+<div class="field">
+<div class="field-label"><label for="f-price_tier">Home price level</label><span class="grow"></span><button type="button" class="icon-btn" data-term="home-price" aria-label="About home price level">i</button></div>
+<select id="f-price_tier" name="price_tier" aria-describedby="msg-price_tier"><option value="middle">Middle</option><option value="lower">Lower</option><option value="upper">Upper</option></select>
+<p class="field-msg" id="msg-price_tier">Changing the level updates the home price.</p>
+</div>
+<div class="field" data-field="price_override">
+<div class="field-label"><label for="f-price_override">Home price ($)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="home-price" aria-label="About home price">i</button></div>
+<input id="f-price_override" name="price_override" inputmode="decimal" aria-describedby="msg-price_override" data-money>
+<div class="value-meta"><span class="source" id="src-price_override">System value</span><button type="button" class="link-btn" data-reset="price_override" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-price_override"></p>
+</div>
+</div>
+</div>
+<div class="category" role="tabpanel" id="cat-financing" aria-labelledby="tab-financing">
+<div class="group-body fields">
 <div class="field">
 <div class="field-label"><label for="f-loan">Loan type</label><span class="grow"></span><button type="button" class="icon-btn" data-term="loan-types" aria-label="About loan type">i</button></div>
 <select id="f-loan" name="loan" aria-describedby="msg-loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>
@@ -62,26 +107,103 @@
 <select id="f-term" name="term" aria-describedby="msg-term"><option value="30">30-year fixed</option><option value="15">15-year fixed</option></select>
 <p class="field-msg" id="msg-term"></p>
 </div>
+<div class="field" data-field="rate_override">
+<div class="field-label"><label for="f-rate_override">Mortgage rate (%)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="loan-terms" aria-label="About mortgage rate">i</button></div>
+<input id="f-rate_override" name="rate_override" inputmode="decimal" aria-describedby="msg-rate_override" type="number" step="any" min="0" max="30">
+<div class="value-meta"><span class="source" id="src-rate_override">System value</span><button type="button" class="link-btn" data-reset="rate_override" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-rate_override"></p>
 </div>
-<p id="dataRange" class="note" role="status">Checking which dates have data…</p>
-<div class="actions"><button class="btn btn-primary" type="submit" id="continue">Continue</button></div>
-<p id="status" class="status" role="status" aria-live="polite"></p>
-<p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
+</div>
+</div>
+<div class="category" role="tabpanel" id="cat-purchase" aria-labelledby="tab-purchase">
+<div class="group-body fields">
+<div class="field" data-field="closing">
+<div class="field-label"><label for="f-closing">Closing costs (% of price)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="down-payment" aria-label="About closing costs">i</button></div>
+<input id="f-closing" name="closing" inputmode="decimal" aria-describedby="msg-closing" type="number" step="any" min="0" max="20">
+<div class="value-meta"><span class="source" id="src-closing">System value</span><button type="button" class="link-btn" data-reset="closing" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-closing"></p>
+</div>
+</div>
+</div>
+<div class="category" role="tabpanel" id="cat-ownership" aria-labelledby="tab-ownership">
+<div class="group-body fields">
+<div class="field" data-field="tax">
+<div class="field-label"><label for="f-tax">Property tax (% a year)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="property-tax" aria-label="About property tax">i</button></div>
+<input id="f-tax" name="tax" inputmode="decimal" aria-describedby="msg-tax" type="number" step="any" min="0" max="10">
+<div class="value-meta"><span class="source" id="src-tax">System value</span><button type="button" class="link-btn" data-reset="tax" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-tax"></p>
+</div>
+<div class="field" data-field="insurance">
+<div class="field-label"><label for="f-insurance">Home insurance ($ a year)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="insurance-upkeep" aria-label="About home insurance">i</button></div>
+<input id="f-insurance" name="insurance" inputmode="decimal" aria-describedby="msg-insurance" data-money>
+<div class="value-meta"><span class="source" id="src-insurance">System value</span><button type="button" class="link-btn" data-reset="insurance" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-insurance"></p>
+</div>
+<div class="field" data-field="maintenance">
+<div class="field-label"><label for="f-maintenance">Upkeep (% a year)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="insurance-upkeep" aria-label="About upkeep">i</button></div>
+<input id="f-maintenance" name="maintenance" inputmode="decimal" aria-describedby="msg-maintenance" type="number" step="any" min="0" max="10">
+<div class="value-meta"><span class="source" id="src-maintenance">System value</span><button type="button" class="link-btn" data-reset="maintenance" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-maintenance"></p>
+</div>
+</div>
+</div>
+<div class="category" role="tabpanel" id="cat-renting" aria-labelledby="tab-renting">
+<div class="group-body fields">
+<div class="field" data-field="rent_override">
+<div class="field-label"><label for="f-rent_override">Monthly rent ($)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="rent" aria-label="About monthly rent">i</button></div>
+<input id="f-rent_override" name="rent_override" inputmode="decimal" aria-describedby="msg-rent_override" data-money>
+<div class="value-meta"><span class="source" id="src-rent_override">System value</span><button type="button" class="link-btn" data-reset="rent_override" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-rent_override"></p>
+</div>
+<div class="field" data-field="renter_insurance">
+<div class="field-label"><label for="f-renter_insurance">Renters insurance ($ a year)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="rent" aria-label="About renters insurance">i</button></div>
+<input id="f-renter_insurance" name="renter_insurance" inputmode="decimal" aria-describedby="msg-renter_insurance" data-money>
+<div class="value-meta"><span class="source" id="src-renter_insurance">System value</span><button type="button" class="link-btn" data-reset="renter_insurance" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-renter_insurance"></p>
+</div>
+</div>
+</div>
+<div class="category" role="tabpanel" id="cat-selling" aria-labelledby="tab-selling">
+<div class="group-body fields">
+<div class="field">
+<div class="field-label"><label for="f-years_in_home">Years in the home</label><span class="grow"></span><button type="button" class="icon-btn" data-term="selling" aria-label="About years in the home">i</button></div>
+<select id="f-years_in_home" name="years_in_home" aria-describedby="msg-years_in_home"><option value="">Whole period</option></select>
+<p class="field-msg" id="msg-years_in_home">Sell earlier and invest the money for the rest of the period.</p>
+</div>
+<div class="field" data-field="selling">
+<div class="field-label"><label for="f-selling">Selling costs (% of price)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="selling" aria-label="About selling costs">i</button></div>
+<input id="f-selling" name="selling" inputmode="decimal" aria-describedby="msg-selling" type="number" step="any" min="0" max="20">
+<div class="value-meta"><span class="source" id="src-selling">System value</span><button type="button" class="link-btn" data-reset="selling" disabled>Reset field</button></div>
+<p class="field-msg" id="msg-selling"></p>
+</div>
+<div class="field"><div class="field-label"><span>Investment returns</span><span class="grow"></span><button type="button" class="icon-btn" data-term="investing" aria-label="About investment returns">i</button></div><p class="note">Money not spent on housing earns the total stock market return for each month: historical, or forecast after the data ends.</p></div>
+</div>
+</div>
+<div class="actions"><button class="btn btn-secondary" type="button" id="resetAll">Reset all</button></div>
 </section>
 </form>
-<dialog id="inputError" aria-labelledby="inputErrorTitle"><form method="dialog" class="dialog-body">
-<h2 id="inputErrorTitle">Input error</h2>
-<p>These values need attention before you continue:</p>
-<ul class="plain" id="inputErrorList"></ul>
-<div class="actions"><button class="btn btn-primary" value="close">Return to the form</button></div>
-</form></dialog>
+
+<section class="card" id="summary" aria-labelledby="summaryHeading" tabindex="-1" hidden>
+<div class="card-head"><h2 id="summaryHeading">Your results <span class="badge pinned" id="pinnedBadge" hidden>Pinned</span></h2><p id="summaryContext"></p></div>
+<p id="stale" class="stale" hidden>You changed your inputs. Select Compare to update these results.</p>
+<p id="headline" class="headline"></p>
+<div id="metrics" class="metrics"></div>
+<div id="notices" class="content-stack"></div>
+<p class="note" id="explanation"></p>
+<div class="actions">
+<a class="btn btn-primary" href="results.html" id="viewDetails">View detailed results</a>
+<button class="btn btn-secondary" type="button" id="pinScenario">Pin scenario</button>
+</div>
+<p id="pinStatus" class="note" role="status"></p>
+</section>
 </div>
 </main>
 <footer class="site-footer">
 <span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
-<nav class="footer-links" aria-label="Site information">
-<a href="admin/signin.html">Admin sign in</a>
-</nav>
+<a href="help.html">Help</a>
+<a href="help.html#report">Report a problem</a>
+<a href="status.html">Status</a>
+<a data-admin-link href="https://142.44.240.172/admin/login">Admin sign in</a>
 </footer>
 </body>
 </html>

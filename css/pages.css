@@ -1,0 +1,19 @@
+/* /css/pages.css — page-specific parts: Learn, Help and the report preview. */
+/* ---------- learn and help ---------- */
+.toolbar { display: grid; gap: 12px; }
+.topic-group { display: grid; gap: 10px; }
+.topic-group h2 { font-size: 1.1rem; color: var(--navy); }
+.term { border: 1px solid var(--line); border-left: 4px solid var(--blue); border-radius: 8px; background: #fff; }
+.term > summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 8px 14px; cursor: pointer; list-style: none; font-weight: 700; color: var(--blue); }
+.term > summary::-webkit-details-marker { display: none; }
+.term > summary::after { content: "+"; flex: none; width: 28px; height: 28px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 50%; }
+.term[open] > summary::after { content: "−"; }
+.term-body { display: grid; gap: 8px; padding: 0 14px 14px; }
+.term-body .meta { font-size: .8rem; color: var(--muted); }
+.faq dt { font-weight: 700; margin-top: 12px; }
+.faq dd { margin: 4px 0 0; color: var(--text); }
+ol.how { display: grid; gap: 10px; margin: 0; padding-left: 22px; }
+
+/* Landing page follows the Week 1 card and button system. */
+.home-intro { border-top-color: var(--green); }
+.home-intro .card-head h2 { font-size: clamp(1.5rem, 3vw, 2rem); color: var(--navy); }

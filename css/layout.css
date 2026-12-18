@@ -1,0 +1,33 @@
+/* /css/layout.css — the frame (fixed header and footer, scrolling content) and page headings, phone first. */
+/* ---------- frame: header, scrolling content, footer ---------- */
+.site-header { position: relative; z-index: 20; color: #fff; background: var(--header-gradient); border-bottom: 3px solid var(--gold); }
+.header-top { position: relative; }
+.header-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; padding: 8px 16px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
+.brand img { width: 40px; height: 40px; object-fit: contain; border-radius: 6px; }
+.menu-button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: var(--control-h); min-width: 96px; padding: 0 14px; font: 700 .95rem var(--font); color: #fff; background: transparent; border: 1px solid #ffffff80; border-radius: 8px; cursor: pointer; }
+.menu-button::before { content: "☰"; font-size: 1.1rem; }
+.menu-button[aria-expanded=true]::before { content: "✕"; }
+.site-nav { display: none; position: absolute; left: 0; right: 0; top: 100%; padding: 8px 16px 16px; background: var(--nav-surface); border-bottom: 3px solid var(--gold); box-shadow: 0 10px 24px #0004; }
+.site-nav.open { display: grid; gap: 4px; }
+.site-nav a { display: flex; align-items: center; min-height: var(--control-h); padding: 0 12px; color: #fff; font-weight: 600; text-decoration: none; border-radius: 8px; }
+.site-nav a:hover { background: #ffffff1a; }
+.site-nav a[aria-current=page] { background: #ffffff26; box-shadow: inset 4px 0 0 var(--gold); }
+.site-header a:focus-visible, .menu-button:focus-visible { outline-color: #ffd36b; }
+
+.frame { overflow-y: auto; min-height: 0; min-width: 0; overscroll-behavior: contain; scroll-padding-top: 16px; }
+.frame:focus { outline: none; }
+.content { width: 100%; max-width: var(--content-max); margin: 0 auto; padding: 20px 16px 32px; display: grid; gap: 20px; }
+
+.site-footer { display: flex; align-items: center; gap: 6px 18px; flex-wrap: wrap; padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px)); font-size: .8rem; color: var(--footer-text); background: var(--footer-surface); border-top: 1px solid var(--footer-line); }
+.site-footer .footer-note { display: none; }
+.site-footer a { display: inline-flex; align-items: center; min-height: 32px; color: var(--footer-link); }
+
+/* ---------- page title bar and notice strip (part of the fixed header) ---------- */
+.page-title { flex: 1; min-width: 0; margin: 0; font-size: .9rem; font-weight: 700; line-height: 1.25; text-align: center; color: #fff; }
+.brand span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.notice-strip { display: flex; align-items: center; gap: 10px; padding: 4px 8px 4px 16px; font-size: .85rem; line-height: 1.35; color: var(--text); background: var(--surface-strip); }
+.notice-strip[hidden] { display: none; }
+.notice-strip p { flex: 1; margin: 0; }
+.strip-close { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; font-size: 1rem; color: var(--navy); background: transparent; border: 0; border-radius: 8px; cursor: pointer; }
+.strip-close:hover { background: #0000000f; }

@@ -1,67 +1,63 @@
+<!-- /index.html -->
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Home | Market Mirror</title>
-<link rel="icon" type="image/png" href="assets/brand.png">
-<link rel="stylesheet" href="css/main.css">
-<script type="module" src="js/pages/HomePage.mjs"></script>
+<link rel="icon" type="image/svg+xml" href="assets/market-mirror.svg">
+<link rel="stylesheet" href="css/base.css?v=14">
+<link rel="stylesheet" href="css/layout.css?v=14">
+<link rel="stylesheet" href="css/components.css?v=14">
+<link rel="stylesheet" href="css/pages.css?v=14">
+<link rel="stylesheet" href="css/responsive.css?v=14">
+<script type="module" src="js/pages/home.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
-<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
-<h1 class="page-title">Compare buying a home with renting and investing</h1>
+<a class="brand" href="index.html"><img src="assets/market-mirror.svg" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">Welcome to Market Mirror</h1>
+<button class="menu-button" id="menuButton" type="button" aria-expanded="false" aria-controls="siteNav">Menu</button>
 </div>
-<nav id="siteNav" class="site-nav" aria-label="Site">
-<a href="learn.html">Help</a>
+<nav id="siteNav" class="site-nav" aria-label="Main">
+<a href="index.html" aria-current="page">Home</a>
+<a href="compare.html">Compare</a>
+<a href="results.html" data-results-link hidden>Results</a>
+<a href="learn.html">Learn</a>
+<a href="model.html">Model &amp; data</a>
+<a href="help.html">Help</a>
 <a href="status.html">Status</a>
-<a href="problem.html">Report a problem</a>
 </nav>
 </div>
+<div class="notice-strip" id="disclaimer" role="note"><p><strong>Educational simulator.</strong> Results are estimates, not financial advice.</p><button class="strip-close" type="button" id="dismissDisclaimer" aria-label="Dismiss notice">✕</button></div>
 </header>
 <main id="main" class="frame" tabindex="-1">
 <div class="content">
-<div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
-<div class="banner" id="maintenanceNotice" role="status" hidden></div>
-<section class="card home" aria-labelledby="homeHeading">
-<div class="card-head"><h2 id="homeHeading">Should you buy a home, or rent and invest the difference?</h2>
-<p>Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p></div>
-<p class="message warn" role="note"><strong>Estimates, not advice.</strong> Results are estimates based on historical data. They are not financial advice or a prediction of what will happen to you, and uncertainty grows over longer periods.</p>
-<ol class="how">
-<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
-<li><strong>Review the assumptions.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs. Change any value you know.</li>
-<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
-</ol>
-<div class="actions"><a class="btn btn-primary" href="compare.html" id="startComparison">Start comparison</a></div>
+<section class="card home-intro" aria-labelledby="introHeading">
+<div class="card-head"><h2 id="introHeading">Two paths. One comparison.</h2>
+<p>Explore how buying a home compares with renting and investing over the same period.</p></div>
+<p>Market Mirror is an educational simulator using historical market data and, when available, approved forecasts. Enter a starting year, available cash and investment period to compare the two paths in San Diego, California.</p>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start a comparison</a><a class="btn btn-secondary" href="learn.html">Learn how it works</a></div>
 </section>
-<div class="home-points">
-<section class="card point" aria-labelledby="pointData">
-<h2 id="pointData"><span class="point-icon" aria-hidden="true">▤</span>Real market data</h2>
-<p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the Bureau of Labor Statistics and stock returns from Robert Shiller, from January 2000 on.</p>
-<a href="status.html">See the data sources</a>
-</section>
-<section class="card point" aria-labelledby="pointPrivate">
-<h2 id="pointPrivate"><span class="point-icon" aria-hidden="true">✓</span>Nothing to sign up for</h2>
-<p>No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 minutes without activity.</p>
-<a href="learn.html#questions">Common questions</a>
-</section>
-<section class="card point" aria-labelledby="pointLearn">
-<h2 id="pointLearn"><span class="point-icon" aria-hidden="true">?</span>Learn as you go</h2>
-<p>Every term has an <strong>i</strong> button with a plain-language definition, and Help explains each step and how to read the results.</p>
-<a href="learn.html">Open Help</a>
-</section>
+<div class="split">
+<section class="card" aria-labelledby="buyHeading"><div class="card-head"><h2 id="buyHeading">Buying a home</h2><p>Home equity and investments</p></div><p>Explore purchase costs, mortgage payments, home value and the money invested along the way.</p></section>
+<section class="card" aria-labelledby="rentHeading"><div class="card-head"><h2 id="rentHeading">Renting and investing</h2><p>Investment portfolio</p></div><p>Explore rent and investment growth. The less expensive path invests the difference, so the paths use equal spending.</p></section>
 </div>
+<section class="card" aria-labelledby="stepsHeading"><div class="card-head"><h2 id="stepsHeading">How to get started</h2></div>
+<ol class="how"><li>Open Compare and enter your details.</li><li>Review the market-based assumptions or adjust them to explore a scenario.</li><li>Compare the results, examine the detailed tables and charts, and create a report.</li></ol>
+<div class="actions"><a class="btn btn-secondary" href="model.html">Model &amp; data</a><a class="btn btn-secondary" href="help.html">Help</a><a class="btn btn-secondary" href="status.html">Status</a></div>
+<p class="note">Results are estimates, not financial advice. Income taxes, refinancing and HOA fees are not included. Do not enter personal information.</p></section>
 </div>
 </main>
 <footer class="site-footer">
 <span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
-<nav class="footer-links" aria-label="Site information">
-<a href="admin/signin.html">Admin sign in</a>
-</nav>
+<a href="help.html">Help</a>
+<a href="help.html#report">Report a problem</a>
+<a href="status.html">Status</a>
+<a data-admin-link href="https://142.44.240.172/admin/login">Admin sign in</a>
 </footer>
 </body>
 </html>
