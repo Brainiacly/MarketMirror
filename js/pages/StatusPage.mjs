@@ -82,7 +82,7 @@ export class StatusPage extends PublicPage {
     const bars = kind === "return" ? past.map((p) => `<rect x="${(X(p.i) - W / points.length / 2).toFixed(1)}" y="${Math.min(Y(p.v), Y(0)).toFixed(1)}" width="${Math.max(1, W / points.length - 1).toFixed(1)}" height="${Math.abs(Y(p.v) - Y(0)).toFixed(1)}" class="${p.v >= 0 ? "up" : "down"}"/>`).join("") : "";
     const zero = kind === "return" ? `<line x1="${pad.l}" x2="${pad.l + W}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/>` : "";
     const today = future.length ? `<line x1="${X(past.at(-1).i)}" x2="${X(past.at(-1).i)}" y1="${pad.t}" y2="${pad.t + H}" class="today"/><text x="${X(past.at(-1).i) + 4}" y="${pad.t + 10}" class="tag">forecast →</text>` : "";
-    return `<svg viewBox="0 0 ${width} ${height}" preserveAspectRatio="none" data-count="${points.length}">`
+    return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none" data-count="${points.length}">`
       + `<defs><linearGradient id="g-${chart.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`
       + zero + bars + (area ? `<path d="${area}" class="band"/>` : "")
       + (kind === "return" ? "" : `<path d="${path(past, "v")}L${X(past.at(-1).i)},${pad.t + H}L${X(0)},${pad.t + H}Z" fill="url(#g-${chart.key})"/><path d="${path(past, "v")}" class="line"/>`)
@@ -140,6 +140,29 @@ export class StatusPage extends PublicPage {
     }).join("");
   }
 
+  // A server that has not been updated yet has no /api/public/status: read the older health and overview
+  // endpoints instead, so the lights still show the truth, and say that the charts need the server update.
+  async #fallback(error) {
+    const status = this.byId("pageStatus");
+    try {
+      await this.api.request("/api/health");  // answers only after a database query succeeds
+      const overview = await this.api.request("/api/public/overview");
+      const sources = (overview.sources || []).map((s) => {
+        const [y, m] = String(s.latest || "").split("-").map(Number);
+        const now = new Date();
+        return { ...s, behind: y ? (now.getUTCFullYear() - y) * 12 + now.getUTCMonth() + 1 - m : null };
+      });
+      return { checked_at: new Date().toISOString(), server: { online: true, version: null }, database: { online: true, latency_ms: null },
+               updated: overview.updated, maintenance: overview.maintenance, model: overview.model, sources, charts: [], older: true };
+    } catch {
+      this.#light("server", "bad", "Not reachable");
+      for (const key of ["database", "data", "model"]) this.#light(key, "unknown", "Unknown while the server is unreachable");
+      status.textContent = `The Market Mirror server could not be reached. ${error.message}`;
+      status.className = "bad";
+      return null;
+    }
+  }
+
   async start() {
     const status = this.byId("pageStatus");
     this.#light("site", "ok", "This page loaded");
@@ -147,14 +170,11 @@ export class StatusPage extends PublicPage {
     try {
       data = await this.api.request("/api/public/status");
     } catch (error) {
-      this.#light("server", "bad", "Not reachable");
-      for (const key of ["database", "data", "model"]) this.#light(key, "unknown", "Unknown while the server is unreachable");
-      status.textContent = `The Market Mirror server could not be reached. ${error.message}`;
-      status.className = "bad";
-      return;
+      data = await this.#fallback(error);
+      if (!data) return;
     }
     this.#light("server", "ok", `Running${data.server.uptime_seconds ? ` for ${StatusPage.duration(data.server.uptime_seconds)}` : ""}`);
-    this.#light("database", data.database.online ? "ok" : "bad", data.database.online ? `Online · answered in ${data.database.latency_ms} ms` : "Offline");
+    this.#light("database", data.database.online ? "ok" : "bad", data.database.online ? `Online${Number.isFinite(data.database.latency_ms) ? ` · answered in ${data.database.latency_ms} ms` : " · answered a data check"}` : "Offline");
     if (!data.database.online) { status.textContent = "The server is running, but the database is offline. Comparisons are unavailable."; status.className = "bad"; return; }
     const key = (data.sources || []).filter((s) => ["home", "rent", "stock", "rate30"].includes(s.key));
     const worst = key.reduce((w, s) => (s.behind === null ? Infinity : Math.max(w, s.behind)), 0);
@@ -175,7 +195,7 @@ export class StatusPage extends PublicPage {
       const element = this.byId(c.id);
       element.dataset.kind = c.kind;
       element.innerHTML = StatusPage.svg(c.kind, chart);
-      this.byId(`${c.id}Takeaway`).textContent = StatusPage.takeaway(c.kind, chart);
+      this.byId(`${c.id}Takeaway`).textContent = data.older ? "Charts appear after the server is updated to the latest version." : StatusPage.takeaway(c.kind, chart);
       this.#bindChart(element, c.kind, chart);
     }
   }

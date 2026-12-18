@@ -38,7 +38,7 @@
 .panel-head h3 { margin: 0; color: #f8fafc; font-size: 1rem; letter-spacing: .04em; text-transform: uppercase; }
 .board-panel .icon-btn { background: transparent; color: #67e8f9; border-color: rgba(103, 232, 249, .5); }
 .takeaway { margin: 8px 0; color: #cbd5e1; font-size: .92rem; min-height: 3em; }
-.spark svg { width: 100%; height: 190px; display: block; cursor: crosshair; touch-action: pan-y; }
+.spark svg { width: 100%; height: 190px; max-height: 190px; display: block; cursor: crosshair; touch-action: pan-y; }
 .spark { color: #22d3ee; }
 #chartRent { color: #f472b6; }
 #chartRate { color: #fbbf24; }
