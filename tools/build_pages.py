@@ -7,7 +7,7 @@ from layout import ACTIVE_LAYOUT, ADMIN_SIGN_IN
 OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
-        "header": (("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
+        "header": (("index.html", "Home"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
         "footer": ((ADMIN_SIGN_IN, "Admin sign in"),),
     },
     "v2": {
@@ -144,7 +144,7 @@ INPUTS = """
 <div class="fields two">
 """ + "\n".join([
     field("loan", "Loan type", '<select id="f-loan" name="loan" aria-describedby="msg-loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>', "loan-types"),
-    field("term", "Loan term", '<select id="f-term" name="term" aria-describedby="msg-term"><option value="30">30-year fixed</option><option value="15">15-year fixed</option></select>', "loan-terms"),
+    field("term", "Loan term", '<select id="f-term" name="term" aria-describedby="msg-term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
 ]) + """
 </div>
 <p id="dataRange" class="note" role="status">Checking which dates have data…</p>

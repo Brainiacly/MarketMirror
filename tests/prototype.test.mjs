@@ -53,7 +53,10 @@ test("session stores and clears values", () => {
 test("comparison inputs reject cash outside a reasonable range", () => {
   assert.match(InputsPage.cashProblem(""), /Enter your total available cash/);
   assert.match(InputsPage.cashProblem("abc"), /dollar amount/);
-  assert.match(InputsPage.cashProblem("500"), /from \$1,000 to \$10,000,000/);
+  assert.equal(InputsPage.cashProblem("500"), "");
+  assert.equal(InputsPage.cashProblem("50,000,000"), "");
+  assert.match(InputsPage.cashProblem("0"), /more than \$0/);
+  assert.match(InputsPage.termNote("20"), /estimated from the 15- and 30-year rates/);
   assert.equal(InputsPage.cashProblem("80,000"), "");
 });
 

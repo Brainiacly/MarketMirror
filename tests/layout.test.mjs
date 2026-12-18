@@ -13,7 +13,7 @@ function links(html, selector) {
 test("every public page has the Figure 21 site header", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), ["Help", "Status", "Report a problem"], name);
+    assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), ["Home", "Help", "Status", "Report a problem"], name);
     assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["Admin sign in"], name);
   }
 });

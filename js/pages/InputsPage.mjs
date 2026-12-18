@@ -6,24 +6,24 @@ import { ScenarioDraft } from "../core/ScenarioDraft.mjs";
 import { MessageBox } from "../components/MessageBox.mjs";
 
 const NAMES = Object.freeze(["city", "year", "cash", "years", "loan", "term"]);
-const CASH_MIN = 1000;
-const CASH_MAX = 10000000;
 const CASH_NOTE = "Include money for closing costs.";
 
 export class InputsPage extends PublicPage {
-  static CASH_MIN = CASH_MIN;
-  static CASH_MAX = CASH_MAX;
-
   static LOAN_NOTES = Object.freeze({
     conventional: "Needs at least 3% down. Mortgage insurance is added with less than 20% down.",
     fha: "Needs at least 3.5% down. Adds an upfront fee and yearly mortgage insurance.",
     va: "For eligible service members and veterans. No down payment is required; a funding fee is added. Eligibility is not checked."
   });
 
-  static TERM_NOTES = Object.freeze({
-    "30": "Lower monthly payments; more interest over the life of the loan.",
-    "15": "Higher monthly payments; less interest over the life of the loan."
-  });
+  static TERMS = Object.freeze(["30", "25", "20", "15", "10", "5"]);
+
+  static termNote(term) {
+    const years = Number(term);
+    if (years === 30) return "Lowest monthly payments; the most interest over the life of the loan.";
+    if (years === 15) return "Higher monthly payments; less interest over the life of the loan.";
+    const note = years > 15 ? "Lower monthly payments than 15 years; more interest." : "Higher monthly payments; the least interest.";
+    return `${note} The rate is estimated from the 15- and 30-year rates.`;
+  }
 
   #draft = null;
 
@@ -40,7 +40,7 @@ export class InputsPage extends PublicPage {
     if (text === "") return "Enter your total available cash.";
     const amount = MoneyField.number(text);
     if (!Number.isFinite(amount)) return "Enter a dollar amount, such as 80,000.";
-    if (amount < CASH_MIN || amount > CASH_MAX) return `Enter an amount from ${Format.money(CASH_MIN)} to ${Format.money(CASH_MAX)}.`;
+    if (amount <= 0) return "Enter an amount more than $0.";
     return "";
   }
 
@@ -69,7 +69,9 @@ export class InputsPage extends PublicPage {
       const last = Number(data.data_end.slice(0, 4));
       this.#fill(this.#fields.year, Array.from({ length: last - first + 1 }, (_, i) => String(first + i)), String);
       this.#fill(this.#fields.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
-      this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(data.data_start)} to ${Format.monthName(data.data_end)}.`;
+      const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
+      this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(from)} to ${Format.monthName(to)}. `
+        + "Earlier months are estimated from the trend of the data and later months are forecast. The further a month is from the data, the less reliable it is.";
     } catch (error) {
       this.byId("dataRange").textContent = "Dates could not be loaded. Refresh the page to try again.";
       this.say("status", error.message, "error");
@@ -101,7 +103,7 @@ export class InputsPage extends PublicPage {
 
   #notes() {
     this.byId("msg-loan").textContent = InputsPage.LOAN_NOTES[this.#fields.loan.value] || "";
-    this.byId("msg-term").textContent = InputsPage.TERM_NOTES[this.#fields.term.value] || "";
+    this.byId("msg-term").textContent = InputsPage.termNote(this.#fields.term.value);
   }
 
   #problems() {
