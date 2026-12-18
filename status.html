@@ -18,26 +18,47 @@
 </div>
 <nav id="siteNav" class="site-nav" aria-label="Site">
 <a href="index.html">Home</a>
+<a href="compare.html">Compare</a>
 <a href="results.html" data-needs-results hidden>Results</a>
 <a href="learn.html">Help</a>
 <a href="status.html" aria-current="page">Status</a>
-<a href="problem.html">Report a problem</a>
 </nav>
 </div>
 </header>
 <main id="main" class="frame" tabindex="-1">
 <div class="content">
-<p id="pageStatus" class="message" role="status">Checking…</p>
+<section class="board" aria-labelledby="boardHeading">
+<div class="board-head"><div><h2 id="boardHeading">System status</h2><p id="pageStatus" role="status">Checking every part of Market Mirror…</p></div>
+<button type="button" class="icon-btn" data-term="status-lights" aria-label="What the lights mean">i</button></div>
+<ul class="lights" aria-label="System lights">
+<li class="light" data-light="site" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Website</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="server" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Server</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="database" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Database</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="data" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Market data</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="model" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Forecast model</strong><span class="light-detail">Checking…</span></span></li>
+</ul>
+<p class="board-meta" id="boardMeta"></p>
+</section>
 <section class="card" aria-labelledby="maintenanceHeading"><div class="card-head"><h2 id="maintenanceHeading">Scheduled maintenance</h2></div><div id="maintenance"><p>Loading…</p></div></section>
-<section class="card" aria-labelledby="dataHeading"><div class="card-head"><h2 id="dataHeading">Market data</h2><p id="updated"></p></div>
-<div id="sources" class="table-wrap" tabindex="0" role="region" aria-label="Market data by source"></div></section>
-<section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecasting model</h2></div><div id="model"><p>Loading…</p></div></section>
+<section class="card" aria-labelledby="chartsHeading"><div class="card-head"><h2 id="chartsHeading">What the comparisons are based on</h2>
+<p>The last years of real data (solid) and the approved forecast (dashed, with its likely range shaded). Point at a chart, or tap it, to read a month. Each <strong>i</strong> explains how to read it.</p></div>
+<div class="board-grid">
+<article class="board-panel"><div class="panel-head"><h3>Home values</h3><button type="button" class="icon-btn" data-term="chart-history" aria-label="How to read home values">i</button></div><p class="takeaway" id="chartHomeTakeaway">Loading…</p><div class="spark" id="chartHome" role="img" aria-label="Home values"></div><p class="readout" id="chartHomeReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>Rent</h3><button type="button" class="icon-btn" data-term="chart-history" aria-label="How to read rent">i</button></div><p class="takeaway" id="chartRentTakeaway">Loading…</p><div class="spark" id="chartRent" role="img" aria-label="Rent"></div><p class="readout" id="chartRentReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>30-year mortgage rate</h3><button type="button" class="icon-btn" data-term="chart-rates" aria-label="How to read 30-year mortgage rate">i</button></div><p class="takeaway" id="chartRateTakeaway">Loading…</p><div class="spark" id="chartRate" role="img" aria-label="30-year mortgage rate"></div><p class="readout" id="chartRateReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>Stock market returns</h3><button type="button" class="icon-btn" data-term="chart-returns" aria-label="How to read stock market returns">i</button></div><p class="takeaway" id="chartStockTakeaway">Loading…</p><div class="spark" id="chartStock" role="img" aria-label="Stock market returns"></div><p class="readout" id="chartStockReadout" aria-live="polite"></p></article>
+</div></section>
+<section class="card" aria-labelledby="freshHeading"><div class="card-head"><h2 id="freshHeading">How current the data is <button type="button" class="icon-btn" data-term="chart-freshness" aria-label="How to read data freshness">i</button></h2><p id="updated"></p></div>
+<div id="freshness" class="freshness"></div></section>
+<section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecast accuracy <button type="button" class="icon-btn" data-term="chart-accuracy" aria-label="How to read forecast accuracy">i</button></h2><p id="modelNote"></p></div>
+<div id="accuracy" class="accuracy"></div></section>
 </div>
 </main>
 <footer class="site-footer">
 <span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
 <nav class="footer-links" aria-label="Site information">
 <a href="#about" data-about>About</a>
+<a href="problem.html">Report a problem</a>
 <a href="https://142.44.240.172/admin/login">Admin sign in</a>
 </nav>
 </footer>

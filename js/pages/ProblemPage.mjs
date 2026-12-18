@@ -4,6 +4,8 @@ import { MessageBox } from "../components/MessageBox.mjs";
 
 export class ProblemPage extends PublicPage {
   start() {
+    // From Results: the problem is most likely about a calculation.
+    if (new URLSearchParams(this.window?.location?.search || "").get("about") === "results") this.byId("problemCategory").value = "calculation";
     this.byId("problem").addEventListener("submit", (event) => this.#submit(event));
   }
 

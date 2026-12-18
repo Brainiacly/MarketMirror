@@ -13,9 +13,9 @@ function links(html, selector) {
 test("every public page has the site header, with Home on every page but Home", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    const header = name === "index" ? ["Results", "Help", "Status", "Report a problem"] : ["Home", "Results", "Help", "Status", "Report a problem"];
+    const header = name === "index" ? ["Compare", "Results", "Help", "Status"] : ["Home", "Compare", "Results", "Help", "Status"];
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
-    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Admin sign in"], name);
+    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Report a problem", "Admin sign in"], name);
     assert.match(html, /<a href="#about" data-about>About<\/a>/, name);
     assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
   }
@@ -42,6 +42,21 @@ test("comparison is one page: your details, collapsed assumptions, then Run comp
   assert.match(html, /id="inputError"/);
   const old = readFileSync(new URL("../assumptions.html", import.meta.url), "utf8");
   assert.match(old, /url=compare\.html#assumptionDetails/);
+});
+
+test("Status has lights, charts that explain themselves and help for each", async () => {
+  const html = readFileSync(new URL("../status.html", import.meta.url), "utf8");
+  for (const key of ["site", "server", "database", "data", "model"]) assert.match(html, new RegExp(`data-light="${key}"`));
+  for (const term of ["status-lights", "chart-history", "chart-rates", "chart-returns", "chart-freshness", "chart-accuracy"]) assert.match(html, new RegExp(`data-term="${term}"`));
+  const { StatusPage } = await import("../js/pages/StatusPage.mjs");
+  assert.deepEqual(StatusPage.freshness(2), { state: "ok", text: "2 months behind" });
+  assert.equal(StatusPage.freshness(5).state, "warn");
+  assert.equal(StatusPage.freshness(null).state, "bad");
+  const chart = { key: "home", method: "lstm", history: Array.from({ length: 24 }, (_, i) => [`2025-${String((i % 12) + 1).padStart(2, "0")}`, 100000 * (1 + i / 100)]),
+    forecast: Array.from({ length: 24 }, (_, i) => [`2027-${String((i % 12) + 1).padStart(2, "0")}`, 125000 + i * 500, 120000, 130000 + i * 600]) };
+  assert.match(StatusPage.takeaway("money", chart), /from a year earlier\. The LSTM forecast expects about .*% a year over the next 2 years, likely between/);
+  assert.match(StatusPage.svg("money", chart), /class="line forecast"/);
+  assert.match(StatusPage.takeaway("return", { history: [["2025-01", .01], ["2025-02", -.02]], forecast: [] }), /returned/);
 });
 
 test("a shorter stay explains the adjusted period", () => {

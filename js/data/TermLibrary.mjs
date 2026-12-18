@@ -1,4 +1,4 @@
-const TOPICS = Object.freeze(['How the comparison works', 'Buying a home', 'Renting and investing', 'Reading your results']);
+const TOPICS = Object.freeze(['How the comparison works', 'Buying a home', 'Renting and investing', 'Reading your results', 'Reading the charts and Status']);
 
 const STAGES = Object.freeze(['Before you start', 'Entering your details', 'Reading your results']);
 
@@ -6,7 +6,7 @@ const TERMS = Object.freeze([
       {id: 'how-it-works', topic: 0, stage: 0, title: 'Same money, two paths',
         text: 'You start with the same cash on both paths. On the buying path, the cash pays closing costs and the down payment. On the renting path, all of it is invested. Each month, both paths spend the same amount. Whichever path costs less that month invests the difference. At the end, Market Mirror compares what each path is worth.'},
       {id: 'steps', topic: 0, stage: 0, title: 'How to use the comparison',
-        text: 'From the home page, select Start comparison. Enter a city, a starting year, your total available cash and an investment period, and choose a loan type and term. Select Continue to review the assumptions Market Mirror fills in, change any value you know, then select Run comparison. Results show both paths year by year, and you can compare runs, export the yearly values or download a report.'},
+        text: 'From the home page, select Start comparison. Enter a city, a starting year, your total available cash and an investment period, and choose a loan type and term. Market Mirror fills in the assumptions on the same page. Select Run comparison, or first open Change assumptions to adjust any value you know. Results opens when the comparison is done, and the Results link in the header brings you back to it.'},
       {id: 'cash', topic: 0, stage: 1, title: 'Total available cash',
         text: 'All the money you have at the start, including what you would spend on closing costs and the down payment. On the renting path, all of it is invested.'},
       {id: 'period', topic: 0, stage: 1, title: 'Starting year and investment period',
@@ -47,6 +47,20 @@ const TERMS = Object.freeze([
         text: 'Each time you select Run comparison, the result is saved as a run for this browser session. On Results, select Edit assumptions, change a value and run again. Then select Compare runs to place any two runs side by side.'},
       {id: 'not-included', topic: 3, stage: 2, title: 'What is not included',
         text: 'Income and investment taxes, investment account fees, homeowners association (HOA) fees, moving costs and rental deposits are not included. Results are estimates for learning, not financial advice.'},
+      {id: 'status-lights', topic: 4, stage: 2, title: 'What the status lights mean',
+        text: 'Each light is one part of Market Mirror. Green means it is working normally. Amber means it works but needs watching, such as data that is 4 to 6 months old or no approved forecast model. Red means it is not working or the data is more than 6 months old. Website means this page loaded; Server means the comparison engine answered; Database means the stored market data answered, with how fast; Market data shows how recent the newest month of home values, rent, mortgage rates and stock returns is; Forecast model shows whether an approved model is in use.'},
+      {id: 'chart-history', topic: 4, stage: 2, title: 'How to read the home value and rent charts',
+        text: 'The solid line is published data, one point per month. Where it ends, the dashed line is the approved forecast and the shaded band is its likely range: the real value should usually land inside it, and the band widens because the further ahead, the less certain. The sentence above each chart gives the latest value, the change over the last year and what the forecast expects. Point at the chart, or tap it, to read any month.'},
+      {id: 'chart-rates', topic: 4, stage: 2, title: 'How to read the mortgage rate chart',
+        text: 'The line is the average 30-year fixed mortgage rate lenders offered each month. A comparison uses the rate for its starting month and keeps it for the whole loan, because the loan is fixed. When rates are high, monthly payments are higher, which favors renting and investing; when they are low, buying costs less each month.'},
+      {id: 'chart-returns', topic: 4, stage: 2, title: 'How to read the stock return chart',
+        text: 'Each bar is one month of stock market total return, with dividends: green bars are gains and red bars are losses. Single months swing widely, so look at the sentence above the chart for the last 12 months and the average month. The renting path invests money in this market, so these returns drive its growth.'},
+      {id: 'chart-freshness', topic: 4, stage: 2, title: 'How current the data is',
+        text: 'Each source shows its newest published month and how far behind today that is. Sources publish with a delay, so one to three months behind is normal (green). Four to six months is amber, and older or missing data is red. The count shows how many months are published and how many short gaps were estimated; estimates are labeled in results and never used to train the model.'},
+      {id: 'chart-accuracy', topic: 4, stage: 2, title: 'How to read forecast accuracy',
+        text: 'Each bar is the average miss of the forecast on months the model never saw while it was trained. Home values and rent are measured 12 months ahead, in percent; stock returns one month ahead, in percentage points. The dark mark is the allowed error from the acceptance rules of the project. A bar left of the mark passed. The label under each series says which method is used: the LSTM model when it beat the simple baseline, otherwise the baseline.'},
+      {id: 'chart-results', topic: 4, stage: 2, title: 'How to read the results charts',
+        text: 'Each results chart follows both paths month by month from your starting month. Blue is buying and green is renting and investing. Point at a chart, tap it, or use the arrow keys to read a month; the readout below gives the exact values. Months marked Estimated or Forecast are shown with their labels, because the further a month is from real data, the less reliable it is. The table under each chart lists the same numbers by year or by month.'}
 ]);
 
 export class TermLibrary {

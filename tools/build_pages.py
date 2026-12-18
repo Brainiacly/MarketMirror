@@ -7,8 +7,9 @@ from layout import ACTIVE_LAYOUT, ADMIN_SIGN_IN
 OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
-        "header": (("index.html", "Home"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
-        "footer": (("#about", "About"), (ADMIN_SIGN_IN, "Admin sign in")),
+        # Header: where visitors go. Footer: the occasional links (About, Report a problem, Admin sign in).
+        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status")),
+        "footer": (("#about", "About"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
     },
     "v2": {
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
@@ -206,12 +207,13 @@ RESULTS = """
 <div class="compare-with" id="compareWith" hidden><label for="compareWithRun">Compare this result with another run</label>
 <select id="compareWithRun"></select><a class="btn btn-secondary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
+<p class="note">Does a number look wrong? <a href="problem.html?about=results">Report a problem</a> and say which run and which value.</p>
 </section>
 <section class="card" id="details" aria-labelledby="detailsHeading">
 <div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
 <div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
 <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
-<div class="card-head"><h3 id="panelTitle"></h3><p id="panelNote" class="note"></p></div>
+<div class="card-head"><h3 id="panelTitle"></h3><button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button><p id="panelNote" class="note"></p></div>
 <div id="marketPicker" class="field" hidden><label for="marketSeries" class="field-label">Market series</label>
 <select id="marketSeries"><option value="home">Home value</option><option value="rent">Rent</option><option value="stock">Stock market return</option><option value="cpi">Consumer Price Index</option></select></div>
 <div class="chart" id="chart"></div>
@@ -289,11 +291,31 @@ LEARN = """
 """
 
 STATUS = """
-<p id="pageStatus" class="message" role="status">Checking…</p>
+<section class="board" aria-labelledby="boardHeading">
+<div class="board-head"><div><h2 id="boardHeading">System status</h2><p id="pageStatus" role="status">Checking every part of Market Mirror…</p></div>
+<button type="button" class="icon-btn" data-term="status-lights" aria-label="What the lights mean">i</button></div>
+<ul class="lights" aria-label="System lights">
+<li class="light" data-light="site" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Website</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="server" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Server</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="database" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Database</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="data" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Market data</strong><span class="light-detail">Checking…</span></span></li>
+<li class="light" data-light="model" data-state="checking"><span class="lamp" aria-hidden="true"></span><span class="light-text"><strong>Forecast model</strong><span class="light-detail">Checking…</span></span></li>
+</ul>
+<p class="board-meta" id="boardMeta"></p>
+</section>
 <section class="card" aria-labelledby="maintenanceHeading"><div class="card-head"><h2 id="maintenanceHeading">Scheduled maintenance</h2></div><div id="maintenance"><p>Loading…</p></div></section>
-<section class="card" aria-labelledby="dataHeading"><div class="card-head"><h2 id="dataHeading">Market data</h2><p id="updated"></p></div>
-<div id="sources" class="table-wrap" tabindex="0" role="region" aria-label="Market data by source"></div></section>
-<section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecasting model</h2></div><div id="model"><p>Loading…</p></div></section>
+<section class="card" aria-labelledby="chartsHeading"><div class="card-head"><h2 id="chartsHeading">What the comparisons are based on</h2>
+<p>The last years of real data (solid) and the approved forecast (dashed, with its likely range shaded). Point at a chart, or tap it, to read a month. Each <strong>i</strong> explains how to read it.</p></div>
+<div class="board-grid">
+<article class="board-panel"><div class="panel-head"><h3>Home values</h3><button type="button" class="icon-btn" data-term="chart-history" aria-label="How to read home values">i</button></div><p class="takeaway" id="chartHomeTakeaway">Loading…</p><div class="spark" id="chartHome" role="img" aria-label="Home values"></div><p class="readout" id="chartHomeReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>Rent</h3><button type="button" class="icon-btn" data-term="chart-history" aria-label="How to read rent">i</button></div><p class="takeaway" id="chartRentTakeaway">Loading…</p><div class="spark" id="chartRent" role="img" aria-label="Rent"></div><p class="readout" id="chartRentReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>30-year mortgage rate</h3><button type="button" class="icon-btn" data-term="chart-rates" aria-label="How to read 30-year mortgage rate">i</button></div><p class="takeaway" id="chartRateTakeaway">Loading…</p><div class="spark" id="chartRate" role="img" aria-label="30-year mortgage rate"></div><p class="readout" id="chartRateReadout" aria-live="polite"></p></article>
+<article class="board-panel"><div class="panel-head"><h3>Stock market returns</h3><button type="button" class="icon-btn" data-term="chart-returns" aria-label="How to read stock market returns">i</button></div><p class="takeaway" id="chartStockTakeaway">Loading…</p><div class="spark" id="chartStock" role="img" aria-label="Stock market returns"></div><p class="readout" id="chartStockReadout" aria-live="polite"></p></article>
+</div></section>
+<section class="card" aria-labelledby="freshHeading"><div class="card-head"><h2 id="freshHeading">How current the data is <button type="button" class="icon-btn" data-term="chart-freshness" aria-label="How to read data freshness">i</button></h2><p id="updated"></p></div>
+<div id="freshness" class="freshness"></div></section>
+<section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecast accuracy <button type="button" class="icon-btn" data-term="chart-accuracy" aria-label="How to read forecast accuracy">i</button></h2><p id="modelNote"></p></div>
+<div id="accuracy" class="accuracy"></div></section>
 """
 
 PROBLEM = """
