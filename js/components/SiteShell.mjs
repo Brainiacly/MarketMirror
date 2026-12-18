@@ -7,6 +7,14 @@ const DIALOGS = `
 <h2 id="infoTitle"></h2><p id="infoText"></p>
 <div class="actions"><a class="btn btn-secondary" id="infoLink" href="learn.html">Read more in Learning resources</a><button class="btn btn-primary" type="button" data-close>Close</button></div>
 </div></dialog>
+<dialog id="aboutDialog" aria-labelledby="aboutTitle"><div class="dialog-body about">
+<div class="about-head"><img src="assets/brand.png" alt="" width="56" height="56"><div><h2 id="aboutTitle">About Market Mirror</h2><p class="about-sub">Buy Home vs. Invest Simulator</p></div></div>
+<p>Market Mirror compares buying a home with renting and investing the difference, using real market data for home values, rents, mortgage rates and stock returns. Months before the data are estimated and months after it are forecast, and both are labeled. Results are educational estimates, not financial advice.</p>
+<h3>Developers</h3>
+<ul class="about-team"><li>Jeremy Sherman</li><li>Clint Woods</li><li>Brian Phillips</li></ul>
+<p class="about-sub">Created for CSC 687.</p>
+<div class="actions"><button class="btn btn-primary" type="button" data-close>Close</button></div>
+</div></dialog>
 <dialog id="sessionDialog" aria-labelledby="sessionTitle"><div class="dialog-body">
 <h2 id="sessionTitle">Your session will end soon</h2>
 <p>For your privacy, your inputs and runs are cleared after 45 minutes without activity. Continue to keep them, or clear them now.</p>
@@ -58,6 +66,11 @@ export class SiteShell {
       if (button) {
         event.preventDefault();
         this.showTerm(button.dataset.term);
+      }
+      const about = event.target.closest?.("[data-about]");
+      if (about) {
+        event.preventDefault();
+        Dialog.open(this.#byId("aboutDialog"));
       }
       const closer = event.target.closest?.("[data-close]");
       if (closer) Dialog.close(closer.closest("dialog"));

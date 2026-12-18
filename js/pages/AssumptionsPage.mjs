@@ -6,8 +6,10 @@ import { ScenarioDraft } from "../core/ScenarioDraft.mjs";
 import { RunHistory } from "../core/RunHistory.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 import { MessageBox } from "../components/MessageBox.mjs";
+import { InputRules } from "../core/InputRules.mjs";
 
 const { PERCENT, MONEY, FILLED, OVERRIDES } = ScenarioDraft;
+const PRIMARY = Object.freeze(["city", "year", "cash", "years", "loan", "term"]);
 
 export class AssumptionsPage extends PublicPage {
   #draft = null;
@@ -20,6 +22,11 @@ export class AssumptionsPage extends PublicPage {
 
   get #fields() {
     return this.#form.elements;
+  }
+
+  // "Your comparison": the main values from Comparison Inputs, editable here.
+  get #primary() {
+    return this.byId("primary").elements;
   }
 
   static coverageMessage(limit) {
@@ -35,8 +42,9 @@ export class AssumptionsPage extends PublicPage {
       return;
     }
     for (const name of MONEY) MoneyField.attach(this.#fields[name]);
+    MoneyField.attach(this.#primary.cash);
+    await this.#loadPrimary();
     this.showPrototypeNote("System values are filled in from market data starting in Week 2, so each field is empty for now. You can type your own values, and Reset to default clears them.");
-    this.#summary();
     this.#fillYearsInHome();
     this.#fields.price_tier.value = this.#draft.assumptions.price_tier;
     await this.#loadDefaults();
@@ -44,16 +52,59 @@ export class AssumptionsPage extends PublicPage {
     this.#bindEvents();
   }
 
-  #summary() {
+  async #loadPrimary() {
+    const fill = (select, values, label) => {
+      select.innerHTML = values.map((v) => `<option value="${Html.escape(v)}">${Html.escape(label(v))}</option>`).join("");
+    };
+    try {
+      fill(this.#primary.year, InputRules.years(await this.api.request("/api/data")), String);
+    } catch (error) {
+      fill(this.#primary.year, [String(this.#draft.inputs.year)], String);
+      this.say("primaryStatus", error.message, "error");
+    }
+    fill(this.#primary.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
     const inputs = this.#draft.inputs;
-    const facts = [
-      ["City", inputs.city],
-      ["Starting year", inputs.year],
-      ["Total available cash", Format.money(MoneyField.number(inputs.cash))],
-      ["Investment period", Format.plural(Number(inputs.years), "year")],
-      ["Loan", `${ResultViews.LOANS[inputs.loan] ?? inputs.loan}, ${inputs.term}-year fixed`]
-    ];
-    this.byId("inputSummary").innerHTML = facts.map(([key, value]) => `<dt>${Html.escape(key)}</dt><dd>${Html.escape(value)}</dd>`).join("");
+    for (const name of PRIMARY) {
+      const field = this.#primary[name];
+      if ([...(field.options || [{ value: inputs[name] }])].some((o) => o.value === String(inputs[name]))) field.value = inputs[name];
+    }
+    MoneyField.refresh(this.#primary.cash);
+    this.#primaryNotes();
+  }
+
+  #primaryNotes() {
+    this.byId("msg-p_loan").textContent = InputRules.LOAN_NOTES[this.#primary.loan.value] || "";
+    this.byId("msg-p_term").textContent = InputRules.termNote(this.#primary.term.value);
+  }
+
+  #cashValid() {
+    const problem = InputRules.cashProblem(this.#primary.cash.value);
+    const note = this.byId("msg-p_cash");
+    note.textContent = problem || "Include money for closing costs.";
+    note.className = problem ? "field-msg error" : "field-msg";
+    if (problem) this.#primary.cash.setAttribute("aria-invalid", "true");
+    else this.#primary.cash.removeAttribute("aria-invalid");
+    return !problem;
+  }
+
+  // A change to the main values saves them, then refreshes the system values for the new year, loan and period.
+  async #primaryChanged() {
+    this.#primaryNotes();
+    if (!this.#cashValid()) return;
+    this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
+    this.#fillYearsInHome();
+    this.#save();
+    await this.#refreshSystemValues();
+    this.say("primaryStatus", "Updated. System values now match your comparison.");
+  }
+
+  async #refreshSystemValues() {
+    await this.#loadDefaults();
+    for (const name of OVERRIDES) {
+      if (!this.#draft.assumptions[name]) this.#fields[name].value = this.#system(name);
+      MoneyField.refresh(this.#fields[name]);
+    }
+    this.#markSources();
   }
 
   #fillYearsInHome() {
@@ -112,12 +163,17 @@ export class AssumptionsPage extends PublicPage {
   }
 
   #markSources() {
+    let changed = false;
     for (const name of OVERRIDES) {
       const user = this.#isUser(name);
+      changed ||= user;
       this.byId(`src-${name}`).textContent = user ? "Your value" : "System value";
       this.byId(`src-${name}`).className = `source${user ? " user" : ""}`;
       this.document.querySelector(`[data-reset="${name}"]`).disabled = !user;
     }
+    // Change assumptions starts collapsed; it opens when any value is the visitor's own.
+    const details = this.document.getElementById?.("assumptionDetails");
+    if (changed && details) details.open = true;
   }
 
   #save() {
@@ -168,9 +224,16 @@ export class AssumptionsPage extends PublicPage {
   async #run(event) {
     event.preventDefault();
     if (this.#busy) return;
+    if (!this.#cashValid()) {
+      this.say("status", "Check Total available cash under Your comparison.", "error");
+      this.#primary.cash.focus?.();
+      return;
+    }
     const valid = OVERRIDES.map((name) => this.#validate(name)).every(Boolean);
     if (!valid) {
       this.say("status", "Some values need attention. Check the messages under the highlighted fields.", "error");
+      const details = this.document.getElementById?.("assumptionDetails");
+      if (details && this.#form.querySelector("[aria-invalid=true]")) details.open = true;
       this.#form.querySelector("[aria-invalid=true]")?.focus?.();
       return;
     }
@@ -213,13 +276,11 @@ export class AssumptionsPage extends PublicPage {
     });
     this.#fields.price_tier.addEventListener("change", async () => {
       this.#save();
-      await this.#loadDefaults();
-      for (const name of OVERRIDES) {
-        if (!this.#draft.assumptions[name]) this.#fields[name].value = this.#system(name);
-        MoneyField.refresh(this.#fields[name]);
-      }
-      this.#markSources();
+      await this.#refreshSystemValues();
     });
+    const primary = this.byId("primary");
+    primary.addEventListener("change", () => this.#primaryChanged());
+    primary.addEventListener("submit", (event) => event.preventDefault());
   }
 }
 

@@ -4,26 +4,15 @@ import { Format } from "../core/Format.mjs";
 import { MoneyField } from "../core/MoneyField.mjs";
 import { ScenarioDraft } from "../core/ScenarioDraft.mjs";
 import { MessageBox } from "../components/MessageBox.mjs";
+import { InputRules } from "../core/InputRules.mjs";
 
 const NAMES = Object.freeze(["city", "year", "cash", "years", "loan", "term"]);
 const CASH_NOTE = "Include money for closing costs.";
 
 export class InputsPage extends PublicPage {
-  static LOAN_NOTES = Object.freeze({
-    conventional: "Needs at least 3% down. Mortgage insurance is added with less than 20% down.",
-    fha: "Needs at least 3.5% down. Adds an upfront fee and yearly mortgage insurance.",
-    va: "For eligible service members and veterans. No down payment is required; a funding fee is added. Eligibility is not checked."
-  });
-
-  static TERMS = Object.freeze(["30", "25", "20", "15", "10", "5"]);
-
-  static termNote(term) {
-    const years = Number(term);
-    if (years === 30) return "Lowest monthly payments; the most interest over the life of the loan.";
-    if (years === 15) return "Higher monthly payments; less interest over the life of the loan.";
-    const note = years > 15 ? "Lower monthly payments than 15 years; more interest." : "Higher monthly payments; the least interest.";
-    return `${note} The rate is estimated from the 15- and 30-year rates.`;
-  }
+  static LOAN_NOTES = InputRules.LOAN_NOTES;
+  static TERMS = InputRules.TERMS;
+  static termNote = InputRules.termNote;
 
   #draft = null;
 
@@ -35,14 +24,7 @@ export class InputsPage extends PublicPage {
     return this.#form.elements;
   }
 
-  static cashProblem(raw) {
-    const text = String(raw ?? "").trim();
-    if (text === "") return "Enter your total available cash.";
-    const amount = MoneyField.number(text);
-    if (!Number.isFinite(amount)) return "Enter a dollar amount, such as 80,000.";
-    if (amount <= 0) return "Enter an amount more than $0.";
-    return "";
-  }
+  static cashProblem = InputRules.cashProblem;
 
   async start() {
     this.#draft = new ScenarioDraft(this.session);
@@ -65,9 +47,7 @@ export class InputsPage extends PublicPage {
   async #loadDates() {
     try {
       const data = await this.api.request("/api/data");
-      const first = Number(data.data_start.slice(0, 4));
-      const last = Number(data.data_end.slice(0, 4));
-      this.#fill(this.#fields.year, Array.from({ length: last - first + 1 }, (_, i) => String(first + i)), String);
+      this.#fill(this.#fields.year, InputRules.years(data), String);
       this.#fill(this.#fields.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
       const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
       this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(from)} to ${Format.monthName(to)}. `

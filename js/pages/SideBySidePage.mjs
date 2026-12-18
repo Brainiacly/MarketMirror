@@ -35,8 +35,9 @@ export class SideBySidePage extends PublicPage {
     const options = this.#runs.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(SideBySidePage.label(run))}</option>`).join("");
     this.byId("firstRun").innerHTML = options;
     this.byId("secondRun").innerHTML = options;
-    this.byId("firstRun").value = this.#runs.at(-2)?.id ?? this.#runs[0].id;
-    this.byId("secondRun").value = this.#runs.at(-1).id;
+    const params = new URLSearchParams(this.window?.location?.search || "");
+    this.byId("firstRun").value = this.#find(params.get("a"))?.id ?? this.#runs.at(-2)?.id ?? this.#runs[0].id;
+    this.byId("secondRun").value = this.#find(params.get("b"))?.id ?? this.#runs.at(-1).id;
     for (const id of ["firstRun", "secondRun"]) this.byId(id).addEventListener("change", () => this.#render());
     this.#render();
   }

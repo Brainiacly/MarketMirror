@@ -62,3 +62,21 @@
   border: 1px dashed var(--line-warn);
   font-weight: 600;
 }
+
+/* See side by side with: pick another run of this session. */
+.compare-with {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin-top: 12px;
+}
+
+.compare-with label {
+  font-weight: 700;
+}
+
+.compare-with select {
+  min-width: 260px;
+  max-width: 100%;
+}

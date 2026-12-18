@@ -1,7 +1,7 @@
 import { Format } from "./Format.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 
-const MAX_RUNS = 10;
+const MAX_RUNS = 5;  // the newest five runs of this session; running the same inputs again replaces that run
 
 export class RunHistory {
   static MAX_RUNS = MAX_RUNS;
@@ -25,11 +25,17 @@ export class RunHistory {
     return this.runs.find((run) => run.id === id) || null;
   }
 
+  static key(run) {
+    return JSON.stringify(run?.scenario ?? {});
+  }
+
   add(result, now = Date.now()) {
     const runs = this.runs;
-    const number = (runs.at(-1)?.number || 0) + 1;
+    const same = runs.find((run) => RunHistory.key(run) === RunHistory.key(result));
+    const number = same ? same.number : (runs.at(-1)?.number || 0) + 1;
     const run = { ...result, id: `run-${number}-${now}`, number };
-    this.#session.store({ runs: [...runs, run].slice(-MAX_RUNS), current: run.id });
+    const kept = runs.filter((r) => r !== same);
+    this.#session.store({ runs: [...kept, run].slice(-MAX_RUNS), current: run.id });
     return run;
   }
 

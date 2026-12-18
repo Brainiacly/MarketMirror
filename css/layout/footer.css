@@ -32,3 +32,37 @@
   font-weight: 700;
   color: #fff;
 }
+
+/* About (footer): logo, purpose and the three developers. */
+.about-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.about-head img {
+  border-radius: 10px;
+  flex: none;
+}
+
+.about-head h2 {
+  margin: 0;
+}
+
+.about-sub {
+  margin: 0;
+  color: var(--muted, #5b6b78);
+  font-size: .9rem;
+}
+
+.about h3 {
+  margin: 4px 0 0;
+  font-size: 1rem;
+}
+
+.about-team {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+}

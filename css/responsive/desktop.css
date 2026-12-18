@@ -44,6 +44,10 @@
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
+  .fields.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
   .group-body.fields {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }

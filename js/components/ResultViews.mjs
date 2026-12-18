@@ -74,7 +74,7 @@ export class ResultViews {
       const parts = [];
       if (counts.Estimated) parts.push(`${counts.Estimated} month${counts.Estimated === 1 ? "" : "s"} use estimated historical values`);
       if (counts.Forecast) parts.push(`${counts.Forecast} month${counts.Forecast === 1 ? "" : "s"} use forecasts`);
-      out.push(`<div class="message warn" role="note">This comparison includes estimates or forecasts: ${Html.escape(parts.join(" and "))}. They are labeled in the graphs and tables. <a href="learn.html#labels">What do the labels mean?</a></div>`);
+      out.push(`<div class="message warn" role="note">This comparison includes estimates or forecasts: ${Html.escape(parts.join(" and "))}. They are labeled in the graphs and tables, and the further a month is from the market data, the less reliable it is. <a href="learn.html#labels">What do the labels mean?</a></div>`);
     }
     return out.join("");
   }

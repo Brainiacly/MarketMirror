@@ -128,6 +128,21 @@ export class ResultsPage extends PublicPage {
     this.#bindEvents();
     this.byId("report").hidden = false;
     this.#renderSummary();
+    this.#compareWith(history);
+  }
+
+  // A drop-down of this session's other runs, so any two can be seen side by side in one step.
+  #compareWith(history) {
+    const others = history.runs.filter((run) => run.id !== this.#run.id);
+    const box = this.byId("compareWith");
+    if (!box || !others.length) return;
+    const select = this.byId("compareWithRun"), go = this.byId("compareWithGo");
+    select.innerHTML = others.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(RunHistory.label(run))}</option>`).join("");
+    select.value = others.at(-1).id;
+    const link = () => { go.href = `runs.html?a=${encodeURIComponent(select.value)}&b=${encodeURIComponent(this.#run.id)}`; };
+    select.addEventListener("change", link);
+    link();
+    box.hidden = false;
   }
 
   #renderSummary() {

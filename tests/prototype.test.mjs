@@ -103,6 +103,12 @@ test("runs are numbered and the latest is current", () => {
   assert.equal(history.current.id, second.id);
   assert.equal(history.find(first.id).scenario.loan, "conventional");
   assert.equal(RunHistory.label(second), "Run 2: 2016, 10 years, VA 30-year, $80,000");
+  // The same inputs again replace that run instead of adding another; at most five are kept.
+  const again = history.add(PrototypeApi.emptyResult(PrototypeApi.defaultBody({ loan: "va" })), 3);
+  assert.equal(again.number, 2);
+  assert.equal(history.runs.length, 2);
+  for (let i = 0; i < 6; i++) history.add(PrototypeApi.emptyResult(PrototypeApi.defaultBody({ cash: 90000 + i })), 10 + i);
+  assert.equal(history.runs.length, RunHistory.MAX_RUNS);
 });
 
 test("side-by-side view always has two runs in the prototype", () => {

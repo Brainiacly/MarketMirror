@@ -91,3 +91,15 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Change assumptions (optional): collapsed until opened, so Run comparison is in view. */
+.assumption-details > summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--accent, #1a5fa8);
+  padding: 10px 0;
+}
+
+.assumption-details[open] > summary {
+  margin-bottom: 12px;
+}

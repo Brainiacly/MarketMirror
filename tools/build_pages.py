@@ -8,7 +8,7 @@ OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
         "header": (("index.html", "Home"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
-        "footer": ((ADMIN_SIGN_IN, "Admin sign in"),),
+        "footer": (("#about", "About"), (ADMIN_SIGN_IN, "Admin sign in")),
     },
     "v2": {
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
@@ -55,7 +55,7 @@ def message_box(ident, title, body, action):
 def page(name, title, header_title, script, body, current=None):
     # Home is on every page except the Home screen itself.
     links = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if not (href == "index.html" and name == "index.html"))
-    footer = "\n".join(f'<a href="{href}"{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
+    footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -163,13 +163,25 @@ ASSUMPTIONS = """
 </section>
 <div id="review" class="content-stack">
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
-<section class="card" aria-labelledby="yourInputsHeading">
-<div class="card-head"><h2 id="yourInputsHeading">Your comparison</h2></div>
-<dl class="facts" id="inputSummary"></dl>
-</section>
+<form id="primary" class="card" novalidate aria-labelledby="yourInputsHeading">
+<div class="card-head"><h2 id="yourInputsHeading">Your comparison</h2>
+<p>Change your main values here at any time. The system values below update for them; values you typed yourself are kept.</p></div>
+<div class="fields three">
+""" + "\n".join([
+    field("p_city", "City", '<select id="f-p_city" name="city" aria-describedby="msg-p_city"><option value="San Diego, CA">San Diego, CA</option></select>', "how-it-works"),
+    field("p_year", "Starting year", '<select id="f-p_year" name="year" aria-describedby="msg-p_year"><option>Loading…</option></select>', "period"),
+    field("p_cash", "Total available cash ($)", '<input id="f-p_cash" name="cash" required data-money aria-describedby="msg-p_cash">', "cash", "Include money for closing costs."),
+    field("p_years", "Investment period", '<select id="f-p_years" name="years" aria-describedby="msg-p_years"></select>', "period"),
+    field("p_loan", "Loan type", '<select id="f-p_loan" name="loan" aria-describedby="msg-p_loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>', "loan-types"),
+    field("p_term", "Loan term", '<select id="f-p_term" name="term" aria-describedby="msg-p_term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
+]) + """
+</div>
+<p id="primaryStatus" class="status" role="status" aria-live="polite"></p>
+</form>
 <form id="assumptions" class="card" novalidate aria-labelledby="assumptionsHeading">
 <div class="card-head"><h2 id="assumptionsHeading">Assumptions</h2>
-<p id="filledNote">Each value is filled in from market data for your starting year and marked System value. Change any value you know; Reset to default restores it.</p></div>
+<p id="filledNote">Each value is filled in from market data for your starting year and marked System value. You can run the comparison now, or open Change assumptions to adjust any value.</p></div>
+<details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional)</summary>
 """ + '<div class="assumption-groups">\n' + "\n".join([
     group("Property", [
         field("price_tier", "Home price level", '<select id="f-price_tier" name="price_tier" aria-describedby="msg-price_tier"><option value="middle">Middle</option><option value="lower">Lower</option><option value="upper">Upper</option></select>', "home-price", "Changing the level updates the home price."),
@@ -193,6 +205,7 @@ ASSUMPTIONS = """
     ]),
 ]) + """
 </div>
+</details>
 <div class="actions"><button class="btn btn-primary" type="submit" id="runComparison">Run comparison</button></div>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 </form>
@@ -214,10 +227,12 @@ RESULTS = """
 <p class="note" id="explanation"></p>
 <div class="actions">
 <a class="btn btn-secondary" href="assumptions.html" id="editAssumptions">Edit assumptions</a>
-<a class="btn btn-secondary" href="runs.html" id="compareRuns">Compare runs</a>
+<a class="btn btn-secondary" href="runs.html" id="compareRuns">Compare side by side</a>
 <button class="btn btn-secondary" type="button" id="exportYearly">Export yearly values</button>
 <a class="btn btn-primary" href="report.html" id="downloadReport">Download report</a>
 </div>
+<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">See side by side with</label>
+<select id="compareWithRun"></select><a class="btn btn-secondary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
 </section>
 <section class="card" id="details" aria-labelledby="detailsHeading">
@@ -245,7 +260,7 @@ RUNS = """
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
 <section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
-<div class="card-head"><h2 id="runsHeading">Two runs side by side</h2><p>Choose two runs from this session.</p></div>
+<div class="card-head"><h2 id="runsHeading">Two runs side by side</h2><p>Every comparison you run in this session is listed (the newest five). Pick any two in the drop-down lists to see them side by side.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <div class="fields two">
 <div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>

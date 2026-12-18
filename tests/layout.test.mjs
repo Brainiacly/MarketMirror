@@ -15,7 +15,8 @@ test("every public page has the site header, with Home on every page but Home", 
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
     const header = name === "index" ? ["Help", "Status", "Report a problem"] : ["Home", "Help", "Status", "Report a problem"];
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
-    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["Admin sign in"], name);
+    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Admin sign in"], name);
+    assert.match(html, /<a href="#about" data-about>About<\/a>/, name);
   }
 });
 
