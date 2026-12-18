@@ -1,37 +1,34 @@
-/* /css/layout/footer.css */
 .site-footer {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 6px 18px;
-  padding: 8px 16px calc(8px + env(safe-area-inset-bottom, 0px));
-  font-size: 0.8rem;
-  color: var(--footer-text);
-  background: var(--footer-surface);
-  border-top: 1px solid var(--footer-line);
+  flex-wrap: wrap;
+  padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
+  font-size: .8rem;
+  color: #f4f6f6;
+  background: #101b20;
+  border-top: 1px solid #55ba65;
 }
 
 .site-footer .footer-note {
   display: none;
 }
 
-.site-footer a {
+.footer-links {
+  display: flex;
+  flex: 1;
+  justify-content: space-between;
+  gap: 4px 18px;
+}
+
+.footer-links a {
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  color: var(--footer-link);
+  color: #e4f9e8;
 }
 
-.build-flag {
-  display: inline-flex;
-  align-items: center;
-  height: 22px;
-  padding: 0 10px;
-  font-size: 0.72rem;
+.footer-links a[aria-current=page] {
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--text);
-  background: var(--gold);
-  border-radius: var(--radius-pill);
+  color: #fff;
 }

@@ -1,6 +1,5 @@
-/* /css/responsive/print.css */
 @media print {
-  body.site {
+  body {
     display: block;
     height: auto;
     overflow: visible;
@@ -12,7 +11,6 @@
   .actions,
   .segmented,
   .no-print,
-  .toast,
   dialog {
     display: none !important;
   }

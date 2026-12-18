@@ -4,7 +4,6 @@ import { readFileSync, readdirSync } from "node:fs";
 import { AssumptionsPage } from "../js/pages/AssumptionsPage.mjs";
 
 const PUBLIC = ["index", "compare", "assumptions", "results", "runs", "report", "survey", "learn", "status", "problem"];
-const ADMIN_WINDOWS = ["Dashboard", "Data updates", "Held revisions", "Models", "Tests and logs", "Alerts", "Settings", "Accounts", "Backup and restore"];
 
 function links(html, selector) {
   const block = html.match(selector)?.[1] ?? "";
@@ -19,16 +18,17 @@ test("every public page has the Figure 21 site header", () => {
   }
 });
 
-test("every signed-in admin page lists the Figure 22 windows", () => {
-  const dir = new URL("../admin/", import.meta.url);
-  for (const file of readdirSync(dir).filter((f) => f.endsWith(".html"))) {
-    const html = readFileSync(new URL(file, dir), "utf8");
-    const nav = html.match(/<nav id="sidebarNav"[^>]*>([\s\S]*?)<\/nav>/);
-    if (!nav) continue;
-    assert.deepEqual([...nav[1].matchAll(/<span class="label">([^<]+)<\/span>/g)].map((m) => m[1]), ADMIN_WINDOWS, file);
+test("Admin sign in opens the private server, and no administrator page is published here", () => {
+  for (const name of PUBLIC) {
+    const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
+    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login">Admin sign in<\/a>/, name);
   }
-  const setup = readFileSync(new URL("setup.html", dir), "utf8");
-  assert.match(setup, />Save new password and authenticator</);
+  assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)));
+});
+
+test("the public pages use the live server, not the Week 1 prototype", () => {
+  const source = readFileSync(new URL("../js/core/PublicPage.mjs", import.meta.url), "utf8");
+  assert.match(source, /api = new HttpApi\(\)/);
 });
 
 test("a shorter stay explains the adjusted period", () => {

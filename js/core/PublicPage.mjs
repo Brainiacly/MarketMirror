@@ -1,5 +1,5 @@
 import { SiteShell } from "../components/SiteShell.mjs";
-import { PrototypeApi } from "./PrototypeApi.mjs";
+import { HttpApi } from "./HttpApi.mjs";
 
 export class PublicPage {
   #document;
@@ -7,7 +7,7 @@ export class PublicPage {
   #api;
   #shell;
 
-  constructor(document, window, api = new PrototypeApi()) {
+  constructor(document, window, api = new HttpApi()) {
     this.#document = document;
     this.#window = window;
     this.#api = api;

@@ -1,15 +1,13 @@
-/* /css/pages/report.css */
 .report-preview {
   position: relative;
   display: grid;
-  grid-auto-rows: max-content;
   gap: 14px;
   max-height: 60dvh;
-  padding: 16px;
   overflow: auto;
-  background: var(--surface);
+  padding: 16px;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
+  background: #fff;
 }
 
 .report-preview::before {
@@ -17,11 +15,11 @@
   position: absolute;
   top: 40%;
   left: 50%;
+  transform: translate(-50%, -50%) rotate(-24deg);
   font-size: 2.4rem;
   font-weight: 800;
-  white-space: nowrap;
   color: #17344d12;
-  transform: translate(-50%, -50%) rotate(-24deg);
+  white-space: nowrap;
   pointer-events: none;
 }
 

@@ -1,15 +1,11 @@
-/* /css/main.css */
 @import url("base/variables.css");
 @import url("base/reset.css");
 @import url("base/typography.css");
 @import url("base/accessibility.css");
-
-@import url("layout/frame.css");
 @import url("layout/header.css");
+@import url("layout/frame.css");
 @import url("layout/footer.css");
-
 @import url("components/cards.css");
-@import url("components/badges.css");
 @import url("components/buttons.css");
 @import url("components/forms.css");
 @import url("components/messages.css");
@@ -17,17 +13,13 @@
 @import url("components/segmented.css");
 @import url("components/chart.css");
 @import url("components/tables.css");
+@import url("components/lists.css");
 @import url("components/dialogs.css");
-@import url("components/stats.css");
-@import url("components/placeholders.css");
-@import url("components/toast.css");
-
-@import url("pages/learn.css");
-@import url("pages/help.css");
 @import url("pages/report.css");
-
+@import url("pages/learn.css");
+@import url("pages/home.css");
+@import url("pages/review.css");
 @import url("responsive/tablet.css");
 @import url("responsive/desktop.css");
+@import url("responsive/wide.css");
 @import url("responsive/print.css");
-
-@import url("full-functionality.css?v=week1-workflow-3");

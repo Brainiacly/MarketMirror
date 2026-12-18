@@ -14,8 +14,6 @@ import { InputsPage } from "../js/pages/InputsPage.mjs";
 import { AssumptionsPage } from "../js/pages/AssumptionsPage.mjs";
 import { ResultsPage } from "../js/pages/ResultsPage.mjs";
 import { SideBySidePage } from "../js/pages/SideBySidePage.mjs";
-import { AdminPage } from "../js/pages/admin/AdminPage.mjs";
-import { SignInGuard } from "../js/pages/admin/SignInGuard.mjs";
 
 function memoryStorage() {
   const data = new Map();
@@ -125,25 +123,6 @@ test("an empty chart draws a grid with no lines", () => {
   const svg = LineChart.render({ months: result.monthly.map((m) => m.month), series: [{ name: "Buying", color: "#000", values: result.monthly.map((m) => m.buy) }], title: "t" });
   assert.doesNotMatch(svg, /polyline|NaN/);
   assert.match(svg, /Values appear here/);
-});
-
-test("administrator sign-in locks after repeated failures", () => {
-  let now = 0;
-  const guard = new SignInGuard(memoryStorage(), () => now);
-  for (let i = 1; i < SignInGuard.MAX_ATTEMPTS; i += 1) assert.equal(guard.fail(), false);
-  assert.equal(guard.fail(), true);
-  assert.equal(guard.locked(), true);
-  assert.equal(guard.minutesLeft(), SignInGuard.LOCK_MINUTES);
-  now += SignInGuard.LOCK_MINUTES * 60000 + 1;
-  assert.equal(guard.locked(), false);
-  assert.equal(guard.attemptsLeft(), SignInGuard.MAX_ATTEMPTS);
-});
-
-test("two-factor accepts a 6-digit code or a recovery code", () => {
-  assert.equal(AdminPage.validCode("123456"), true);
-  assert.equal(AdminPage.validCode("abcd-efgh"), true);
-  assert.equal(AdminPage.validCode("12345"), false);
-  assert.equal(AdminPage.validCode(""), false);
 });
 
 test("every information button on the pages has a term", () => {

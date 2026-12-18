@@ -1,4 +1,3 @@
-/* /css/components/tables.css */
 .table-tools {
   display: flex;
   flex-wrap: wrap;
@@ -11,29 +10,29 @@
   max-width: 100%;
   max-height: 28rem;
   overflow: auto;
-  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
+  background: #fff;
 }
 
 table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.9rem;
+  font-size: .9rem;
 }
 
 caption {
   padding: 10px;
-  font-weight: 700;
   text-align: left;
+  font-weight: 700;
 }
 
 th,
 td {
   padding: 9px 10px;
   text-align: left;
+  border-bottom: 1px solid #dfe8f1;
   white-space: nowrap;
-  border-bottom: 1px solid var(--line-soft);
 }
 
 thead th {
@@ -41,24 +40,39 @@ thead th {
   top: 0;
   z-index: 1;
   color: var(--navy);
-  background: var(--table-head);
+  background: #e6eff8;
 }
 
 tbody tr:nth-child(even) {
-  background: var(--table-stripe);
+  background: #f6f9fc;
 }
 
 .num {
-  font-variant-numeric: tabular-nums;
   text-align: right;
+  font-variant-numeric: tabular-nums;
 }
 
-td .btn {
-  width: auto;
-  min-width: 9rem;
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: .75rem;
+  font-weight: 700;
+  border-radius: 999px;
+  background: var(--surface-grey);
+  border: 1px solid var(--line);
 }
 
-td .actions {
-  display: flex;
-  flex-wrap: wrap;
+.tag.Forecast {
+  background: #fff2d9;
+  border-color: #e5c07b;
+}
+
+.tag.Estimated {
+  background: #f3e8ff;
+  border-color: #c9a7ea;
+}
+
+.tag.User-entered {
+  background: var(--surface-green);
+  border-color: #a9d8c0;
 }

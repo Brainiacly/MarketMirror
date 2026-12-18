@@ -2,17 +2,17 @@ import pathlib
 import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).parent))
-from layout import ACTIVE_LAYOUT
+from layout import ACTIVE_LAYOUT, ADMIN_SIGN_IN
 
 OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
         "header": (("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
-        "footer": (("admin/signin.html", "Admin sign in"),),
+        "footer": ((ADMIN_SIGN_IN, "Admin sign in"),),
     },
     "v2": {
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
-        "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), ("admin/signin.html", "Admin sign in")),
+        "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
     },
 }
 NAV = LAYOUTS[ACTIVE_LAYOUT]["header"]

@@ -1,4 +1,3 @@
-# /.github/workflows/deploy.yml
 name: Test and deploy Market Mirror
 on:
   push:
@@ -23,8 +22,6 @@ jobs:
           node-version: '22'
       - name: Run page tests
         run: npm test
-        env:
-          MM_DISABLED_JS_TESTS: ''
       - name: Prepare only public browser assets
         run: |
           set -euo pipefail
@@ -33,8 +30,10 @@ jobs:
           cp -r -- css js assets public-release/
           touch public-release/.nojekyll
           test -f public-release/index.html
-          test -f public-release/js/core/config.mjs
+          test ! -e public-release/admin
           test -f public-release/css/main.css
+          test -f public-release/css/base/variables.css
+          test -f public-release/js/core/PublicPage.mjs
       - name: Upload tested Pages artifact
         if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
         uses: actions/upload-pages-artifact@v4

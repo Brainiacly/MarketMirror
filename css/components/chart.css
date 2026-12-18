@@ -1,39 +1,29 @@
-/* /css/components/chart.css */
 .chart {
-  position: relative;
   padding: 8px;
-  background: var(--surface-chart);
+  background: #fbfdff;
   border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
+  border-radius: 8px;
 }
 
 .chart svg {
+  display: block;
   width: 100%;
   height: auto;
   touch-action: pan-y;
 }
 
-.chart-empty {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  pointer-events: none;
+.chart svg:focus {
+  outline: none;
 }
 
-.chart-empty span {
-  padding: 8px 14px;
-  font-size: 0.88rem;
-  font-weight: 600;
-  color: var(--muted);
-  background: var(--surface);
-  border: 1px dashed var(--control-line);
-  border-radius: var(--radius-pill);
+.chart svg:focus-visible {
+  outline: 2px solid var(--blue);
+  outline-offset: -2px;
 }
 
 .readout {
   min-height: 1.5em;
-  font-size: 0.92rem;
+  font-size: .92rem;
   font-weight: 600;
 }
 
@@ -44,7 +34,7 @@
   margin: 0;
   padding: 0;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: .85rem;
   color: var(--muted);
 }
 
@@ -55,7 +45,7 @@
 }
 
 .legend svg {
-  flex: none;
   width: 30px;
   height: 14px;
+  flex: none;
 }
