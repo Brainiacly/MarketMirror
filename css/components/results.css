@@ -29,7 +29,7 @@
 .metric .value {
   font-size: 1.7rem;
   font-weight: 700;
-  color: #3d5164;
+  color: var(--muted);
 }
 
 .metric .detail {
@@ -80,3 +80,29 @@
   min-width: 260px;
   max-width: 100%;
 }
+
+/* Chart type buttons, the info button at the end of the chart sentence, and the pie (donut) view. */
+.chart-styles { margin: 4px 0 10px; }
+.panel-note { display: inline; }
+.panel-note .icon-btn, .table-title .icon-btn { vertical-align: middle; margin-left: 4px; }
+.table-title { display: inline-flex; align-items: center; gap: 6px; }
+.donuts { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; padding: 8px 0; }
+.donut { display: grid; justify-items: center; gap: 8px; margin: 0; max-width: 360px; }
+.donut svg { width: 240px; height: 240px; }
+.donut path { transition: stroke-width .15s; }
+.donut path:hover { stroke-width: 40; }
+.donut figcaption { text-align: center; }
+.donut ul { list-style: none; margin: 6px 0 0; padding: 0; display: grid; gap: 4px; text-align: left; }
+.donut li { display: flex; align-items: center; gap: 8px; font-size: .92rem; }
+.donut .swatch { width: 12px; height: 12px; border-radius: 3px; flex: none; }
+.donut .pct { color: var(--muted); }
+.compare-with { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface-grey); }
+.compare-with select { min-width: 220px; }
+.btn.disabled { opacity: .55; cursor: not-allowed; }
+.run-again-note { margin: 0; }
+.segmented.chart-styles[role=group] { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+.segmented.chart-styles button { grid-column: auto; min-width: 84px; min-height: 36px; padding: 4px 14px; }
+.chart .donut svg { width: 240px; height: 240px; }
+.compare-with { display: grid; grid-template-columns: auto auto minmax(180px, 1fr) auto minmax(180px, 1fr) auto; }
+.compare-with select { min-width: 0; width: 100%; }
+@media (max-width: 900px) { .compare-with { grid-template-columns: auto 1fr; } .compare-with > strong, .compare-with > .btn { grid-column: 1 / -1; } }

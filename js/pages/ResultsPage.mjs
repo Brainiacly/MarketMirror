@@ -7,9 +7,12 @@ import { PrototypeApi } from "../core/PrototypeApi.mjs";
 import { Roadmap } from "../data/Roadmap.mjs";
 import { RunHistory } from "../core/RunHistory.mjs";
 
-const BLUE = "#175ca7";
-const GREEN = "#137257";
-const RED = "#a12424";
+const BLUE = "#2b7de9";
+const GREEN = "#14a77b";
+const RED = "#e0525a";
+const GOLD = "#e3a21a";
+const PURPLE = "#8b5cf6";
+const STYLES = Object.freeze(["line", "area", "bars", "pie"]);
 const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "Stock market return", cpi: "Consumer Price Index" });
 
 const TABS = Object.freeze({
@@ -73,6 +76,7 @@ export class ResultsPage extends PublicPage {
   #tab = "overview";
   #rows = "year";
   #marketKey = "home";
+  #style = "line";
 
   static kindOf(row) {
     return row.month_data_type || "Historical";
@@ -131,16 +135,28 @@ export class ResultsPage extends PublicPage {
     this.#compareWith(history);
   }
 
-  // A drop-down of this session's other runs, so any two can be seen side by side in one step.
+  // Two drop-downs of this session's runs (Run 1 and Run 2), so any two can be seen side by side in one step.
   #compareWith(history) {
-    const others = history.runs.filter((run) => run.id !== this.#run.id);
     const box = this.byId("compareWith");
-    if (!box || !others.length) return;
-    const select = this.byId("compareWithRun"), go = this.byId("compareWithGo");
-    select.innerHTML = others.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(RunHistory.label(run))}</option>`).join("");
-    select.value = others.at(-1).id;
-    const link = () => { go.href = `runs.html?a=${encodeURIComponent(select.value)}&b=${encodeURIComponent(this.#run.id)}`; };
-    select.addEventListener("change", link);
+    if (!box) return;
+    const runs = history.runs;
+    const a = this.byId("compareRunA"), b = this.byId("compareWithRun"), go = this.byId("compareWithGo");
+    const options = runs.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(RunHistory.label(run))}</option>`).join("");
+    a.innerHTML = options; b.innerHTML = options;
+    const others = runs.filter((run) => run.id !== this.#run.id);
+    a.value = others.length ? others.at(-1).id : this.#run.id;
+    b.value = this.#run.id;
+    const ready = runs.length > 1;
+    const link = () => {
+      const same = a.value === b.value;
+      go.href = `runs.html?a=${encodeURIComponent(a.value)}&b=${encodeURIComponent(b.value)}`;
+      go.classList.toggle("disabled", !ready || same);
+      go.setAttribute("aria-disabled", String(!ready || same));
+      go.textContent = !ready ? "Run again to compare" : same ? "Pick two different runs" : "View side by side";
+    };
+    a.disabled = b.disabled = !ready;
+    a.addEventListener("change", link); b.addEventListener("change", link);
+    go.addEventListener("click", (event) => { if (go.getAttribute("aria-disabled") === "true") event.preventDefault(); });
     link();
     box.hidden = false;
   }
@@ -170,6 +186,14 @@ export class ResultsPage extends PublicPage {
     this.byId("panel").setAttribute("aria-labelledby", `tab-${this.#tab}`);
     this.byId("panelTitle").textContent = spec.title;
     this.byId("panelNote").textContent = spec.note;
+    const pieOk = this.#tab !== "market";
+    if ((this.#style === "pie" && !pieOk) || this.document.documentElement?.dataset.view === "classic") this.#style = "line";
+    for (const name of STYLES) {
+      const button = this.byId(`style-${name}`);
+      if (!button) continue;
+      button.setAttribute("aria-pressed", String(name === this.#style));
+      button.hidden = name === "pie" && !pieOk;
+    }
     this.byId("marketPicker").hidden = this.#tab !== "market";
     const monthly = ResultsPage.withTotals(result.monthly || []);
     const months = monthly.map((m) => m.month);
@@ -182,20 +206,50 @@ export class ResultsPage extends PublicPage {
       ? this.#renderMarket(result, monthly, months, shownRows)
       : this.#renderPath(spec, monthly, months, shownRows);
     const svg = this.byId("chart").querySelector("svg");
-    const interactive = svg?.getAttribute("data-empty") !== "true";
+    const interactive = this.#style !== "pie" && svg?.getAttribute("data-empty") !== "true";
     this.byId("readout").textContent = interactive ? "Select a point on the graph to see its month and values." : "";
     this.byId("readout").hidden = !interactive;
     this.byId("detailsNote").textContent = interactive
       ? "Select a tab. Each graph is followed by its table. Select or tap the graph, or use the arrow keys, to read a month."
       : "Select a tab. Each graph is followed by its table.";
-    LineChart.attachReadout(svg, this.byId("readout"), months.length, describe);
+    if (interactive) LineChart.attachReadout(svg, this.byId("readout"), months.length, describe);
+  }
+
+  /** Ending breakdowns for the pie view of each tab. */
+  #rings(monthly) {
+    const result = this.#run, last = monthly[monthly.length - 1] || {};
+    const sum = (key) => monthly.reduce((t, m) => t + (Number(m[key]) || 0), 0);
+    const buyerStart = Number(result.initial_buyer_investment) || 0, renterStart = Number(result.initial_renter_investment) || 0;
+    switch (this.#tab) {
+      case "overview": return [
+        { name: "Buying: what the wealth is made of", center: "Buying wealth", total: last.buy, slices: [
+          { name: "Home equity after selling costs", value: last.equity, color: BLUE }, { name: "Investments", value: last.buyer_investment, color: GOLD }] },
+        { name: "Renting: what the wealth is made of", center: "Renting wealth", total: last.rent, slices: [
+          { name: "Starting cash", value: renterStart, color: GREEN }, { name: "Money added", value: sum("renter_contribution"), color: PURPLE }, { name: "Market growth", value: sum("renter_gain"), color: GOLD }] }];
+      case "housing": return [
+        { name: "Total spent on housing", center: "Both paths", total: (last.owner_total || 0) + (last.rent_total || 0), slices: [
+          { name: "Owning", value: last.owner_total, color: BLUE }, { name: "Renting", value: last.rent_total, color: GREEN }] }];
+      case "investments": return [
+        { name: "Buyer's portfolio", center: "Ending value", total: last.buyer_investment, slices: [
+          { name: "Left after buying", value: buyerStart, color: BLUE }, { name: "Money added", value: sum("owner_contribution"), color: PURPLE }, { name: "Market growth", value: sum("buyer_gain"), color: GOLD }] },
+        { name: "Renter's portfolio", center: "Ending value", total: last.rent, slices: [
+          { name: "Starting cash", value: renterStart, color: GREEN }, { name: "Money added", value: sum("renter_contribution"), color: PURPLE }, { name: "Market growth", value: sum("renter_gain"), color: GOLD }] }];
+      default: return [
+        { name: "Home value at the end", center: "Home value", total: last.home, slices: [
+          { name: "Loan still owed", value: last.loan, color: RED }, { name: "Selling costs", value: last.selling_cost, color: GOLD }, { name: "Equity after selling", value: last.equity, color: GREEN }] }];
+    }
   }
 
   #renderPath(spec, monthly, months, shownRows) {
     const series = spec.series.map(([name, key, color]) => ({ name, color, values: monthly.map((m) => m[key]) }));
     const kinds = monthly.map(ResultsPage.kindOf);
-    this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth() });
-    this.byId("legend").innerHTML = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated") });
+    if (this.#style === "pie") {
+      this.byId("chart").innerHTML = LineChart.donuts(this.#rings(monthly), { format: Format.money, title: spec.title });
+      this.byId("legend").innerHTML = '<p class="note">Values at the end of the comparison. Point at a slice for its amount and share.</p>';
+    } else {
+      this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth(), style: this.#style });
+      this.byId("legend").innerHTML = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated") });
+    }
     this.byId("table").innerHTML = Html.table(spec.title, [{ title: "Month" }, ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }],
       shownRows.map((m) => [Html.escape(Format.monthName(m.month)), ...spec.columns.map(([, get]) => Html.escape(get(m))), Html.tag(ResultsPage.kindOf(m))]), { raw: true });
     return (i) => `${Format.monthName(months[i])}: ${series.map((s) => `${s.name} ${Format.money(s.values[i])}`).join(", ")} (${kinds[i]}).`;
@@ -210,7 +264,7 @@ export class ResultsPage extends PublicPage {
     const format = key === "stock" ? (v) => Format.percent(v) : key === "cpi" ? (v) => (Number.isFinite(v) ? v.toFixed(1) : "—") : (v) => Format.money(v);
     const axis = key === "home" || key === "rent" ? Format.compactMoney : format;
     this.byId("chart").innerHTML = LineChart.render({
-      months, series: [{ name, values, color: BLUE }], kinds, format: axis, title: `${name} by month`, width: this.#chartWidth(),
+      months, series: [{ name, values, color: BLUE }], kinds, format: axis, title: `${name} by month`, width: this.#chartWidth(), style: this.#style,
       range: { low: months.map((m) => ranges.get(m)?.low), high: months.map((m) => ranges.get(m)?.high) }
     });
     this.byId("legend").innerHTML = LineChart.legend([{ name, color: BLUE }], { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated") });
@@ -266,6 +320,8 @@ export class ResultsPage extends PublicPage {
     this.byId("rows-year").addEventListener("click", () => { this.#rows = "year"; this.#renderTab(); });
     this.byId("rows-month").addEventListener("click", () => { this.#rows = "month"; this.#renderTab(); });
     this.byId("marketSeries").addEventListener("change", () => { this.#marketKey = this.byId("marketSeries").value; this.#renderTab(); });
+    for (const name of STYLES) this.byId(`style-${name}`)?.addEventListener("click", () => { this.#style = name; this.#renderTab(); });
+    this.document.addEventListener?.("viewchange", () => { if (this.#run) this.#renderTab(); });
     this.byId("exportYearly").addEventListener("click", () => this.#exportYearly());
   }
 }

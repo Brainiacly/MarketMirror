@@ -40,7 +40,7 @@ thead th {
   top: 0;
   z-index: 1;
   color: var(--navy);
-  background: #e6eff8;
+  background: var(--surface-blue);
 }
 
 tbody tr:nth-child(even) {

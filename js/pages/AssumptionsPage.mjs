@@ -38,7 +38,7 @@ export class AssumptionsPage extends PublicPage {
   /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
   #enhanceControls() {
     try {
-      Controls.choices(this.#primary.term, (o) => `${o.value} yr`);
+      Controls.choices(this.#primary.term, (o) => o.value);
       Controls.choices(this.#primary.loan);
       Controls.choices(this.#fields.price_tier);
       const slide = { rate_override: [0, 15, 0.05], closing: [0, 10, 0.1], tax: [0, 5, 0.05], maintenance: [0, 5, 0.1], selling: [0, 12, 0.1] };

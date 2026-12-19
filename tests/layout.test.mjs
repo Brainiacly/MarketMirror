@@ -10,21 +10,22 @@ function links(html, selector) {
   return [...block.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
 }
 
-test("every public page has the site header, with Home on every page but Home", () => {
+test("every public page has the site header, without a link to the page it is on (its name is the title in the middle)", () => {
+  const own = { index: "Home", compare: "Compare", results: "Results", learn: "Help", status: "Status", runs: "Results", report: "Results", survey: "Results" };
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    const header = name === "index" ? ["Compare", "Results", "Help", "Status"] : ["Home", "Compare", "Results", "Help", "Status"];
+    const header = ["Home", "Compare", "Results", "Help", "Status"].filter((label) => label !== own[name]);
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
     assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Report a problem", "Admin sign in"], name);
     assert.match(html, /<a href="#about" data-about>About<\/a>/, name);
-    assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
+    if (!["results", "runs", "report", "survey"].includes(name)) assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
   }
 });
 
 test("Admin sign in opens the private server, and no administrator page is published here", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login">Admin sign in<\/a>/, name);
+    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login" data-keep-theme>Admin sign in<\/a>/, name);
   }
   assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)));
 });

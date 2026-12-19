@@ -55,7 +55,7 @@
 .board-panel .readout { margin: 6px 0 0; color: #a5f3fc; font-size: .88rem; min-height: 1.3em; font-variant-numeric: tabular-nums; }
 
 .freshness { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.fresh { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; background: var(--surface-2, #f4f7fb); box-shadow: inset 0 0 0 1px var(--line, #d9e1ea); }
+.fresh { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; background: var(--surface-grey); box-shadow: inset 0 0 0 1px var(--line, #d9e1ea); }
 .fresh .lamp { margin-top: 4px; }
 .fresh div { display: grid; gap: 2px; min-width: 0; }
 .fresh span { font-size: .88rem; }
@@ -65,11 +65,11 @@
 .meter-row { display: grid; grid-template-columns: minmax(160px, 1.2fr) 2fr auto; gap: 14px; align-items: center; }
 .meter-label { display: grid; }
 .meter-label span { color: var(--muted, #5b6b78); font-size: .85rem; }
-.meter-track { position: relative; height: 14px; border-radius: 999px; background: #e2e8f0; overflow: visible; }
+.meter-track { position: relative; height: 14px; border-radius: 999px; background: var(--line); overflow: visible; }
 .meter-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: linear-gradient(90deg, #22d3ee, #34d399); }
 [data-state="warn"] .meter-fill { background: linear-gradient(90deg, #fbbf24, #f59e0b); }
 [data-state="bad"] .meter-fill { background: #94a3b8; }
-.meter-limit { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: #0f172a; }
+.meter-limit { position: absolute; top: -4px; bottom: -4px; width: 3px; border-radius: 2px; background: var(--text); }
 .meter-value { font-variant-numeric: tabular-nums; font-weight: 700; white-space: nowrap; }
 .meter-value small { font-weight: 400; color: var(--muted, #5b6b78); }
 

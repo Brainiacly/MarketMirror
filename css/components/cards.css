@@ -43,7 +43,7 @@
 }
 
 .badge.required {
-  color: #7a2e0e;
+  color: var(--text-warn);
   background: var(--surface-warn);
 }
 

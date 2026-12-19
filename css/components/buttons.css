@@ -45,8 +45,8 @@
 
 .btn:disabled,
 .btn[aria-disabled=true] {
-  color: #7d8a97;
-  background: #e9eef3;
+  color: var(--muted);
+  background: var(--surface-grey);
   border-color: #c5ced8;
   cursor: not-allowed;
 }

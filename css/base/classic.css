@@ -1,0 +1,8 @@
+/* /css/base/classic.css — Classic view (Settings > Public site view): the public site as described in the report.
+   Day mode only, plain drop-down lists and number boxes, line charts only. Calculations are unchanged. */
+:root[data-view="classic"] .theme-toggle,
+:root[data-view="classic"] .choice-row,
+:root[data-view="classic"] .slider-row,
+:root[data-view="classic"] .chart-styles { display: none !important; }
+:root[data-view="classic"] .enhanced-source { position: static !important; width: 100%; height: auto; opacity: 1; pointer-events: auto; overflow: visible; min-height: var(--control-h); }
+:root[data-view="classic"] .site-nav a[aria-current=page] { background: #ffffff1f; box-shadow: inset 0 -3px 0 var(--gold); }

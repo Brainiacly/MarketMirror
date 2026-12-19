@@ -37,7 +37,7 @@
   }
 
   .content {
-    padding: 28px 32px 48px;
+    padding: 18px 32px 48px;
   }
 
   .fields.four {
@@ -72,4 +72,12 @@
     margin-bottom: 10px;
     break-inside: avoid;
   }
+}
+
+/* Brand | page title | links | sun/moon — the switch sits at the far right, after the links. */
+@media (min-width: 1024px) {
+  .header-top { grid-template-columns: auto minmax(0, 1fr) auto auto; }
+  .site-nav { grid-column: 3; grid-row: 1; }
+  .theme-toggle { grid-column: 4; grid-row: 1; }
+  .page-title { font-size: 1.2rem; max-width: 40rem; }
 }

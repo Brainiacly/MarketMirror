@@ -8,12 +8,13 @@ export class InputRules {
     va: "For eligible service members and veterans. No down payment is required; a funding fee is added. Eligibility is not checked."
   });
 
-  static TERMS = Object.freeze(["30", "25", "20", "15", "10", "5"]);
+  static TERMS = Object.freeze(["5", "10", "15", "20", "25", "30", "35", "40", "45", "50"]);
 
   static termNote(term) {
     const years = Number(term);
     if (years === 30) return "Lowest monthly payments; the most interest over the life of the loan.";
     if (years === 15) return "Higher monthly payments; less interest over the life of the loan.";
+    if (years > 30) return "The lowest monthly payments, but far more interest, and the loan may outlast the comparison. The rate is estimated from the 15- and 30-year rates; few lenders offer terms this long.";
     const note = years > 15 ? "Lower monthly payments than 15 years; more interest." : "Higher monthly payments; the least interest.";
     return `${note} The rate is estimated from the 15- and 30-year rates.`;
   }

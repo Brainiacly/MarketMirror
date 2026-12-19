@@ -67,7 +67,7 @@
 }
 
 .message.success {
-  color: #0e5b45;
+  color: var(--text-green);
   background: var(--surface-green);
   border: 1px solid #a9d8c0;
 }

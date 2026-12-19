@@ -56,8 +56,8 @@ def message_box(ident, title, body, action):
 def page(name, title, header_title, script, body, current=None):
     # Home is on every page except the Home screen itself.
     # Results appears once this browser tab has a result (data-needs-results; PublicPage shows it).
-    links = "\n".join(f'<a href="{href}"{" data-needs-results hidden" if href == "results.html" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if not (href == "index.html" and name == "index.html"))
-    footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
+    links = "\n".join(f'<a href="{href}"{" data-needs-results hidden" if href == "results.html" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if href != name and href != current)
+    footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" data-keep-theme" if href == ADMIN_SIGN_IN else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -76,7 +76,7 @@ def page(name, title, header_title, script, body, current=None):
 <div class="header-bar">
 <a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
 <h1 class="page-title">{header_title}</h1>
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
 </div>
 <nav id="siteNav" class="site-nav" aria-label="Site">
 {links}
@@ -104,30 +104,30 @@ HOME = """
 <div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <section class="card home" aria-labelledby="homeHeading">
-<div class="card-head"><h2 id="homeHeading">Should you buy a home, or rent and invest the difference?</h2>
-<p>Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p></div>
-<p class="message warn" role="note"><strong>Estimates, not advice.</strong> Results are estimates based on historical data. They are not financial advice or a prediction of what will happen to you, and uncertainty grows over longer periods.</p>
+<div class="card-head"><h2 id="homeHeading" class="visually-hidden">How it works</h2>
+<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p></div>
+<p class="message warn one-line" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
 <ol class="how">
 <li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
 <li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
 <li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
 </ol>
-<div class="actions"><a class="btn btn-primary" href="compare.html" id="startComparison">Start comparison</a></div>
+<div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
 </section>
 <div class="home-points">
 <section class="card point" aria-labelledby="pointData">
 <h2 id="pointData"><span class="point-icon" aria-hidden="true">▤</span>Real market data</h2>
-<p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the Bureau of Labor Statistics and stock returns from Robert Shiller, from January 2000 on.</p>
+<p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the BLS and stock returns from Robert Shiller.</p>
 <a href="status.html">See the data sources</a>
 </section>
 <section class="card point" aria-labelledby="pointPrivate">
 <h2 id="pointPrivate"><span class="point-icon" aria-hidden="true">✓</span>Nothing to sign up for</h2>
-<p>No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 minutes without activity.</p>
+<p>No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 idle minutes.</p>
 <a href="learn.html#questions">Common questions</a>
 </section>
 <section class="card point" aria-labelledby="pointLearn">
 <h2 id="pointLearn"><span class="point-icon" aria-hidden="true">?</span>Learn as you go</h2>
-<p>Every term has an <strong>i</strong> button with a plain-language definition, and Help explains each step and how to read the results.</p>
+<p>Every term has an <strong>i</strong> button with a plain-language meaning, and Help explains each step and how to read results.</p>
 <a href="learn.html">Open Help</a>
 </section>
 </div>
@@ -146,7 +146,7 @@ ASSUMPTIONS = """
     field("p_cash", "Total available cash ($)", '<input id="f-p_cash" name="cash" required data-money aria-describedby="msg-p_cash">', "cash", "Include money for closing costs."),
     field("p_years", "Investment period", '<select id="f-p_years" name="years" aria-describedby="msg-p_years"></select>', "period"),
     field("p_loan", "Loan type", '<select id="f-p_loan" name="loan" aria-describedby="msg-p_loan"><option value="conventional">Conventional</option><option value="fha">FHA</option><option value="va">VA</option></select>', "loan-types"),
-    field("p_term", "Loan term", '<select id="f-p_term" name="term" aria-describedby="msg-p_term">' + "".join(f'<option value="{t}">{t}-year fixed</option>' for t in (30, 25, 20, 15, 10, 5)) + '</select>', "loan-terms"),
+    field("p_term", "Loan term (years)", '<select id="f-p_term" name="term" aria-describedby="msg-p_term">' + "".join(f'<option value="{t}"{" selected" if t == 30 else ""}>{t}-year fixed</option>' for t in range(5, 55, 5)) + '</select>', "loan-terms"),
 ]) + """
 </div>
 <p id="dataRange" class="note" role="status">Checking which dates have data…</p>
@@ -201,13 +201,15 @@ RESULTS = """
 <div id="notices" class="content-stack"></div>
 <p class="note" id="explanation"></p>
 <div class="actions">
-<a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions</a>
-<a class="btn btn-secondary" href="runs.html" id="compareRuns">See runs side by side</a>
+<a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions and run again</a>
 <button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
 <a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
-<div class="compare-with" id="compareWith" hidden><label for="compareWithRun">Compare this result with another run</label>
-<select id="compareWithRun"></select><a class="btn btn-secondary" id="compareWithGo" href="runs.html">View side by side</a></div>
+<p class="note run-again-note">To compare two runs, change any detail or assumption and run again; each run is kept (up to 5). Then pick runs below to see them side by side.</p>
+<div class="compare-with" id="compareWith"><strong>Run side by side</strong>
+<label for="compareRunA">Run 1</label><select id="compareRunA"></select>
+<label for="compareWithRun">Run 2</label><select id="compareWithRun"></select>
+<a class="btn btn-primary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
 <p class="note">Does a number look wrong? <a href="problem.html?about=results">Report a problem</a> and say which run and which value.</p>
 </section>
@@ -215,13 +217,14 @@ RESULTS = """
 <div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
 <div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
 <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
-<div class="card-head"><h3 id="panelTitle"></h3><button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button><p id="panelNote" class="note"></p></div>
+<div class="card-head"><h3 id="panelTitle"></h3><p class="note panel-note"><span id="panelNote"></span> <button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button></p></div>
+<div class="chart-styles segmented" role="group" aria-label="Chart type"><button type="button" id="style-line" aria-pressed="true">Line</button><button type="button" id="style-area" aria-pressed="false">Area</button><button type="button" id="style-bars" aria-pressed="false">Bars by year</button><button type="button" id="style-pie" aria-pressed="false">Pie</button></div>
 <div id="marketPicker" class="field" hidden><label for="marketSeries" class="field-label">Market series</label>
 <select id="marketSeries"><option value="home">Home value</option><option value="rent">Rent</option><option value="stock">Stock market return</option><option value="cpi">Consumer Price Index</option></select></div>
 <div class="chart" id="chart"></div>
 <p class="readout" id="readout" aria-live="polite"></p>
 <div id="legend"></div>
-<div class="table-tools"><strong id="tableTitle"></strong>
+<div class="table-tools"><span class="table-title"><strong id="tableTitle"></strong> <button type="button" class="icon-btn" data-term="table-results" aria-label="How to read the results table">i</button></span>
 <div class="segmented" role="group" aria-label="Table rows"><button type="button" id="rows-year" aria-pressed="true">Yearly</button><button type="button" id="rows-month" aria-pressed="false">Monthly</button></div></div>
 <div id="table" class="table-wrap" tabindex="0" role="region" aria-labelledby="tableTitle"></div>
 <p class="note">All amounts are nominal dollars: a dollar in a later year buys less than a dollar today.</p>
@@ -335,7 +338,7 @@ PROBLEM = """
 """ + message_box("reportReceived", "Report received", '<p>Thank you. Your report was received and will be reviewed by an administrator.</p>\n<p class="note" id="receivedNote" hidden></p>', "Close")
 
 PAGES = (
-    ("index.html", "Home", "Compare buying a home with renting and investing", "HomePage", HOME, "index.html"),
+    ("index.html", "Home", "Should you buy a home, or rent and invest the difference?", "HomePage", HOME, "index.html"),
     ("compare.html", "Comparison", "Comparison", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
     ("results.html", "Results", "Results", "ResultsPage", RESULTS, "results.html"),
     ("runs.html", "Side-by-side view", "Side-by-side view", "SideBySidePage", RUNS, "results.html"),

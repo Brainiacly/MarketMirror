@@ -19,8 +19,46 @@ export class PublicPage {
     const page = new this(document, window);
     page.shell.start();
     page.showResultsLink();
+    page.loadView();
     page.start();
     return page;
+  }
+
+  /** Classic view (set by an administrator): the public site as described in the report. The calculations are the same. */
+  static applyView(doc, view) {
+    const root = doc.documentElement, classic = view === "classic";
+    try { globalThis.localStorage?.setItem("mm-view", classic ? "classic" : "modern"); } catch { /* storage unavailable */ }
+    if (classic) { root.dataset.view = "classic"; root.dataset.theme = "light"; } else { delete root.dataset.view; }
+    const nav = doc.getElementById("siteNav");
+    const here = (doc.location?.pathname || "").split("/").pop() || "index.html";
+    const names = { "index.html": "Home", "compare.html": "Compare", "results.html": "Results", "learn.html": "Help", "status.html": "Status" };
+    nav?.querySelector("[data-classic-current]")?.remove();
+    if (classic && nav && names[here] && !nav.querySelector(`a[href="${here}"]:not([hidden])`)) {
+      const link = doc.createElement("a");
+      link.href = here; link.textContent = names[here]; link.setAttribute("aria-current", "page"); link.dataset.classicCurrent = "";
+      const order = ["index.html", "compare.html", "results.html", "learn.html", "status.html"];
+      const after = [...nav.querySelectorAll("a")].find((a) => order.indexOf(a.getAttribute("href")) > order.indexOf(here));
+      after ? after.before(link) : nav.appendChild(link);
+    }
+    for (const source of doc.querySelectorAll(".enhanced-source")) {
+      source.tabIndex = classic ? 0 : -1;
+      if (classic) source.removeAttribute("aria-hidden"); else source.setAttribute("aria-hidden", "true");
+    }
+    doc.dispatchEvent?.(new CustomEvent("viewchange", { detail: view }));
+    const title = doc.querySelector(".page-title");
+    if (title && here === "index.html") {
+      title.dataset.modern ||= title.textContent;
+      title.textContent = classic ? "Compare buying a home with renting and investing" : title.dataset.modern;
+    }
+  }
+
+  async loadView() {
+    try {
+      const { view } = await this.#api.request("/api/public/view");
+      PublicPage.applyView(this.#document, view);
+    } catch {
+      try { if (globalThis.localStorage?.getItem("mm-view") === "classic") PublicPage.applyView(this.#document, "classic"); } catch { /* ignore */ }
+    }
   }
 
   get document() {

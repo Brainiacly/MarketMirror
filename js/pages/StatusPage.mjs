@@ -21,6 +21,21 @@ export class StatusPage extends PublicPage {
     return { state: "bad", text: `${behind} months behind` };
   }
 
+  /** Months behind for each source, worked out here when the server did not send it (older servers), from the
+      latest month or, failing that, the last month of the matching chart. */
+  static withBehind(sources, charts = [], now = new Date()) {
+    const since = (month) => {
+      const [y, m] = String(month || "").split("-").map(Number);
+      return y && m ? (now.getUTCFullYear() - y) * 12 + now.getUTCMonth() + 1 - m : null;
+    };
+    return sources.map((s) => {
+      if (Number.isFinite(s.behind)) return s;
+      const history = charts.find((c) => c.key === s.key)?.history || [];
+      const latest = s.latest || history.at(-1)?.[0] || null;
+      return { ...s, latest, behind: since(latest) };
+    });
+  }
+
   static duration(seconds) {
     if (!Number.isFinite(seconds)) return "";
     const d = Math.floor(seconds / 86400), h = Math.floor((seconds % 86400) / 3600), m = Math.floor((seconds % 3600) / 60);
@@ -173,6 +188,7 @@ export class StatusPage extends PublicPage {
       data = await this.#fallback(error);
       if (!data) return;
     }
+    data.sources = StatusPage.withBehind(data.sources || [], data.charts || []);
     this.#light("server", "ok", `Running${data.server.uptime_seconds ? ` for ${StatusPage.duration(data.server.uptime_seconds)}` : ""}`);
     this.#light("database", data.database.online ? "ok" : "bad", data.database.online ? `Online${Number.isFinite(data.database.latency_ms) ? ` · answered in ${data.database.latency_ms} ms` : " · answered a data check"}` : "Offline");
     if (!data.database.online) { status.textContent = "The server is running, but the database is offline. Comparisons are unavailable."; status.className = "bad"; return; }

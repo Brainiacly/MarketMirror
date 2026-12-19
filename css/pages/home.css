@@ -54,3 +54,13 @@ ol.how {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Home: the question is the page title in the header; the lead, warning and button sit centered under it. */
+.home { gap: 14px; text-align: center; }
+.home .home-lead { max-width: 52rem; margin: 0 auto; font-size: 1.05rem; color: var(--text); }
+.home .message.one-line { justify-self: center; max-width: 100%; }
+.home ol.how { justify-self: center; max-width: 52rem; text-align: left; }
+.home .actions.center { justify-content: center; }
+.btn-large { min-height: 52px; padding: 0 34px; font-size: 1.1rem; }
+.home-points .point { display: grid; grid-template-rows: auto 1fr auto; }
+@media (min-width: 1024px) { .home .message.one-line { white-space: nowrap; } }
