@@ -6,7 +6,7 @@
   border: 1px solid var(--line);
   border-top: 3px solid var(--blue);
   border-radius: var(--radius);
-  box-shadow: 0 4px 18px #102d440f;
+  box-shadow: 0 4px 18px var(--shadow);
 }
 
 .card-head {
@@ -54,7 +54,7 @@
 }
 
 .badge.pinned {
-  color: #fff;
+  color: var(--on-primary);
   background: var(--navy-bg, var(--navy));
 }
 

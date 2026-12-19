@@ -64,15 +64,15 @@ tbody tr:nth-child(even) {
 
 .tag.Forecast {
   background: var(--surface-warn);
-  border-color: #e5c07b;
+  border-color: var(--line-gold);
 }
 
 .tag.Estimated {
   background: var(--surface-purple);
-  border-color: #c9a7ea;
+  border-color: var(--line-purple);
 }
 
 .tag.User-entered {
   background: var(--surface-green);
-  border-color: #a9d8c0;
+  border-color: var(--line-green);
 }

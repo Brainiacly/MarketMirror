@@ -215,13 +215,13 @@ export class StatusPage extends PublicPage {
     this.byId("modelNote").textContent = data.model ? "The average forecast miss on months the model never saw, against the allowed error (dark mark). Shorter bars are better." : "";
     this.byId("accuracy").innerHTML = this.#accuracy(data.model);
     const made = this.byId("modelMade");
-    if (made) made.innerHTML = data.model?.details ? ModelCard.render(data.model) : data.model ? "<p>Details appear after the server is updated to the latest version.</p>" : ModelCard.render(null);
+    if (made) made.innerHTML = data.model?.details ? ModelCard.render(data.model) : data.model ? "<p>The model details could not be loaded from the server right now.</p>" : ModelCard.render(null);
     for (const c of CHARTS) {
       const chart = (data.charts || []).find((x) => x.key === c.key) || { key: c.key, history: [], forecast: [] };
       const element = this.byId(c.id);
       element.dataset.kind = c.kind;
       element.innerHTML = StatusPage.svg(c.kind, chart);
-      this.byId(`${c.id}Takeaway`).textContent = data.older ? "Charts appear after the server is updated to the latest version." : StatusPage.takeaway(c.kind, chart);
+      this.byId(`${c.id}Takeaway`).textContent = data.older ? "The chart data could not be loaded from the server right now. The rest of this page is current." : StatusPage.takeaway(c.kind, chart);
       this.#bindChart(element, c.kind, chart);
       // Say plainly when part of the line is filled in rather than published.
       const filled = (chart.history || []).filter((h) => h[2] === "estimated");

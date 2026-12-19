@@ -16,7 +16,7 @@ test("every public page has the site header, without a link to the page it is on
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
     const header = ["Home", "Compare", "Results", "Help", "Status"].filter((label) => label !== own[name]);
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
-    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Report a problem", "Admin sign in"], name);
+    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Credits and licenses", "Report a problem", "Admin sign in"], name);
     assert.match(html, /<a href="#about" data-about>About<\/a>/, name);
     if (!["results", "runs", "report", "survey"].includes(name)) assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
   }

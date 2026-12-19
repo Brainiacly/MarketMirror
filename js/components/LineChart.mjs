@@ -43,7 +43,24 @@ export class LineChart {
 
   /** gap: { a, b, describe(difference), lowerLeads } shades the space between series a and b in the color of the one
       that is ahead (the higher one, or the lower one for costs), instead of drawing the difference as its own line. */
+  /** A theme color such as "var(--chart-buy)" turned into its current value, because SVG attributes cannot read CSS
+      variables. Plain colors pass through. Without a page (tests), the day value is used. */
+  static color(value) {
+    const m = /^var\((--[\w-]+)\)$/.exec(String(value ?? "").trim());
+    if (!m) return value;
+    try {
+      const v = globalThis.getComputedStyle?.(globalThis.document.documentElement).getPropertyValue(m[1]).trim();
+      if (v) return v;
+    } catch { /* no page */ }
+    return LineChart.DAY[m[1]] || "#888";
+  }
+
+  static DAY = Object.freeze({ "--chart-buy": "#2b7de9", "--chart-buy-light": "#8ab8f3", "--chart-buy-dark": "#1f5fae", "--chart-buy-mid": "#7fb2f0",
+    "--chart-buy-pale": "#b9d5f7", "--chart-rent": "#14a77b", "--chart-rent-light": "#7fd8b6", "--chart-gold": "#e3a21a", "--chart-red": "#e0525a",
+    "--chart-purple": "#8b5cf6", "--chart-axis": "#9aa6b2" });
+
   static render({ months, series, kinds = [], range, format = String, title, width, style = "line", gap = null }) {
+    series = series.map((s) => ({ ...s, color: LineChart.color(s.color) }));
     const box = LineChart.box(width);
     const count = months.length;
     const all = series.flatMap((item) => item.values).concat(range ? [...range.low, ...range.high] : []);
@@ -128,7 +145,7 @@ export class LineChart {
     }
     if (firstForecast >= 0) {
       const fx = x(firstForecast).toFixed(1);
-      parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="#9aa6b2" stroke-dasharray="3 4"/><text x="${(Number(fx) - 4).toFixed(1)}" y="${box.top + 12}" text-anchor="end" font-size="11" style="fill:${AXIS}">Forecast →</text>`);
+      parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="${LineChart.color("var(--chart-axis)")}" stroke-dasharray="3 4"/><text x="${(Number(fx) - 4).toFixed(1)}" y="${box.top + 12}" text-anchor="end" font-size="11" style="fill:${AXIS}">Forecast →</text>`);
     }
     // Estimated months are shaded and labeled, with the line dotted over them, the same way on every chart style.
     const runs = [];
@@ -145,7 +162,7 @@ export class LineChart {
       const fx = firstForecast >= 0 ? x(firstForecast) : Infinity;
       if (right - left >= 70 && (left + 70 < fx - 4 || left > fx + 80)) parts.push(`<text x="${(left + 6).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Estimated</text>`);
     }
-    if (longRun.size) parts.unshift(`<defs><pattern id="est-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9aa6b2" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa6b2" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
+    if (longRun.size) parts.unshift(`<defs><pattern id="est-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${LineChart.color("var(--chart-axis)")}" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="${LineChart.color("var(--chart-axis)")}" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
     for (const item of series) {
       const solidEnd = firstForecast < 0 ? count - 1 : Math.max(0, firstForecast - 1);
       // Solid for real-data months; over a long estimated stretch the line is drawn dotted instead.
@@ -201,7 +218,7 @@ export class LineChart {
       if (kinds[i] !== "Estimated" || (firstForecast >= 0 && i >= firstForecast)) return;
       if (estRuns.length && estRuns[estRuns.length - 1][1] === k - 1) estRuns[estRuns.length - 1][1] = k; else estRuns.push([k, k]);
     });
-    if (estRuns.length) parts.push(`<defs><pattern id="est-hatch-bars" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9aa6b2" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa6b2" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
+    if (estRuns.length) parts.push(`<defs><pattern id="est-hatch-bars" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="${LineChart.color("var(--chart-axis)")}" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="${LineChart.color("var(--chart-axis)")}" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
     for (const [a, b] of estRuns) {
       const left = box.left + slot * a, w = slot * (b - a + 1);
       parts.push(`<rect data-role="estimated-range" x="${left.toFixed(1)}" y="${box.top}" width="${w.toFixed(1)}" height="${box.height - box.top - box.bottom}" fill="url(#est-hatch-bars)"/>`);
@@ -211,7 +228,7 @@ export class LineChart {
       const at = picks.find((i) => i >= firstForecast);
       if (at !== undefined) {
         const fx = (box.left + slot * slotOf.get(at)).toFixed(1);
-        parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="#9aa6b2" stroke-dasharray="3 4"/><text x="${(Number(fx) - 4).toFixed(1)}" y="${box.top + 12}" text-anchor="end" font-size="11" style="fill:${AXIS}">Forecast →</text>`);
+        parts.push(`<line x1="${fx}" y1="${box.top}" x2="${fx}" y2="${box.height - box.bottom}" stroke="${LineChart.color("var(--chart-axis)")}" stroke-dasharray="3 4"/><text x="${(Number(fx) - 4).toFixed(1)}" y="${box.top + 12}" text-anchor="end" font-size="11" style="fill:${AXIS}">Forecast →</text>`);
       }
     }
     for (const i of picks) {
@@ -235,6 +252,7 @@ export class LineChart {
   /** One pie (donut) of the whole, split into its parts. Parts at or below zero cannot be drawn as a share;
       they are listed under the chart instead (for example money owed after a budget shortfall). */
   static pie({ title, center, total, slices, format = String, note = "" }) {
+    slices = slices.map((s) => ({ ...s, color: LineChart.color(s.color) }));
     const size = 300, r = 108, stroke = 46;
     const shown = slices.filter((s) => Number.isFinite(s.value) && s.value > 0);
     const sum = shown.reduce((t, s) => t + s.value, 0);
@@ -288,12 +306,13 @@ export class LineChart {
   }
 
   static legend(items, { forecast = false, estimated = false, style = "line" } = {}) {
+    items = items.map((s) => ({ ...s, color: LineChart.color(s.color) }));
     const line = (color, dash) => `<svg viewBox="0 0 30 14" aria-hidden="true"><line x1="1" y1="7" x2="29" y2="7" stroke="${color}" stroke-width="3"${dash ? ' stroke-dasharray="6 4"' : ""}/></svg>`;
     const bar = (color, look = "") => `<svg viewBox="0 0 30 14" aria-hidden="true"><rect x="8" y="1" width="14" height="12" rx="2" fill="${color}"${look}/></svg>`;
     const bars = style === "bars";
     const out = items.map((item) => `<li>${bars ? bar(item.color) : line(item.color)}${Html.escape(item.name)}</li>`);
     if (forecast) out.push(bars ? `<li>${bar(AXIS, ` fill-opacity=".35" stroke="${AXIS}" stroke-dasharray="3 2"`)}Forecast (pale, dashed outline)</li>` : `<li>${line(AXIS, true)}Forecast (dashed, shaded range)</li>`);
-    const hatch = `<svg viewBox="0 0 30 14" aria-hidden="true"><defs><pattern id="lg-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="#9aa6b2" stroke-width="2"/></pattern></defs><rect x="1" y="1" width="28" height="12" fill="url(#lg-hatch)" stroke="#9aa6b2" stroke-opacity=".5"/></svg>`;
+    const hatch = `<svg viewBox="0 0 30 14" aria-hidden="true"><defs><pattern id="lg-hatch" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="5" stroke="${LineChart.color("var(--chart-axis)")}" stroke-width="2"/></pattern></defs><rect x="1" y="1" width="28" height="12" fill="url(#lg-hatch)" stroke="${LineChart.color("var(--chart-axis)")}" stroke-opacity=".5"/></svg>`;
     if (estimated) out.push(`<li>${hatch}Estimated: shaded where the source has no published value</li>`);
     return `<ul class="legend">${out.join("")}</ul>`;
   }

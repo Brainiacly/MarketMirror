@@ -1,8 +1,16 @@
+/* /css/base/variables.css — every color the public site uses, in one place.
+   Three themes, chosen with the header switch (sun → moon → eye): Day (default), Night and Eye comfort.
+   Stylesheets use only these names, never raw colors, so a theme (or a future admin color scheme) changes the
+   whole site by changing values here. Classic view overrides a few header and footer values (classic.css).
+   Every text/background pair is checked against WCAG 2.1 AA (4.5:1 for text, 3:1 for borders and large text). */
+
 :root {
   color-scheme: light;
+  /* Base palette */
   --text: #1b2938;
   --muted: #4f6174;
   --navy: #123e6e;
+  --navy-bg: #123e6e;
   --blue: #175ca7;
   --blue-dark: #0f4682;
   --green: #137257;
@@ -15,15 +23,140 @@
   --surface-green: #e8f5ee;
   --surface-grey: #f5f8fb;
   --surface-warn: #fff6e3;
+  --surface-red: #fbeaea;
+  --surface-purple: #f3e8ff;
   --line-warn: #c98a1c;
+  --text-green: #0e5b45;
+  --text-warn: #7a2e0e;
+
+  /* Roles */
+  --page-bg: linear-gradient(160deg, #dcebfa 0%, #eef4fa 45%, #e6f3ec 100%);
+  --link: var(--blue);
+  --primary: var(--blue);            /* filled buttons and selected choices */
+  --primary-hover: var(--blue-dark);
+  --on-primary: #fff;                /* text on --primary */
+  --on-strong: #fff;                 /* text on --green, --navy-bg and other strong fills */
+  --selected: #172f49;               /* selected tab in a segmented control */
+  --disabled-line: #c5ced8;
+  --disabled-text: #a5b0bb;
+  --line-red: #e5b3b3;
+  --line-green: #a9d8c0;
+  --line-gold: #e5c07b;
+  --line-purple: #c9a7ea;
+  --metric-line: #8496a5;
+  --shadow: #102d440f;
+  --shadow-strong: #0006;
+  --overlay: #0d1b2a99;
+  --watermark: #17344d12;
+  --notice: #b45309;
+  --field-bg: var(--surface);
+
+  /* Header */
+  --header-bg: linear-gradient(105deg, #ffffff, #f3f8fd 60%, #eaf3fb);
+  --header-text: var(--navy);
+  --header-hover: #17344d12;
+  --header-current: #17344d14;
+  --header-focus: var(--blue);
+  --header-shadow: 0 2px 10px rgba(23, 52, 77, .08);
+  --header-divider: #17344d33;
+  --toggle-bg: #17344d0d;
+  --toggle-hover: #17344d1a;
+  --toggle-line: #17344d33;
+  --toggle-icon: var(--navy);
+  --toggle-moon: #31557a;
+  --toggle-sun: #ffd36b;
+  --toggle-eye: #0e7490;
+
+  /* Footer */
+  --footer-bg: #f3f7fb;
+  --footer-text: var(--muted);
+  --footer-line: #cfe3d3;
+  --footer-link: var(--blue);
+  --footer-current: var(--navy);
+
+  /* Charts (results and Status) */
+  --chart-buy: #2b7de9;
+  --chart-buy-light: #8ab8f3;
+  --chart-buy-dark: #1f5fae;
+  --chart-buy-mid: #7fb2f0;
+  --chart-buy-pale: #b9d5f7;
+  --chart-rent: #14a77b;
+  --chart-rent-light: #7fd8b6;
+  --chart-gold: #e3a21a;
+  --chart-red: #e0525a;
+  --chart-purple: #8b5cf6;
+  --chart-axis: #9aa6b2;
+  --chart-grid: #d9e1ea;
+
+  /* Status board */
+  --board-bg: radial-gradient(900px 400px at 0% -20%, rgba(34, 211, 238, .14), transparent 60%),
+              radial-gradient(700px 400px at 110% 0%, rgba(52, 211, 153, .10), transparent 60%), #f7fbff;
+  --board-text: #1e293b;
+  --board-heading: #0f172a;
+  --board-soft: #334155;
+  --board-muted: #52637a;
+  --board-faint: #52637a;
+  --board-readout: #0e7490;
+  --board-accent: #0e7490;
+  --board-accent-line: rgba(14, 116, 144, .45);
+  --board-shadow: 0 6px 24px rgba(15, 23, 42, .08), inset 0 0 0 1px rgba(14, 116, 144, .18);
+  --board-light-bg: #ffffff;
+  --board-light-shadow: inset 0 0 0 1px rgba(14, 116, 144, .16), 0 2px 8px rgba(15, 23, 42, .05);
+  --board-panel-bg: linear-gradient(180deg, #ffffff, #f4f9fe);
+  --board-panel-shadow: inset 0 0 0 1px rgba(14, 116, 144, .16), 0 2px 10px rgba(15, 23, 42, .05);
+  --board-ok: #047857;
+  --board-warn: #b45309;
+  --board-bad: #b91c1c;
+  --board-cursor: #0f172a;
+  --board-today: rgba(15, 23, 42, .35);
+  --board-zero: rgba(148, 163, 184, .4);
+  --board-rule: rgba(148, 163, 184, .25);
+  --spark-home: #0891b2;
+  --spark-rent: #db2777;
+  --spark-rate: #d97706;
+  --spark-up: #059669;
+  --spark-down: #dc2626;
+  --spark-glow: none;
+  --lamp-off: #64748b;
+  --lamp-ok: #34d399;
+  --lamp-warn: #fbbf24;
+  --lamp-bad: #f87171;
+  --lamp-checking: #22d3ee;
+  --used-lstm: #059669;
+  --used-statistical: #7c3aed;
+  --used-none: #dc2626;
+
+
+  /* Home hero */
+  --hero-card: linear-gradient(135deg, #ffffff 0%, #f4f9ff 55%, #eef8f3 100%);
+  --hero-accent: #2b7de9;
+  --hero-ring: rgba(43, 125, 233, .14);
+  --hero-halo: rgba(43, 125, 233, .10);
+  --hero-eyebrow: #6b4d00;
+  --hero-panel: rgba(255, 255, 255, .78);
+  --hero-panel-line: #cfe0f2;
+  --hero-panel-shine: #ffffff;
+  --hero-sky-1: #0f2a4d;
+  --hero-sky-2: #3a6ea8;
+  --hero-star: #e9f2ff;
+  --hero-sun: #ffcf70;
+  --hero-house: #e8f1fb;
+  --hero-house-dark: #2a4d78;
+  --hero-window: #ffd36b;
+  --hero-line: #ffd36b;
+  --hero-glow: #9fd8ff;
+  --hero-mirror-edge: rgba(159, 216, 255, .35);
+  --hero-mirror-mid: rgba(240, 250, 255, .95);
+  --hero-floor: #0c2140;
+  --hero-grid: rgba(120, 200, 255, .35);
+
   --radius: 10px;
   --control-h: 44px;
   --gap: 16px;
   --font: "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
 }
 
-/* Night theme: same layout, darker surfaces. Chosen with the sun/moon switch; remembered per browser. */
-:root { --text-green: #0e5b45; --text-warn: #7a2e0e; --surface-red: #fbeaea; --surface-purple: #f3e8ff; --navy-bg: #123e6e; }
+/* Night: darker surfaces, light text. */
 :root[data-theme="dark"] {
   color-scheme: dark;
   --text: #e3ebf5;
@@ -47,7 +180,223 @@
   --line-warn: #d29a35;
   --text-green: #6ee7b7;
   --text-warn: #fcd34d;
+
+  --page-bg: #0a121c;
+  --primary: #2563a8;                /* darker fill so white text stays readable (6.1:1) */
+  --primary-hover: #1d5290;
+  --on-strong: #0a121c;              /* --green and others are light in night mode, so their text is dark */
+  --selected: #2563a8;
+  --disabled-line: #3a4a5e;
+  --disabled-text: #6f8197;
+  --line-red: #6b3434;
+  --line-green: #2d5c49;
+  --line-gold: #6b5523;
+  --line-purple: #4d3a6b;
+  --metric-line: #50657e;
+  --shadow: #0000;
+  --watermark: #ffffff10;
+  --chart-grid: #2c3e55;
+
+  --header-bg: linear-gradient(105deg, #193652, #234b69 58%, #17344d);
+  --header-text: #fff;
+  --header-hover: #ffffff1a;
+  --header-current: #ffffff1f;
+  --header-focus: #ffd36b;
+  --header-shadow: none;
+  --header-divider: #ffffff4d;
+  --toggle-bg: #ffffff14;
+  --toggle-hover: #ffffff2b;
+  --toggle-line: #ffffff40;
+  --toggle-icon: #fff;
+  --toggle-moon: #e8eef7;
+  --toggle-eye: #9be7f5;
+
+  --footer-bg: #101b20;
+  --footer-text: #f4f6f6;
+  --footer-line: #55ba65;
+  --footer-link: #e4f9e8;
+  --footer-current: #fff;
+
+  --board-bg: radial-gradient(900px 400px at 0% -20%, rgba(34, 211, 238, .18), transparent 60%),
+              radial-gradient(700px 400px at 110% 0%, rgba(52, 211, 153, .14), transparent 60%), #0b1220;
+  --board-text: #e2e8f0;
+  --board-heading: #f8fafc;
+  --board-soft: #cbd5e1;
+  --board-muted: #94a3b8;
+  --board-faint: #7c8ba1;
+  --board-readout: #a5f3fc;
+  --board-accent: #67e8f9;
+  --board-accent-line: rgba(103, 232, 249, .5);
+  --board-shadow: 0 14px 40px rgba(2, 6, 23, .35), inset 0 0 0 1px rgba(34, 211, 238, .2);
+  --board-light-bg: rgba(15, 23, 42, .75);
+  --board-light-shadow: inset 0 0 0 1px rgba(148, 163, 184, .18);
+  --board-panel-bg: linear-gradient(180deg, #0f172a, #111c33);
+  --board-panel-shadow: inset 0 0 0 1px rgba(34, 211, 238, .18);
+  --board-ok: #6ee7b7;
+  --board-warn: #fcd34d;
+  --board-bad: #fca5a5;
+  --board-cursor: #f8fafc;
+  --board-today: rgba(248, 250, 252, .4);
+  --spark-home: #22d3ee;
+  --spark-rent: #f472b6;
+  --spark-rate: #fbbf24;
+  --spark-up: #34d399;
+  --spark-down: #f87171;
+  --spark-glow: drop-shadow(0 0 4px currentColor);
+  --hero-card: linear-gradient(135deg, #111b29 0%, #10213a 60%, #0f2a2a 100%);
+  --hero-accent: #6aa8f0;
+  --hero-ring: rgba(106, 168, 240, .22);
+  --hero-halo: rgba(34, 211, 238, .10);
+  --hero-eyebrow: #e8c27a;
+  --hero-panel: rgba(9, 16, 28, .6);
+  --hero-panel-line: #2c3e55;
+  --hero-panel-shine: rgba(255, 255, 255, .04);
+  --hero-sky-1: #050b18;
+  --hero-sky-2: #1b2f5e;
+  --hero-floor: #060d1c;
+
+  --used-lstm: #6ee7b7;
+  --used-statistical: #c4b5fd;
+  --used-none: #fca5a5;
 }
-:root[data-theme="dark"] body { background: #0a121c; color: var(--text); }
-:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea { background: var(--surface); color: var(--text); }
+
+/* Eye comfort: warm, low-glare paper tones with softer accents and no pure white or pure black. Text still meets
+   WCAG AA (body text 11.5:1, secondary 5.9:1). Meant for long reading or tired eyes; Night suits dark rooms. */
+:root[data-theme="comfort"] {
+  color-scheme: light;
+  --text: #3d3326;
+  --muted: #6b5d4a;
+  --navy: #3f4a3c;
+  --navy-bg: #4a5747;
+  --blue: #2d5f73;
+  --blue-dark: #234b5b;
+  --green: #3f6b3a;
+  --red: #9a3a2a;
+  --gold: #a87a33;
+  --line: #dccfb4;
+  --control-line: #9c8b6e;
+  --surface: #fbf6ea;
+  --surface-blue: #eee6d3;
+  --surface-green: #e9eed9;
+  --surface-grey: #f3ecdc;
+  --surface-warn: #f6e7c8;
+  --surface-red: #f3e0d6;
+  --surface-purple: #eee2ea;
+  --line-warn: #b07d2b;
+  --text-green: #35592f;
+  --text-warn: #7a4a12;
+
+  --page-bg: #efe6d2;
+  --on-primary: #fbf6ea;
+  --on-strong: #fbf6ea;
+  --selected: #4a5747;
+  --disabled-line: #d6c8aa;
+  --disabled-text: #a3967f;
+  --line-red: #dbb5a6;
+  --line-green: #b9c9a4;
+  --line-gold: #d9bf86;
+  --line-purple: #d3bfcd;
+  --metric-line: #a8987c;
+  --shadow: #3d332612;
+  --shadow-strong: #3d332655;
+  --overlay: #3d332699;
+  --watermark: #3d332612;
+  --notice: #8a4a12;
+
+  --header-bg: linear-gradient(105deg, #f4ebd7, #efe4cc 60%, #ece1c9);
+  --header-text: #3d3326;
+  --header-hover: #3d332614;
+  --header-current: #3d33261c;
+  --header-focus: var(--blue);
+  --header-shadow: 0 2px 10px rgba(61, 51, 38, .08);
+  --header-divider: #3d332633;
+  --toggle-bg: #3d33260d;
+  --toggle-hover: #3d33261a;
+  --toggle-line: #3d332633;
+  --toggle-icon: #3d3326;
+  --toggle-moon: #5b5040;
+  --toggle-eye: #2d5f73;
+
+  --footer-bg: #e8dcc2;
+  --footer-text: #5c4f3c;
+  --footer-line: #cbb88f;
+  --footer-link: #2d5f73;
+  --footer-current: #3d3326;
+
+  --chart-buy: #3a6f96;
+  --chart-buy-light: #9dbad0;
+  --chart-buy-dark: #2b5574;
+  --chart-buy-mid: #7fa3bd;
+  --chart-buy-pale: #c3d4df;
+  --chart-rent: #4f8a5b;
+  --chart-rent-light: #a9c9ad;
+  --chart-gold: #b8863b;
+  --chart-red: #b0503f;
+  --chart-purple: #7c6596;
+  --chart-axis: #8a7c64;
+  --chart-grid: #e2d6bd;
+
+  --board-bg: #f6eedc;
+  --board-text: #3d3326;
+  --board-heading: #2f271c;
+  --board-soft: #4f4434;
+  --board-muted: #6b5d4a;
+  --board-faint: #6b5d4a;
+  --board-readout: #2d5f73;
+  --board-accent: #2d5f73;
+  --board-accent-line: rgba(45, 95, 115, .45);
+  --board-shadow: 0 6px 24px rgba(61, 51, 38, .08), inset 0 0 0 1px rgba(61, 51, 38, .14);
+  --board-light-bg: #fbf6ea;
+  --board-light-shadow: inset 0 0 0 1px rgba(61, 51, 38, .14);
+  --board-panel-bg: #fbf6ea;
+  --board-panel-shadow: inset 0 0 0 1px rgba(61, 51, 38, .14);
+  --board-ok: #35592f;
+  --board-warn: #7a4a12;
+  --board-bad: #9a3a2a;
+  --board-cursor: #3d3326;
+  --board-today: rgba(61, 51, 38, .35);
+  --board-zero: rgba(61, 51, 38, .3);
+  --board-rule: rgba(61, 51, 38, .2);
+  --spark-home: #2d5f73;
+  --spark-rent: #9a4a6a;
+  --spark-rate: #a0691f;
+  --spark-up: #4f8a5b;
+  --spark-down: #b0503f;
+  --lamp-off: #a3967f;
+  --lamp-ok: #5e9a68;
+  --lamp-warn: #c99536;
+  --lamp-bad: #b8604c;
+  --lamp-checking: #4f8fa6;
+  --used-lstm: #35592f;
+  --used-statistical: #5f4a7a;
+  --used-none: #9a3a2a;
+  --hero-card: linear-gradient(135deg, #fbf6ea 0%, #f5ecda 100%);
+  --hero-accent: #a87a33;
+  --hero-ring: rgba(61, 51, 38, .12);
+  --hero-halo: rgba(61, 51, 38, .06);
+  --hero-eyebrow: #7a4a12;
+  --hero-panel: rgba(251, 246, 234, .85);
+  --hero-panel-line: #dccfb4;
+  --hero-panel-shine: rgba(255, 255, 255, .3);
+  --hero-sky-1: #5b6a76;
+  --hero-sky-2: #c9b48d;
+  --hero-star: #f4ecd8;
+  --hero-sun: #e6c27c;
+  --hero-house: #f3ead6;
+  --hero-house-dark: #5b4a33;
+  --hero-window: #e6c27c;
+  --hero-line: #f0d9a8;
+  --hero-glow: #f0e2c0;
+  --hero-mirror-edge: rgba(240, 226, 192, .35);
+  --hero-mirror-mid: rgba(251, 246, 234, .9);
+  --hero-floor: #4d4a44;
+  --hero-grid: rgba(240, 226, 192, .3);
+}
+
+body { background: var(--page-bg); color: var(--text); }
+input, select, textarea { color: var(--text); }
+:root[data-theme="dark"] input, :root[data-theme="dark"] select, :root[data-theme="dark"] textarea,
+:root[data-theme="comfort"] input, :root[data-theme="comfort"] select, :root[data-theme="comfort"] textarea { background: var(--field-bg); }
 :root[data-theme="dark"] img.logo-light { display: none; }
+/* Eye comfort also eases motion and glare a little: no glowing lamps, softer shadows. */
+@media (prefers-reduced-motion: no-preference) { :root[data-theme="comfort"] .lamp { animation: none !important; } }

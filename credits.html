@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Credits and licenses | Market Mirror</title>
+<link rel="icon" type="image/png" href="assets/brand.png">
+<link rel="stylesheet" href="css/main.css">
+<script src="js/core/theme.js"></script>
+<script type="module" src="js/pages/CreditsPage.mjs"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+<div class="header-top">
+<div class="header-bar">
+<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<h1 class="page-title">Credits and licenses</h1>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="eye" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
+</div>
+<nav id="siteNav" class="site-nav" aria-label="Site">
+<a href="index.html">Home</a>
+<a href="compare.html">Compare</a>
+<a href="results.html" data-needs-results hidden>Results</a>
+<a href="learn.html">Help</a>
+<a href="status.html">Status</a>
+</nav>
+</div>
+</header>
+<main id="main" class="frame" tabindex="-1">
+<div class="content">
+<section class="card credits" aria-labelledby="dataHeading">
+<div class="card-head"><h2 id="dataHeading">Where the data comes from</h2>
+<p>Market Mirror uses public data from the organizations below. It is not affiliated with, sponsored by or endorsed by any of them.</p></div>
+<dl class="credit-list">
+<dt>Home values and rents</dt>
+<dd>Data provided by <a href="https://www.zillow.com/research/data/">Zillow Research</a>: the Zillow Home Value Index (ZHVI) and the Zillow Observed Rent Index (ZORI) for San Diego, CA. Zillow makes this data free for public use and requires clear credit to Zillow.</dd>
+<dt>Mortgage rates</dt>
+<dd>Freddie Mac, Primary Mortgage Market Survey® (PMMS®): 30-Year and 15-Year Fixed Rate Mortgage Averages in the United States (MORTGAGE30US, MORTGAGE15US), retrieved from <a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED, Federal Reserve Bank of St. Louis</a>. These series are copyrighted by Freddie Mac.</dd>
+<dt>Inflation</dt>
+<dd>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, retrieved from <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>. See also <a href="https://www.bls.gov/cpi/">bls.gov/cpi</a>.</dd>
+<dt>House Price Index</dt>
+<dd>Federal Housing Finance Agency, <a href="https://www.fhfa.gov/data/hpi">House Price Index</a>.</dd>
+<dt>Stock market returns</dt>
+<dd>Robert J. Shiller, <a href="http://www.econ.yale.edu/~shiller/data.htm">U.S. Stock Markets 1871–Present and CAPE Ratio</a>, Yale University, the data used in his book <cite>Irrational Exuberance</cite>.</dd>
+</dl>
+<p class="note">Forecasts and estimated months are made by Market Mirror from this data. They are not published by these organizations, and any errors in them are ours.</p>
+</section>
+<section class="card credits" aria-labelledby="softwareHeading">
+<div class="card-head"><h2 id="softwareHeading">Open-source software</h2>
+<p>The Market Mirror server is built with these open-source projects. Each is used under its own license; the full license texts come with each package. The public website itself uses no third-party code.</p></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Open-source software and licenses"><table>
+<caption class="visually-hidden">Open-source software and licenses</caption>
+<thead><tr><th scope="col">Software</th><th scope="col">Used for</th><th scope="col">License</th></tr></thead><tbody>
+<tr><td>Python</td><td>The server's programming language</td><td>Python Software Foundation License</td></tr>
+<tr><td>FastAPI and Starlette</td><td>The web server and its pages</td><td>MIT; BSD 3-Clause</td></tr>
+<tr><td>Uvicorn</td><td>Running the web server</td><td>BSD 3-Clause</td></tr>
+<tr><td>Pydantic</td><td>Checking the values sent to the server</td><td>MIT</td></tr>
+<tr><td>SQLAlchemy and PyMySQL</td><td>The database connection</td><td>MIT</td></tr>
+<tr><td>MySQL Community Server</td><td>The database</td><td>GPL v2 (with the FOSS exception for client use)</td></tr>
+<tr><td>pandas and NumPy</td><td>Preparing the market data</td><td>BSD 3-Clause</td></tr>
+<tr><td>PyTorch</td><td>Training the forecasting model (LSTM)</td><td>BSD-style license</td></tr>
+<tr><td>Requests</td><td>Downloading the data</td><td>Apache 2.0</td></tr>
+<tr><td>xlrd and openpyxl</td><td>Reading spreadsheet data files</td><td>BSD; MIT</td></tr>
+<tr><td>ReportLab</td><td>Making the PDF report</td><td>BSD</td></tr>
+<tr><td>cryptography</td><td>Sign-in security</td><td>Apache 2.0 or BSD 3-Clause</td></tr>
+<tr><td>Segno</td><td>The QR code for the authenticator app</td><td>BSD 3-Clause</td></tr>
+<tr><td>python-dotenv and filelock</td><td>Server settings and safe file access</td><td>BSD 3-Clause; Unlicense</td></tr>
+<tr><td>nginx</td><td>Secure web traffic to the server</td><td>BSD 2-Clause</td></tr>
+</tbody></table></div>
+<p class="note">Used only for testing, and not part of the running site: pytest (MIT), httpx (BSD 3-Clause), Playwright (Apache 2.0) and axe-core (Mozilla Public License 2.0).</p>
+</section>
+<section class="card credits" aria-labelledby="artHeading">
+<div class="card-head"><h2 id="artHeading">Images, fonts and this project</h2></div>
+<p>The Market Mirror logo and the home page illustration were made for this project. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
+<p>Market Mirror is a CSC 687 capstone project by Jeremy Sherman, Clint Woods and Brian Phillips. © 2026 the Market Mirror team. It is an educational simulator, not financial, legal or tax advice.</p>
+<p>Questions about these credits? <a href="problem.html">Report a problem</a>.</p>
+</section>
+</div>
+</main>
+<footer class="site-footer">
+<span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
+<nav class="footer-links" aria-label="Site information">
+<a href="#about" data-about>About</a>
+<a href="credits.html" aria-current="page">Credits and licenses</a>
+<a href="problem.html">Report a problem</a>
+<a href="https://142.44.240.172/admin/login" data-keep-theme>Admin sign in</a>
+</nav>
+</footer>
+</body>
+</html>

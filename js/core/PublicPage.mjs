@@ -90,6 +90,8 @@ export class PublicPage {
       badge.textContent = "Preview · not saved";
       doc.body.appendChild(badge);
     }
+    // Tell the admin page that the preview loaded (it shows a fallback if this never arrives).
+    try { this.#window.parent?.postMessage?.({ type: "mm-preview-ready" }, "*"); } catch { /* not framed */ }
     // Links inside the preview keep the preview settings, so other pages can be checked too.
     const params = new URLSearchParams(this.#window.location.search);
     doc.addEventListener("click", (event) => {

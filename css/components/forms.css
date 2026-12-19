@@ -86,7 +86,7 @@ select[aria-invalid=true] {
 }
 
 .source.user {
-  color: #fff;
+  color: var(--on-strong);
   background: var(--green);
   border-color: var(--green);
 }
@@ -173,12 +173,12 @@ select[aria-invalid=true] {
 .choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
 /* One size for every choice button (loan term, loan type, price level), so rows line up; labels are kept short. */
 .choice-row button {
-  flex: 0 0 60px; width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: var(--control-h); padding: 6px 4px;
+  flex: 0 0 3.75rem; width: 3.75rem; white-space: nowrap;  /* 60px at normal text size; grows when text is enlarged */ overflow: hidden; text-overflow: ellipsis; min-height: var(--control-h); padding: 6px 4px;
   font: 700 .92rem var(--font); color: var(--navy); background: var(--surface);
   border: 2px solid var(--line); border-radius: 8px; cursor: pointer; transition: background .15s, border-color .15s, color .15s;
 }
 .choice-row button:hover { border-color: var(--blue); }
-.choice-row button[aria-checked="true"] { color: #fff; background: var(--blue); border-color: var(--blue); }
+.choice-row button[aria-checked="true"] { color: var(--on-primary); background: var(--primary); border-color: var(--primary); }
 .choice-row button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
 .choice-row button:disabled { opacity: .5; cursor: not-allowed; }
 
@@ -191,7 +191,7 @@ select[aria-invalid=true] {
 .slider-row input[type="range"]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue) var(--fill), var(--line) var(--fill)); }
 .slider-row input[type="range"]::-moz-range-track { height: 6px; border-radius: 3px; background: var(--line); }
 .slider-row input[type="range"]::-moz-range-progress { height: 6px; border-radius: 3px; background: var(--blue); }
-.slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 3px solid var(--blue); box-shadow: 0 1px 4px #0003; }
+.slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%; background: var(--surface); border: 3px solid var(--blue); box-shadow: 0 1px 4px var(--shadow-strong); }
 .slider-row input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--blue); }
 .slider-row input[type="range"]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 .slider-ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }

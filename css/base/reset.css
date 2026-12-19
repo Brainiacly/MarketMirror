@@ -15,7 +15,7 @@ body {
   overflow: hidden;
   font: 16px/1.55 var(--font);
   color: var(--text);
-  background: linear-gradient(160deg, #dcebfa 0%, #eef4fa 45%, #e6f3ec 100%);
+  background: var(--page-bg);
 }
 
 [hidden] {

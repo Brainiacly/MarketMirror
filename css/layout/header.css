@@ -1,9 +1,10 @@
 .site-header {
   position: relative;
   z-index: 20;
-  color: #fff;
-  background: linear-gradient(105deg, #193652, #234b69 58%, #17344d);
+  color: var(--header-text);
+  background: var(--header-bg);
   border-bottom: 3px solid var(--gold);
+  box-shadow: var(--header-shadow);
 }
 
 .header-top {
@@ -23,7 +24,7 @@
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  color: #fff;
+  color: var(--header-text);
   text-decoration: none;
   font-weight: 700;
   letter-spacing: .05em;
@@ -49,7 +50,7 @@
   align-items: center;
   min-height: 40px;
   padding: 0 9px;
-  color: #fff;
+  color: var(--header-text);
   font-size: .92rem;
   font-weight: 600;
   white-space: nowrap;
@@ -58,16 +59,16 @@
 }
 
 .site-nav a:hover {
-  background: #ffffff1a;
+  background: var(--header-hover);
 }
 
 .site-nav a[aria-current=page] {
-  background: #ffffff1f;
+  background: var(--header-current);
   box-shadow: inset 0 -3px 0 var(--gold);
 }
 
 .site-header a:focus-visible {
-  outline-color: #ffd36b;
+  outline-color: var(--header-focus);
 }
 
 .page-title {
@@ -78,7 +79,7 @@
   font-weight: 700;
   line-height: 1.25;
   text-align: center;
-  color: #fff;
+  color: var(--header-text);
 }
 
 .brand span {
@@ -91,12 +92,15 @@
 }
 
 /* Sun/moon day-night switch in the header. The moon shows in day mode (switch to night); the sun shows at night. */
-.theme-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid #ffffff40; background: #ffffff14; color: #fff; cursor: pointer; transition: background .2s, transform .3s; }
-.theme-toggle:hover { background: #ffffff2b; }
+.theme-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--toggle-line); background: var(--toggle-bg); color: var(--toggle-icon); cursor: pointer; transition: background .2s, transform .3s; }
+.theme-toggle:hover { background: var(--toggle-hover); }
 .theme-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .theme-toggle svg { width: 22px; height: 22px; grid-area: 1 / 1; transition: opacity .25s, transform .4s; }
-.theme-toggle .sun { opacity: 0; transform: rotate(-90deg) scale(.6); color: #ffd36b; }
-.theme-toggle .moon { opacity: 1; color: #e8eef7; }
-:root[data-theme="dark"] .theme-toggle .sun { opacity: 1; transform: none; }
-:root[data-theme="dark"] .theme-toggle .moon { opacity: 0; transform: rotate(90deg) scale(.6); }
+.theme-toggle .sun { opacity: 0; transform: rotate(-90deg) scale(.6); color: var(--toggle-sun); }
+.theme-toggle .moon { opacity: 1; color: var(--toggle-moon); }
+/* The icon shows the mode the switch moves to next: moon in Day, eye in Night, sun in Eye comfort. */
+.theme-toggle .eye { opacity: 0; transform: scale(.6); color: var(--toggle-eye); }
+:root[data-theme="dark"] .theme-toggle .moon, :root[data-theme="comfort"] .theme-toggle .moon { opacity: 0; transform: rotate(90deg) scale(.6); }
+:root[data-theme="dark"] .theme-toggle .eye { opacity: 1; transform: none; }
+:root[data-theme="comfort"] .theme-toggle .sun { opacity: 1; transform: none; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .theme-toggle, .theme-toggle svg { transition: none; } }

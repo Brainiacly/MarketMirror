@@ -9,7 +9,7 @@ LAYOUTS = {
     "diagram": {
         # Header: where visitors go. Footer: the occasional links (About, Report a problem, Admin sign in).
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status")),
-        "footer": (("#about", "About"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
+        "footer": (("#about", "About"), ("credits.html", "Credits and licenses"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
     },
     "v2": {
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
@@ -76,7 +76,7 @@ def page(name, title, header_title, script, body, current=None):
 <div class="header-bar">
 <a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
 <h1 class="page-title">{header_title}</h1>
-<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg></button>
+<button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="eye" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
 </div>
 <nav id="siteNav" class="site-nav" aria-label="Site">
 {links}
@@ -103,16 +103,49 @@ def page(name, title, header_title, script, body, current=None):
 HOME = """
 <div class="banner info dismissible" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p><button type="button" class="banner-close" id="closeExpired" aria-label="Dismiss this message">×</button></div>
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
-<section class="card home" aria-labelledby="homeHeading">
-<div class="card-head"><h2 id="homeHeading" class="visually-hidden">How it works</h2>
-<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p></div>
-<p class="message warn one-line" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
+<section class="card home hero" aria-labelledby="homeHeading">
+<h2 id="homeHeading" class="visually-hidden">How it works</h2>
+<div class="hero-text">
+<p class="hero-eyebrow">Two futures, one mirror</p>
+<div class="hero-panel">
+<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
+<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
 <ol class="how">
 <li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
 <li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
 <li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
 </ol>
+</div>
 <div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
+</div>
+<div class="hero-visual"><svg class="hero-art" viewBox="0 0 520 400" role="img" aria-labelledby="heroArtTitle">
+<title id="heroArtTitle">Illustration: a house and a rising investment skyline on either side of a glowing mirror, reflected on the floor below.</title>
+<defs>
+<linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hs-1"/><stop offset="1" class="hs-2"/></linearGradient>
+<linearGradient id="heroMirror" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="hm-edge"/><stop offset=".5" class="hm-mid"/><stop offset="1" class="hm-edge"/></linearGradient>
+<linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="heroReflect"><rect x="0" y="262" width="520" height="138" fill="url(#heroFade)"/></mask>
+<clipPath id="heroClip"><rect x="0" y="0" width="520" height="400" rx="22"/></clipPath>
+</defs>
+<g clip-path="url(#heroClip)">
+<rect width="520" height="400" fill="url(#heroSky)"/>
+<g class="hero-stars"><circle cx="42" cy="38" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
+<circle class="hero-sun" cx="260" cy="150" r="70"/>
+<g class="hero-scene" id="heroSceneRef">
+<g class="hero-house"><path class="hh-roof" d="M60 178 L132 118 L204 178 Z"/><rect class="hh-body" x="76" y="176" width="112" height="86" rx="4"/>
+<rect class="hh-door" x="120" y="214" width="26" height="48" rx="3"/><rect class="hh-window" x="88" y="194" width="22" height="20" rx="2"/><rect class="hh-window" x="156" y="194" width="22" height="20" rx="2"/>
+<rect class="hh-chimney" x="168" y="126" width="14" height="30"/></g>
+<g class="hero-towers"><rect x="318" y="214" width="22" height="48" rx="3"/><rect x="348" y="190" width="22" height="72" rx="3"/><rect x="378" y="166" width="22" height="96" rx="3"/><rect x="408" y="138" width="22" height="124" rx="3"/><rect x="438" y="106" width="22" height="156" rx="3"/></g>
+<polyline class="hero-line" points="312,206 352,182 382,190 412,150 446,128 476,92"/>
+<g class="hero-dots"><circle cx="352" cy="182" r="4"/><circle cx="412" cy="150" r="4"/><circle cx="476" cy="92" r="5"/></g>
+<path class="hero-arrow" d="M466 84 L482 86 L476 101"/>
+</g>
+<g class="hero-mirror"><rect x="246" y="70" width="28" height="192" rx="14" fill="url(#heroMirror)"/><rect class="hero-shine" x="252" y="80" width="5" height="172" rx="2.5"/></g>
+<rect class="hero-floor" x="0" y="262" width="520" height="138"/>
+<g class="hero-grid"><path d="M0 262 H520 M0 284 H520 M0 312 H520 M0 348 H520 M0 392 H520"/><path d="M260 262 L-60 400 M260 262 L60 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L460 400 M260 262 L580 400"/></g>
+<g mask="url(#heroReflect)"><use href="#heroSceneRef" transform="matrix(1 0 0 -1 0 524)"/></g>
+</g>
+</svg></div>
 </section>
 <div class="home-points">
 <section class="card point" aria-labelledby="pointData">
@@ -231,6 +264,10 @@ RESULTS = """
 <a class="btn btn-primary" id="compareWithGo" href="runs.html">View side by side</a></div>
 <p id="actionStatus" class="status" role="status" aria-live="polite"></p>
 <p class="note">Does a number look wrong? <a href="problem.html?about=results">Report a problem</a> and say which run and which value.</p>
+</section>
+<section class="card plain-card" id="plainWords" aria-labelledby="plainHeading" hidden>
+<div class="card-head"><h2 id="plainHeading">In plain words</h2><p>What this comparison found, explained without jargon. Every number comes from this run.</p></div>
+<div id="plainStory" class="plain-story"></div>
 </section>
 <section class="card" id="details" aria-labelledby="detailsHeading">
 <div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
@@ -359,6 +396,56 @@ PROBLEM = """
 </section>
 """ + message_box("reportReceived", "Report received", '<p>Thank you. Your report was received and will be reviewed by an administrator.</p>\n<p class="note" id="receivedNote" hidden></p>', "Close")
 
+CREDITS = """
+<section class="card credits" aria-labelledby="dataHeading">
+<div class="card-head"><h2 id="dataHeading">Where the data comes from</h2>
+<p>Market Mirror uses public data from the organizations below. It is not affiliated with, sponsored by or endorsed by any of them.</p></div>
+<dl class="credit-list">
+<dt>Home values and rents</dt>
+<dd>Data provided by <a href="https://www.zillow.com/research/data/">Zillow Research</a>: the Zillow Home Value Index (ZHVI) and the Zillow Observed Rent Index (ZORI) for San Diego, CA. Zillow makes this data free for public use and requires clear credit to Zillow.</dd>
+<dt>Mortgage rates</dt>
+<dd>Freddie Mac, Primary Mortgage Market Survey® (PMMS®): 30-Year and 15-Year Fixed Rate Mortgage Averages in the United States (MORTGAGE30US, MORTGAGE15US), retrieved from <a href="https://fred.stlouisfed.org/series/MORTGAGE30US">FRED, Federal Reserve Bank of St. Louis</a>. These series are copyrighted by Freddie Mac.</dd>
+<dt>Inflation</dt>
+<dd>U.S. Bureau of Labor Statistics, Consumer Price Index for All Urban Consumers, retrieved from <a href="https://fred.stlouisfed.org/">FRED, Federal Reserve Bank of St. Louis</a>. See also <a href="https://www.bls.gov/cpi/">bls.gov/cpi</a>.</dd>
+<dt>House Price Index</dt>
+<dd>Federal Housing Finance Agency, <a href="https://www.fhfa.gov/data/hpi">House Price Index</a>.</dd>
+<dt>Stock market returns</dt>
+<dd>Robert J. Shiller, <a href="http://www.econ.yale.edu/~shiller/data.htm">U.S. Stock Markets 1871–Present and CAPE Ratio</a>, Yale University, the data used in his book <cite>Irrational Exuberance</cite>.</dd>
+</dl>
+<p class="note">Forecasts and estimated months are made by Market Mirror from this data. They are not published by these organizations, and any errors in them are ours.</p>
+</section>
+<section class="card credits" aria-labelledby="softwareHeading">
+<div class="card-head"><h2 id="softwareHeading">Open-source software</h2>
+<p>The Market Mirror server is built with these open-source projects. Each is used under its own license; the full license texts come with each package. The public website itself uses no third-party code.</p></div>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Open-source software and licenses"><table>
+<caption class="visually-hidden">Open-source software and licenses</caption>
+<thead><tr><th scope="col">Software</th><th scope="col">Used for</th><th scope="col">License</th></tr></thead><tbody>
+<tr><td>Python</td><td>The server's programming language</td><td>Python Software Foundation License</td></tr>
+<tr><td>FastAPI and Starlette</td><td>The web server and its pages</td><td>MIT; BSD 3-Clause</td></tr>
+<tr><td>Uvicorn</td><td>Running the web server</td><td>BSD 3-Clause</td></tr>
+<tr><td>Pydantic</td><td>Checking the values sent to the server</td><td>MIT</td></tr>
+<tr><td>SQLAlchemy and PyMySQL</td><td>The database connection</td><td>MIT</td></tr>
+<tr><td>MySQL Community Server</td><td>The database</td><td>GPL v2 (with the FOSS exception for client use)</td></tr>
+<tr><td>pandas and NumPy</td><td>Preparing the market data</td><td>BSD 3-Clause</td></tr>
+<tr><td>PyTorch</td><td>Training the forecasting model (LSTM)</td><td>BSD-style license</td></tr>
+<tr><td>Requests</td><td>Downloading the data</td><td>Apache 2.0</td></tr>
+<tr><td>xlrd and openpyxl</td><td>Reading spreadsheet data files</td><td>BSD; MIT</td></tr>
+<tr><td>ReportLab</td><td>Making the PDF report</td><td>BSD</td></tr>
+<tr><td>cryptography</td><td>Sign-in security</td><td>Apache 2.0 or BSD 3-Clause</td></tr>
+<tr><td>Segno</td><td>The QR code for the authenticator app</td><td>BSD 3-Clause</td></tr>
+<tr><td>python-dotenv and filelock</td><td>Server settings and safe file access</td><td>BSD 3-Clause; Unlicense</td></tr>
+<tr><td>nginx</td><td>Secure web traffic to the server</td><td>BSD 2-Clause</td></tr>
+</tbody></table></div>
+<p class="note">Used only for testing, and not part of the running site: pytest (MIT), httpx (BSD 3-Clause), Playwright (Apache 2.0) and axe-core (Mozilla Public License 2.0).</p>
+</section>
+<section class="card credits" aria-labelledby="artHeading">
+<div class="card-head"><h2 id="artHeading">Images, fonts and this project</h2></div>
+<p>The Market Mirror logo and the home page illustration were made for this project. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
+<p>Market Mirror is a CSC 687 capstone project by Jeremy Sherman, Clint Woods and Brian Phillips. © 2026 the Market Mirror team. It is an educational simulator, not financial, legal or tax advice.</p>
+<p>Questions about these credits? <a href="problem.html">Report a problem</a>.</p>
+</section>
+"""
+
 PAGES = (
     ("index.html", "Home", "Should you buy a home, or rent and invest the difference?", "HomePage", HOME, "index.html"),
     ("compare.html", "Comparison", "Comparison", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
@@ -369,6 +456,7 @@ PAGES = (
     ("learn.html", "Learning resources", "Learning resources", "LearnPage", LEARN, "learn.html"),
     ("status.html", "Status", "Status", "StatusPage", STATUS, "status.html"),
     ("problem.html", "Report a problem", "Report a problem", "ProblemPage", PROBLEM, "problem.html"),
+    ("credits.html", "Credits and licenses", "Credits and licenses", "CreditsPage", CREDITS, "credits.html"),
 )
 
 for row in PAGES:

@@ -1,11 +1,18 @@
 /* /css/base/classic.css — Classic view (Settings > Public site view): the public site as described in the report.
-   Day mode only, plain drop-down lists and number boxes, line charts only. Calculations are unchanged. */
+   Day mode only, plain drop-down lists and number boxes, line charts only. Calculations are unchanged.
+   The report's navy header and dark footer are kept by setting those theme values here. */
+:root[data-view="classic"] {
+  --header-bg: linear-gradient(105deg, #193652, #234b69 58%, #17344d);
+  --header-text: #fff; --header-hover: #ffffff1a; --header-current: #ffffff1f; --header-focus: #ffd36b; --header-shadow: none; --header-divider: #ffffff4d;
+  --toggle-bg: #ffffff14; --toggle-hover: #ffffff2b; --toggle-line: #ffffff40; --toggle-icon: #fff; --toggle-moon: #e8eef7;
+  --footer-bg: #101b20; --footer-text: #f4f6f6; --footer-line: #55ba65; --footer-link: #e4f9e8; --footer-current: #fff;
+}
 :root[data-view="classic"] .theme-toggle,
 :root[data-view="classic"] .choice-row,
 :root[data-view="classic"] .slider-row,
 :root[data-view="classic"] .chart-styles { display: none !important; }
 :root[data-view="classic"] .enhanced-source { position: static !important; width: 100%; height: auto; opacity: 1; pointer-events: auto; overflow: visible; min-height: var(--control-h); }
-:root[data-view="classic"] .site-nav a[aria-current=page] { background: #ffffff1f; box-shadow: inset 0 -3px 0 var(--gold); }
+:root[data-view="classic"] .site-nav a[aria-current=page] { background: var(--header-current); box-shadow: inset 0 -3px 0 var(--gold); }
 :root[data-view="classic"] .assumption-group:has(.budget-field) { display: none !important; }
 :root[data-view="classic"] .assumption-group:has(.budget-field) { display: none !important; }
 
@@ -18,4 +25,4 @@
 }
 
 /* Admin preview badge (only when the page is opened with ?preview=…). */
-.preview-badge { position: fixed; right: 12px; bottom: 56px; z-index: 50; padding: 6px 12px; border-radius: 999px; background: #b45309; color: #fff; font-size: .85rem; font-weight: 700; box-shadow: 0 2px 8px #0003; pointer-events: none; }
+.preview-badge { position: fixed; right: 12px; bottom: 56px; z-index: 50; padding: 6px 12px; border-radius: 999px; background: var(--notice); color: #fff; font-size: .85rem; font-weight: 700; box-shadow: 0 2px 8px #0003; pointer-events: none; }

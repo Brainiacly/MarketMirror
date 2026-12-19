@@ -17,7 +17,7 @@
   gap: 2px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-top: 4px solid #8496a5;
+  border-top: 4px solid var(--metric-line);
   border-radius: 8px;
   background: var(--surface-grey);
 }
@@ -110,13 +110,13 @@
 /* The monthly picture under the summary: average costs, monthly investing, and money in vs. growth. */
 .picture { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-grey); }
 .picture h3 { margin: 0 0 4px; }
-.picture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
+.picture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr)); gap: 14px; margin-top: 10px; }
 .pic { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
-.pic.buy { border-top: 4px solid #2b7de9; } .pic.rent { border-top: 4px solid #14a77b; }
+.pic.buy { border-top: 4px solid var(--chart-buy); } .pic.rent { border-top: 4px solid var(--chart-rent); }
 .pic .label { font-weight: 800; }
 .pic .row { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; }
 .money-split { display: flex; height: 14px; margin-top: 6px; border-radius: 999px; overflow: hidden; background: var(--line); }
-.ms-start { background: #2b7de9; } .ms-added { background: #8b5cf6; } .ms-growth { background: #e3a21a; }
+.ms-start { background: var(--chart-buy); } .ms-added { background: var(--chart-purple); } .ms-growth { background: var(--chart-gold); }
 .ms-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: middle; }
 .money-split + .note { margin: 2px 0 0; font-size: .85rem; }
 
@@ -138,10 +138,16 @@
 .run-list { list-style: none; margin: 0; padding: 0; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
 .run-list li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 12px; border-top: 1px solid var(--line); }
 .run-list li:first-child { border-top: 0; }
-.run-list li.showing { background: color-mix(in srgb, var(--primary, #2b7de9) 8%, transparent); }
+.run-list li.showing { background: color-mix(in srgb, var(--chart-buy) 8%, transparent); }
 .run-list .run-name { min-width: 0; }
-.run-list .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--primary, #2b7de9); color: #fff; }
+.run-list .tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--primary); color: var(--on-primary); }
 .run-list .run-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .btn.btn-small { min-height: 32px; padding: 4px 12px; font-size: .88rem; }
 @media (max-width: 640px) { .run-list li { flex-direction: column; align-items: flex-start; } }
 .lead-line { margin: 6px 0 4px; font-size: .98rem; }
+
+/* In plain words: short sections in two columns on wide screens, easy to scan. */
+.plain-story { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr)); gap: 14px 22px; }
+.plain-part { padding: 12px 14px; border-left: 4px solid var(--blue); border-radius: 0; background: var(--surface-grey); }
+.plain-part h3 { margin: 0 0 4px; font-size: 1.02rem; }
+.plain-part p { margin: 0; line-height: 1.6; }

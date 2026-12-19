@@ -15,13 +15,14 @@
 }
 
 .btn-primary {
-  color: #fff;
-  background: var(--blue);
+  color: var(--on-primary);
+  background: var(--primary);
+  border-color: var(--primary);
 }
 
 .btn-primary:hover {
-  background: var(--blue-dark);
-  border-color: var(--blue-dark);
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 
 .btn-secondary {
@@ -47,7 +48,7 @@
 .btn[aria-disabled=true] {
   color: var(--muted);
   background: var(--surface-grey);
-  border-color: #c5ced8;
+  border-color: var(--disabled-line);
   cursor: not-allowed;
 }
 
@@ -77,7 +78,7 @@
 }
 
 .icon-btn:disabled {
-  color: #a5b0bb;
+  color: var(--disabled-text);
   cursor: not-allowed;
   background: var(--surface-grey);
 }
@@ -97,7 +98,7 @@
 }
 
 .link-btn:disabled {
-  color: #9aa6b2;
+  color: var(--disabled-text);
   text-decoration: none;
   cursor: default;
 }

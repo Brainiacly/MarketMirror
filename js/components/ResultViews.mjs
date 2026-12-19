@@ -110,7 +110,7 @@ export class ResultViews {
 
   static sideBySide(first, second, names = ["First run", "Second run"]) {
     const row = (label, get) => [label, get(first), get(second)];
-    return Html.table("Two runs side by side", [{ title: "" }, { title: names[0] }, { title: names[1] }], [
+    return Html.table("Two runs side by side", [{ title: "Item" }, { title: names[0] }, { title: names[1] }], [
       row("Period", (r) => `${Format.monthName(r.comparison_start)} to ${Format.monthName(r.data_through)}`),
       row("Available cash", (r) => Format.money(r.scenario.cash)),
       row("Loan", (r) => `${LOANS[r.scenario.loan] ?? r.scenario.loan} ${r.scenario.term}-year`),
@@ -169,9 +169,9 @@ export class ResultViews {
   static reportPreview(result) {
     return `<h3>Market Mirror comparison report</h3><p>${Html.escape(ResultViews.context(result))}</p>`
       + `<p class="headline">${Html.escape(result.summary)}</p><div class="metrics">${ResultViews.metrics(result)}</div>${ResultViews.notices(result)}`
-      + `<h3>Inputs and assumptions</h3><div class="table-wrap">${ResultViews.assumptions(result)}</div>`
+      + `<h3>Inputs and assumptions</h3><div class="table-wrap" tabindex="0" role="region" aria-label="Inputs and assumptions">${ResultViews.assumptions(result)}</div>`
       + `<h3>Upfront costs and financing</h3>${ResultViews.costFacts(result)}`
-      + `<h3>Value of each path by year</h3><div class="table-wrap">${ResultViews.yearlyTable(result)}</div>`
+      + `<h3>Value of each path by year</h3><div class="table-wrap" tabindex="0" role="region" aria-label="Value of each path by year">${ResultViews.yearlyTable(result)}</div>`
       + `<h3>Data sources</h3>${ResultViews.sourceList(result)}`
       + `<h3>How to read this report</h3><p>${Html.escape(ResultViews.EXPLANATION)}</p><p class="note">${Html.escape(result.notice)}</p>`
       + '<p class="note">Market Mirror is an educational simulator. It does not provide financial advice and cannot guarantee future results.</p>';

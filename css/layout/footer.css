@@ -5,9 +5,9 @@
   flex-wrap: wrap;
   padding: 6px 16px calc(6px + env(safe-area-inset-bottom, 0px));
   font-size: .8rem;
-  color: #f4f6f6;
-  background: #101b20;
-  border-top: 1px solid #55ba65;
+  color: var(--footer-text);
+  background: var(--footer-bg);
+  border-top: 1px solid var(--footer-line);
 }
 
 .site-footer .footer-note {
@@ -25,12 +25,12 @@
   display: inline-flex;
   align-items: center;
   min-height: 32px;
-  color: #e4f9e8;
+  color: var(--footer-link);
 }
 
 .footer-links a[aria-current=page] {
   font-weight: 700;
-  color: #fff;
+  color: var(--footer-current);
 }
 
 /* About (footer): logo, purpose and the three developers. */
@@ -51,7 +51,7 @@
 
 .about-sub {
   margin: 0;
-  color: var(--muted, #5b6b78);
+  color: var(--muted);
   font-size: .9rem;
 }
 

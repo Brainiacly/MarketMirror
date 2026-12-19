@@ -7,11 +7,17 @@ import { PrototypeApi } from "../core/PrototypeApi.mjs";
 import { Roadmap } from "../data/Roadmap.mjs";
 import { RunHistory } from "../core/RunHistory.mjs";
 
-const BLUE = "#2b7de9";
-const GREEN = "#14a77b";
-const RED = "#e0525a";
-const GOLD = "#e3a21a";
-const PURPLE = "#8b5cf6";
+// Chart colors are theme names (css/base/variables.css); LineChart looks up their current values when it draws.
+const BLUE = "var(--chart-buy)";
+const GREEN = "var(--chart-rent)";
+const RED = "var(--chart-red)";
+const GOLD = "var(--chart-gold)";
+const PURPLE = "var(--chart-purple)";
+const BLUE_LIGHT = "var(--chart-buy-light)";
+const GREEN_LIGHT = "var(--chart-rent-light)";
+const BLUE_DARK = "var(--chart-buy-dark)";
+const BLUE_MID = "var(--chart-buy-mid)";
+const BLUE_PALE = "var(--chart-buy-pale)";
 const STYLES = Object.freeze(["line", "area", "bars", "pie"]);
 const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "Stock market return", cpi: "Consumer Price Index" });
 
@@ -209,6 +215,13 @@ export class ResultsPage extends PublicPage {
     this.byId("runBadge").textContent = `Run ${result.number}`;
     this.byId("scenarioContext").textContent = ResultViews.context(result);
     this.byId("headline").textContent = result.summary;
+    // In plain words: the server's explanation of this run (runs saved before this feature have none).
+    const story = Array.isArray(result.plain_story) ? result.plain_story : [];
+    const plain = this.byId("plainWords");
+    if (plain) {
+      plain.hidden = !story.length;
+      this.byId("plainStory").innerHTML = story.map((s) => `<section class="plain-part"><h3>${Html.escape(s.title)}</h3><p>${Html.escape(s.text)}</p></section>`).join("");
+    }
     this.byId("metrics").innerHTML = ResultViews.metrics(result);
     this.byId("notices").innerHTML = ResultViews.notices(result);
     const picture = this.byId("picture");
@@ -271,15 +284,15 @@ export class ResultsPage extends PublicPage {
         note: "Each slice is a share of everything both paths end with, so the two paths can be compared at a glance.",
         slices: [
           { group: "Buying", name: "Home equity after selling costs", value: last.equity, color: BLUE },
-          { group: "Buying", name: "Investments", value: last.buyer_investment, color: "#8ab8f3" },
+          { group: "Buying", name: "Investments", value: last.buyer_investment, color: BLUE_LIGHT },
           { group: "Renting and investing", name: "Investments", value: last.rent, color: GREEN }] });
       case "housing": return LineChart.pie({ title: "Where the housing money went", center: "Total spent", total: sum("owner_cost") + sum("rent_cost"), format: money,
         note: "All monthly housing payments over the period. Loan repaid builds equity; the other owning costs do not. Down payment and closing costs are not included.",
         slices: [
-          { group: "Owning", name: "Mortgage interest", value: sum("interest_paid"), color: "#1f5fae" },
+          { group: "Owning", name: "Mortgage interest", value: sum("interest_paid"), color: BLUE_DARK },
           { group: "Owning", name: "Loan repaid (principal)", value: sum("principal_paid"), color: BLUE },
-          { group: "Owning", name: "Property tax", value: sum("property_tax"), color: "#7fb2f0" },
-          { group: "Owning", name: "Insurance and upkeep", value: sum("upkeep_insurance"), color: "#b9d5f7" },
+          { group: "Owning", name: "Property tax", value: sum("property_tax"), color: BLUE_MID },
+          { group: "Owning", name: "Insurance and upkeep", value: sum("upkeep_insurance"), color: BLUE_PALE },
           { group: "Owning", name: "Mortgage insurance", value: sum("mortgage_insurance"), color: PURPLE },
           { group: "Renting", name: "Rent and renters insurance", value: sum("rent_cost"), color: GREEN }].filter((s) => s.value !== 0) });
       case "investments": {
@@ -289,9 +302,9 @@ export class ResultsPage extends PublicPage {
           note: "Money put in is the starting amount plus everything invested monthly; growth is what the market added.",
           slices: [
             { group: "Buyer", name: "Money put in", value: buyIn, color: BLUE },
-            { group: "Buyer", name: "Market growth", value: p.buyer_growth ?? sum("buyer_gain"), color: "#8ab8f3" },
+            { group: "Buyer", name: "Market growth", value: p.buyer_growth ?? sum("buyer_gain"), color: BLUE_LIGHT },
             { group: "Renter", name: "Money put in", value: rentIn, color: GREEN },
-            { group: "Renter", name: "Market growth", value: p.renter_growth ?? sum("renter_gain"), color: "#7fd8b6" }] });
+            { group: "Renter", name: "Market growth", value: p.renter_growth ?? sum("renter_gain"), color: GREEN_LIGHT }] });
       }
       default: return LineChart.pie({ title: "The home at the end", center: "Home value", total: last.home, format: money,
         note: "What the home is worth, split into what is still owed, the cost of selling, and the owner's equity.",
@@ -410,6 +423,8 @@ export class ResultsPage extends PublicPage {
     this.byId("marketSeries").addEventListener("change", () => { this.#marketKey = this.byId("marketSeries").value; this.#renderTab(); });
     for (const name of STYLES) this.byId(`style-${name}`)?.addEventListener("click", () => { this.#style = name; this.#renderTab(); });
     this.document.addEventListener?.("viewchange", () => { if (this.#run) this.#renderTab(); });
+    // Charts draw with the theme's colors, so redraw them when Day, Night or Eye comfort is chosen.
+    this.document.addEventListener?.("themechange", () => { if (this.#run) this.#renderTab(); });
     this.byId("exportYearly").addEventListener("click", () => this.#exportYearly());
   }
 }

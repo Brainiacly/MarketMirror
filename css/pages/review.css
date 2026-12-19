@@ -96,7 +96,7 @@
 .assumption-details > summary {
   cursor: pointer;
   font-weight: 700;
-  color: var(--accent, #1a5fa8);
+  color: var(--link);
   padding: 10px 0;
 }
 

@@ -82,8 +82,8 @@
   width: 26px;
   height: 26px;
   font-weight: 800;
-  color: #fff;
-  background: var(--navy-bg, var(--navy));
+  color: var(--on-primary);
+  background: var(--navy-bg);
   border-radius: 50%;
 }
 
@@ -102,3 +102,9 @@
   display: grid;
   gap: 20px;
 }
+
+/* Credits and licenses */
+.credit-list { display: grid; grid-template-columns: minmax(0, 12rem) minmax(0, 1fr); gap: 10px 18px; margin: 0; }
+.credit-list dt { font-weight: 700; }
+.credit-list dd { margin: 0; line-height: 1.6; }
+@media (max-width: 600px) { .credit-list { grid-template-columns: minmax(0, 1fr); } .credit-list dd { margin-bottom: 8px; } }

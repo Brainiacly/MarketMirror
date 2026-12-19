@@ -63,13 +63,13 @@
 .message.error {
   color: var(--red);
   background: var(--surface-red);
-  border: 1px solid #e5b3b3;
+  border: 1px solid var(--line-red);
 }
 
 .message.success {
   color: var(--text-green);
   background: var(--surface-green);
-  border: 1px solid #a9d8c0;
+  border: 1px solid var(--line-green);
 }
 
 .message.warn {

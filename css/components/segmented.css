@@ -25,9 +25,9 @@
 
 .segmented button[aria-selected=true],
 .segmented button[aria-pressed=true] {
-  color: #fff;
-  background: #172f49;
-  border-color: #172f49;
+  color: var(--on-primary);
+  background: var(--selected);
+  border-color: var(--selected);
 }
 
 .tab-panel {
