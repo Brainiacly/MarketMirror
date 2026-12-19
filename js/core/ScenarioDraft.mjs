@@ -6,7 +6,7 @@ const INPUTS = Object.freeze({ city: CITY, year: "2016", cash: "80,000", years: 
 const ASSUMPTIONS = Object.freeze({
   price_tier: "middle", years_in_home: "", price_override: "", rate_override: "", closing: "", tax: "",
   insurance: "", maintenance: "", rent_override: "", renter_insurance: "", selling: "",
-  use_budget: "", monthly_budget: ""
+  use_budget: "", monthly_budget: "", budget_inflation: "on", budget_growth: ""
 });
 const PERCENT = Object.freeze(["closing", "selling", "tax", "maintenance"]);
 const MONEY = Object.freeze(["price_override", "rent_override", "insurance", "renter_insurance"]);
@@ -95,7 +95,16 @@ export class ScenarioDraft {
     const classic = globalThis.document?.documentElement?.dataset?.view === "classic";
     if (assumptions.use_budget === "on" && !classic) {
       const budget = MoneyField.number(String(assumptions.monthly_budget ?? ""));
-      if (Number.isFinite(budget) && budget > 0) body.monthly_budget = budget;
+      if (Number.isFinite(budget) && budget > 0) {
+        body.monthly_budget = budget;
+        // Default: rises with actual inflation (no budget_growth sent). Otherwise a set percent a year, or 0 to stay the same.
+        if (assumptions.budget_inflation !== "on") {
+          // Not with inflation: the visitor's own yearly increase, or the same budget every year when left empty.
+          const raw = String(assumptions.budget_growth ?? "").trim();
+          const growth = raw === "" ? 0 : Number(raw);
+          body.budget_growth = Number.isFinite(growth) ? growth : 0;
+        }
+      }
     }
     for (const name of OVERRIDES) {
       const raw = String(assumptions[name] ?? "").trim();

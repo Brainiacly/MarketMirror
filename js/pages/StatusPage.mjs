@@ -2,6 +2,7 @@ import { PublicPage } from "../core/PublicPage.mjs";
 import { Format } from "../core/Format.mjs";
 import { Html } from "../core/Html.mjs";
 import { Overview } from "../components/Overview.mjs";
+import { ModelCard } from "../components/ModelCard.mjs";
 
 // Status: lights for each part of the system, charts that say what they show, data freshness and model accuracy.
 const NAMES = Object.freeze({ home: "Home values (middle price level)", home_lower: "Home values (lower)", home_upper: "Home values (upper)", rent: "Rent", stock: "Stock market returns" });
@@ -81,7 +82,7 @@ export class StatusPage extends PublicPage {
   static svg(kind, chart, width = 520, height = 200) {
     const h = chart.history, f = chart.forecast;
     if (!h.length) return '<p class="note">No data yet.</p>';
-    const points = [...h.map(([m, v]) => ({ m, v })), ...f.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+    const points = [...h.map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...f.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
     const all = points.flatMap((p) => [p.v, p.lo, p.hi]).filter(Number.isFinite);
     let lo = Math.min(...all), hi = Math.max(...all);
     if (kind === "return") { lo = Math.min(lo, -0.01); hi = Math.max(hi, 0.01); }
@@ -102,6 +103,13 @@ export class StatusPage extends PublicPage {
       + zero + bars + (area ? `<path d="${area}" class="band"/>` : "")
       + (kind === "return" ? "" : `<path d="${path(past, "v")}L${X(past.at(-1).i)},${pad.t + H}L${X(0)},${pad.t + H}Z" fill="url(#g-${chart.key})"/><path d="${path(past, "v")}" class="line"/>`)
       + (join.length ? `<path d="${path(join, "v")}" class="line forecast"/>` : "") + today
+      + (() => {
+        // Shade the stretch of estimated months and label it, the same way as the results charts.
+        const est = past.filter((p) => p.e);
+        if (!est.length) return "";
+        const a = X(est[0].i), b = X(est.at(-1).i + 1 < points.length ? est.at(-1).i + 1 : est.at(-1).i);
+        return `<rect x="${a.toFixed(1)}" y="${pad.t}" width="${Math.max(2, b - a).toFixed(1)}" height="${H}" class="estimated-range"/><text x="${(a + 4).toFixed(1)}" y="${pad.t + 10}" class="tag">estimated</text>`;
+      })()
       + `<text x="${pad.l}" y="${height - 6}" class="tag">${Html.escape(Format.monthName(points[0].m))}</text>`
       + `<text x="${pad.l + W}" y="${height - 6}" class="tag end">${Html.escape(Format.monthName(points.at(-1).m))}</text>`
       + `<line class="cursor" x1="0" x2="0" y1="${pad.t}" y2="${pad.t + H}" hidden/></svg>`;
@@ -116,7 +124,7 @@ export class StatusPage extends PublicPage {
 
   #bindChart(element, kind, chart) {
     const svg = element.querySelector("svg"); if (!svg) return;
-    const points = [...chart.history.map(([m, v]) => ({ m, v })), ...chart.forecast.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+    const points = [...chart.history.map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...chart.forecast.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
     const readout = this.byId(`${element.id}Readout`), cursor = svg.querySelector(".cursor");
     const show = (clientX) => {
       const box = svg.getBoundingClientRect();
@@ -124,7 +132,7 @@ export class StatusPage extends PublicPage {
       const p = points[i];
       const x = 8 + (i / Math.max(1, points.length - 1)) * (520 - 16);
       cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); cursor.removeAttribute("hidden");
-      readout.textContent = `${Format.monthName(p.m)}: ${StatusPage.value(kind, p.v)} ${p.f ? `(forecast${Number.isFinite(p.lo) ? `, likely ${StatusPage.value(kind, p.lo)} to ${StatusPage.value(kind, p.hi)}` : ""})` : "(published data)"}`;
+      readout.textContent = `${Format.monthName(p.m)}: ${StatusPage.value(kind, p.v)} ${p.f ? `(forecast${Number.isFinite(p.lo) ? `, likely ${StatusPage.value(kind, p.lo)} to ${StatusPage.value(kind, p.hi)}` : ""})` : p.e ? "(estimated: filled in, not published)" : "(published data)"}`;
     };
     svg.addEventListener("pointermove", (e) => show(e.clientX));
     svg.addEventListener("pointerdown", (e) => show(e.clientX));
@@ -206,6 +214,8 @@ export class StatusPage extends PublicPage {
     this.byId("freshness").innerHTML = this.#freshness(data.sources || []);
     this.byId("modelNote").textContent = data.model ? "The average forecast miss on months the model never saw, against the allowed error (dark mark). Shorter bars are better." : "";
     this.byId("accuracy").innerHTML = this.#accuracy(data.model);
+    const made = this.byId("modelMade");
+    if (made) made.innerHTML = data.model?.details ? ModelCard.render(data.model) : data.model ? "<p>Details appear after the server is updated to the latest version.</p>" : ModelCard.render(null);
     for (const c of CHARTS) {
       const chart = (data.charts || []).find((x) => x.key === c.key) || { key: c.key, history: [], forecast: [] };
       const element = this.byId(c.id);
@@ -213,6 +223,10 @@ export class StatusPage extends PublicPage {
       element.innerHTML = StatusPage.svg(c.kind, chart);
       this.byId(`${c.id}Takeaway`).textContent = data.older ? "Charts appear after the server is updated to the latest version." : StatusPage.takeaway(c.kind, chart);
       this.#bindChart(element, c.kind, chart);
+      // Say plainly when part of the line is filled in rather than published.
+      const filled = (chart.history || []).filter((h) => h[2] === "estimated");
+      const take = this.byId(`${c.id}Takeaway`);
+      if (take && filled.length) take.textContent += ` Shaded: ${Format.monthName(filled[0][0])} to ${Format.monthName(filled.at(-1)[0])} are estimated (${filled.length} months), filled in where the source has no published value.`;
     }
   }
 }

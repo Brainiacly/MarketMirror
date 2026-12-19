@@ -27,9 +27,11 @@ export class Format {
 
   static compactMoney(amount) {
     if (!Number.isFinite(amount)) return "—";
-    if (Math.abs(amount) >= 1e6) return `$${(amount / 1e6).toFixed(Math.abs(amount) >= 1e7 ? 0 : 1)}M`;
-    if (Math.abs(amount) >= 1e3) return `$${Math.round(amount / 1e3)}K`;
-    return `$${Math.round(amount)}`;
+    const sign = amount < 0 ? "−" : "", a = Math.abs(amount);
+    const trim = (v) => String(Number(v.toFixed(1)));
+    if (a >= 1e6) return `${sign}$${a >= 1e7 ? Math.round(a / 1e6) : trim(a / 1e6)}M`;
+    if (a >= 1e3) return `${sign}$${a >= 1e4 ? Math.round(a / 1e3) : trim(a / 1e3)}K`;
+    return `${sign}$${Math.round(a)}`;
   }
 
   static percent(value, digits = 2) {

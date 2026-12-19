@@ -18,8 +18,8 @@ const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "S
 const TABS = Object.freeze({
   overview: {
     title: "Value of each path",
-    note: "Ending wealth of each path over the comparison period, and the difference between them.",
-    series: [["Buying", "buy", BLUE], ["Renting", "rent", GREEN]],
+    note: "Wealth of each path over time. Difference is buying minus renting; above zero, buying is ahead.",
+    series: [["Buying", "buy", BLUE], ["Renting", "rent", GREEN], ["Difference", "difference", GOLD]],
     columns: [
       ["Buying wealth", (r) => Format.money(r.buy)],
       ["Renting wealth", (r) => Format.money(r.rent)],
@@ -28,20 +28,22 @@ const TABS = Object.freeze({
   },
   housing: {
     title: "Monthly housing costs",
-    note: "What each path spends on housing each month, and in total. The cheaper path invests the difference.",
-    series: [["Owning", "owner_cost", BLUE], ["Renting", "rent_cost", GREEN]],
+    note: "Monthly housing cost of each path. Difference is owning minus renting; the cheaper path invests it.",
+    series: [["Owning", "owner_cost", BLUE], ["Renting", "rent_cost", GREEN], ["Difference", "cost_difference", GOLD]],
     columns: [
       ["Owning cost", (r) => Format.money(r.owner_cost)],
       ["Renting cost", (r) => Format.money(r.rent_cost)],
       ["Owning total to date", (r) => Format.money(r.owner_total)],
       ["Renting total to date", (r) => Format.money(r.rent_total)],
-      ["Invested that month", (r) => r.owner_cost > r.rent_cost ? `${Format.money(r.owner_cost - r.rent_cost)} by renter` : r.rent_cost > r.owner_cost ? `${Format.money(r.rent_cost - r.owner_cost)} by owner` : "—"]
+      ["Monthly budget", (r) => (r.budget_mode ? Format.money(r.shared_spending) : "")],
+      ["Buyer invested", (r) => Format.money(r.owner_contribution)],
+      ["Renter invested", (r) => Format.money(r.renter_contribution)]
     ]
   },
   investments: {
     title: "Investment portfolios",
     note: "Money each path invested, what it earned, and the value of each portfolio.",
-    series: [["Buyer's investments", "buyer_investment", BLUE], ["Renter's investments", "rent", GREEN]],
+    series: [["Buyer", "buyer_investment", BLUE], ["Renter", "rent", GREEN]],
     columns: [
       ["Stock return", (r) => Format.percent(r.stock_return)],
       ["Buyer added", (r) => Format.money(r.owner_contribution)],
@@ -87,10 +89,11 @@ export class ResultsPage extends PublicPage {
     let rent = 0;
     return rows.map((row) => {
       const known = Number.isFinite(row.owner_cost) && Number.isFinite(row.rent_cost);
-      if (!known) return { ...row, owner_total: null, rent_total: null };
+      const difference = Number.isFinite(row.buy) && Number.isFinite(row.rent) ? row.buy - row.rent : null;
+      if (!known) return { ...row, owner_total: null, rent_total: null, difference, cost_difference: null };
       owner += row.owner_cost;
       rent += row.rent_cost;
-      return { ...row, owner_total: owner, rent_total: rent };
+      return { ...row, owner_total: owner, rent_total: rent, difference, cost_difference: row.owner_cost - row.rent_cost };
     });
   }
 
@@ -219,44 +222,75 @@ export class ResultsPage extends PublicPage {
     if (interactive) LineChart.attachReadout(svg, this.byId("readout"), months.length, describe);
   }
 
-  /** Ending breakdowns for the pie view of each tab. */
-  #rings(monthly) {
+  /** The pie view: one whole for each tab, split into the parts that make it up. */
+  #pie(monthly) {
     const result = this.#run, last = monthly[monthly.length - 1] || {};
     const sum = (key) => monthly.reduce((t, m) => t + (Number(m[key]) || 0), 0);
-    const buyerStart = Number(result.initial_buyer_investment) || 0, renterStart = Number(result.initial_renter_investment) || 0;
+    const p = result.monthly_picture || {};
+    const money = Format.money;
     switch (this.#tab) {
-      case "overview": return [
-        { name: "Buying: what the wealth is made of", center: "Buying wealth", total: last.buy, slices: [
-          { name: "Home equity after selling costs", value: last.equity, color: BLUE }, { name: "Investments", value: last.buyer_investment, color: GOLD }] },
-        { name: "Renting: what the wealth is made of", center: "Renting wealth", total: last.rent, slices: [
-          { name: "Starting cash", value: renterStart, color: GREEN }, { name: "Money added", value: sum("renter_contribution"), color: PURPLE }, { name: "Market growth", value: sum("renter_gain"), color: GOLD }] }];
-      case "housing": return [
-        { name: "Total spent on housing", center: "Both paths", total: (last.owner_total || 0) + (last.rent_total || 0), slices: [
-          { name: "Owning", value: last.owner_total, color: BLUE }, { name: "Renting", value: last.rent_total, color: GREEN }] }];
-      case "investments": return [
-        { name: "Buyer's portfolio", center: "Ending value", total: last.buyer_investment, slices: [
-          { name: "Left after buying", value: buyerStart, color: BLUE }, { name: "Money added", value: sum("owner_contribution"), color: PURPLE }, { name: "Market growth", value: sum("buyer_gain"), color: GOLD }] },
-        { name: "Renter's portfolio", center: "Ending value", total: last.rent, slices: [
-          { name: "Starting cash", value: renterStart, color: GREEN }, { name: "Money added", value: sum("renter_contribution"), color: PURPLE }, { name: "Market growth", value: sum("renter_gain"), color: GOLD }] }];
-      default: return [
-        { name: "Home value at the end", center: "Home value", total: last.home, slices: [
-          { name: "Loan still owed", value: last.loan, color: RED }, { name: "Selling costs", value: last.selling_cost, color: GOLD }, { name: "Equity after selling", value: last.equity, color: GREEN }] }];
+      case "overview": return LineChart.pie({ title: "Ending wealth of both paths", center: "Both paths", total: (last.buy || 0) + (last.rent || 0), format: money,
+        note: "Each slice is a share of everything both paths end with, so the two paths can be compared at a glance.",
+        slices: [
+          { group: "Buying", name: "Home equity after selling costs", value: last.equity, color: BLUE },
+          { group: "Buying", name: "Investments", value: last.buyer_investment, color: "#8ab8f3" },
+          { group: "Renting and investing", name: "Investments", value: last.rent, color: GREEN }] });
+      case "housing": return LineChart.pie({ title: "Where the housing money went", center: "Total spent", total: sum("owner_cost") + sum("rent_cost"), format: money,
+        note: "All monthly housing payments over the period. Loan repaid builds equity; the other owning costs do not. Down payment and closing costs are not included.",
+        slices: [
+          { group: "Owning", name: "Mortgage interest", value: sum("interest_paid"), color: "#1f5fae" },
+          { group: "Owning", name: "Loan repaid (principal)", value: sum("principal_paid"), color: BLUE },
+          { group: "Owning", name: "Property tax", value: sum("property_tax"), color: "#7fb2f0" },
+          { group: "Owning", name: "Insurance and upkeep", value: sum("upkeep_insurance"), color: "#b9d5f7" },
+          { group: "Owning", name: "Mortgage insurance", value: sum("mortgage_insurance"), color: PURPLE },
+          { group: "Renting", name: "Rent and renters insurance", value: sum("rent_cost"), color: GREEN }].filter((s) => s.value !== 0) });
+      case "investments": {
+        const buyIn = (p.buyer_start ?? result.initial_buyer_investment ?? 0) + (p.buyer_added ?? sum("owner_contribution"));
+        const rentIn = (p.renter_start ?? result.initial_renter_investment ?? 0) + (p.renter_added ?? sum("renter_contribution"));
+        return LineChart.pie({ title: "What the portfolios are made of", center: "Both portfolios", total: (last.buyer_investment || 0) + (last.rent || 0), format: money,
+          note: "Money put in is the starting amount plus everything invested monthly; growth is what the market added.",
+          slices: [
+            { group: "Buyer", name: "Money put in", value: buyIn, color: BLUE },
+            { group: "Buyer", name: "Market growth", value: p.buyer_growth ?? sum("buyer_gain"), color: "#8ab8f3" },
+            { group: "Renter", name: "Money put in", value: rentIn, color: GREEN },
+            { group: "Renter", name: "Market growth", value: p.renter_growth ?? sum("renter_gain"), color: "#7fd8b6" }] });
+      }
+      default: return LineChart.pie({ title: "The home at the end", center: "Home value", total: last.home, format: money,
+        note: "What the home is worth, split into what is still owed, the cost of selling, and the owner's equity.",
+        slices: [
+          { name: "Loan still owed", value: last.loan, color: RED },
+          { name: "Selling costs", value: last.selling_cost, color: GOLD },
+          { name: "Equity after selling", value: last.equity, color: GREEN }] });
     }
   }
+
 
   #renderPath(spec, monthly, months, shownRows) {
     const series = spec.series.map(([name, key, color]) => ({ name, color, values: monthly.map((m) => m[key]) }));
     const kinds = monthly.map(ResultsPage.kindOf);
     if (this.#style === "pie") {
-      this.byId("chart").innerHTML = LineChart.donuts(this.#rings(monthly), { format: Format.money, title: spec.title });
-      this.byId("legend").innerHTML = '<p class="note">Values at the end of the comparison. Point at a slice for its amount and share.</p>';
+      this.byId("chart").innerHTML = this.#pie(monthly);
+      // The pie totals every month, so say how many of them rest on estimated or forecast data.
+      const est = monthly.filter((m) => ResultsPage.kindOf(m) === "Estimated").length;
+      const fc = monthly.filter((m) => ResultsPage.kindOf(m) === "Forecast").length;
+      const parts = [est && `${est} month${est === 1 ? "" : "s"} with estimated data`, fc && `${fc} forecast month${fc === 1 ? "" : "s"}`].filter(Boolean);
+      this.byId("legend").innerHTML = parts.length ? `<p class="note">Includes ${parts.join(" and ")} out of ${monthly.length}. Switch to Line or Bars to see which.</p>` : "";
     } else {
       this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth(), style: this.#style });
-      this.byId("legend").innerHTML = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated") });
+      this.byId("legend").innerHTML = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
     }
-    this.byId("table").innerHTML = Html.table(spec.title, [{ title: "Month" }, ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }],
-      shownRows.map((m) => [Html.escape(Format.monthName(m.month)), ...spec.columns.map(([, get]) => Html.escape(get(m))), Html.tag(ResultsPage.kindOf(m))]), { raw: true });
+    const budgetMode = Boolean(this.#run?.monthly_picture?.budget);
+    const [cols, cells] = ResultsPage.withoutBlankColumns([{ title: "Month" }, ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }],
+      shownRows.map((m) => [Html.escape(Format.monthName(m.month)), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.tag(ResultsPage.kindOf(m))]));
+    this.byId("table").innerHTML = Html.table(spec.title, cols, cells, { raw: true });
     return (i) => `${Format.monthName(months[i])}: ${series.map((s) => `${s.name} ${Format.money(s.values[i])}`).join(", ")} (${kinds[i]}).`;
+  }
+
+  /** Leave out columns that have nothing in them for the rows shown (for example forecast ranges in a run with no forecasts). */
+  static withoutBlankColumns(columns, rows) {
+    const empty = (v) => v === "" || v === "—" || v === undefined || v === null;
+    const keep = columns.map((_, i) => i === 0 || rows.some((r) => !empty(r[i])));
+    return [columns.filter((_, i) => keep[i]), rows.map((r) => r.filter((_, i) => keep[i]))];
   }
 
   #renderMarket(result, monthly, months, shownRows) {
@@ -271,17 +305,19 @@ export class ResultsPage extends PublicPage {
       months, series: [{ name, values, color: BLUE }], kinds, format: axis, title: `${name} by month`, width: this.#chartWidth(), style: this.#style,
       range: { low: months.map((m) => ranges.get(m)?.low), high: months.map((m) => ranges.get(m)?.high) }
     });
-    this.byId("legend").innerHTML = LineChart.legend([{ name, color: BLUE }], { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated") });
-    this.byId("table").innerHTML = Html.table(`${name} by month`, [{ title: "Month" }, { title: name, num: true }, { title: "Type" }, { title: "Low", num: true }, { title: "High", num: true }, { title: "Method" }],
-      shownRows.map((m) => {
+    this.byId("legend").innerHTML = LineChart.legend([{ name, color: BLUE }], { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
+    const marketColumns = [{ title: "Month" }, { title: name, num: true }, { title: "Type" }, { title: "Forecast low", num: true }, { title: "Forecast high", num: true }, { title: "Where it comes from" }];
+    const marketRows = shownRows.map((m) => {
         const range = ranges.get(m.month);
         const value = ResultsPage.marketValue(m, key);
         const info = m.market_provenance?.[key] || {};
         const kind = ResultsPage.marketKind(m, key);
         return [Html.escape(Format.monthName(m.month)), Number.isFinite(value) ? Html.escape(format(value)) : "—", Html.tag(kind),
           range ? Html.escape(format(range.low)) : "—", range ? Html.escape(format(range.high)) : "—",
-          Html.escape(info.method || (kind === "Forecast" ? info.method_name || "Forecast" : "—"))];
-      }), { raw: true });
+          Html.escape(info.method || (kind === "Forecast" ? info.method_name || "Forecast" : kind === "Estimated" ? "Estimated" : "Real downloaded value"))];
+      });
+    const [mCols, mCells] = ResultsPage.withoutBlankColumns(marketColumns, marketRows);
+    this.byId("table").innerHTML = Html.table(`${name} by month`, mCols, mCells, { raw: true });
     return (i) => {
       const info = monthly[i].market_provenance?.[key] || {};
       const how = kinds[i] === "Estimated" ? ` Estimated by ${info.method || "a documented method"}${info.source ? ` from ${ResultViews.SOURCES[info.source] ?? info.source}` : ""}.` : "";

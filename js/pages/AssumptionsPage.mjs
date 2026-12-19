@@ -62,6 +62,7 @@ export class AssumptionsPage extends PublicPage {
     await this.#loadDefaults();
     this.#restore();
     this.#restoreBudget();
+    this.#budgetLabel();
     this.#enhanceControls();
     this.#bindEvents();
   }
@@ -215,8 +216,20 @@ export class AssumptionsPage extends PublicPage {
     box.checked = saved.use_budget === "on";
     amount.value = saved.monthly_budget || "";
     MoneyField.refresh(amount);
+    this.byId("f-budget_inflation").checked = saved.budget_inflation !== "";
+    this.byId("f-budget_growth").value = saved.budget_growth || "";
+    this.byId("budgetGrowthBox").hidden = this.byId("f-budget_inflation").checked;
     this.byId("budgetBox").hidden = !box.checked;
     if (box.checked) { const details = this.document.getElementById?.("assumptionDetails"); if (details) details.open = true; }
+  }
+
+  /** "Starting monthly budget" when it rises each year; "Monthly budget (fixed)" when it stays the same. */
+  #budgetLabel() {
+    const label = this.byId("budgetLabel");
+    if (!label) return;
+    const inflation = this.byId("f-budget_inflation")?.checked;
+    const growth = Number(String(this.byId("f-budget_growth")?.value ?? "").trim() || 0);
+    label.textContent = inflation || growth ? "Starting monthly budget ($)" : "Monthly budget, fixed ($)";
   }
 
   #budgetValid() {
@@ -225,16 +238,24 @@ export class AssumptionsPage extends PublicPage {
     const value = MoneyField.number(String(amount.value));
     const message = !String(amount.value).trim() ? "Enter your monthly budget, or uncheck the box."
       : !Number.isFinite(value) || value <= 0 ? "Enter an amount above $0." : value > 10000000 ? "Enter $10,000,000 or less." : "";
+    const growthField = this.byId("f-budget_growth"), growth = Number(String(growthField.value).trim());
+    const growthMessage = this.byId("f-budget_inflation").checked || !String(growthField.value).trim() ? ""
+      : !Number.isFinite(growth) ? "Enter a percent, for example 3, or leave it empty." : growth < -20 || growth > 50 ? "Enter a percent from -20 to 50." : "";
+    const growthNote = this.byId("msg-budget_growth");
+    growthNote.textContent = growthMessage;
+    growthNote.className = growthMessage ? "field-msg error" : "field-msg";
+    if (growthMessage) growthField.setAttribute("aria-invalid", "true"); else growthField.removeAttribute("aria-invalid");
     const note = this.byId("msg-monthly_budget");
     note.textContent = message;
     note.className = message ? "field-msg error" : "field-msg";
     if (message) amount.setAttribute("aria-invalid", "true"); else amount.removeAttribute("aria-invalid");
-    return !message;
+    return !message && !growthMessage;
   }
 
   #saveBudget() {
     const box = this.byId("f-use_budget"), amount = this.byId("f-monthly_budget");
-    if (box && amount) this.#draft.saveAssumptions({ use_budget: box.checked ? "on" : "", monthly_budget: String(amount.value) });
+    if (box && amount) this.#draft.saveAssumptions({ use_budget: box.checked ? "on" : "", monthly_budget: String(amount.value),
+      budget_inflation: this.byId("f-budget_inflation").checked ? "on" : "", budget_growth: String(this.byId("f-budget_growth").value) });
   }
 
   #save() {
@@ -332,6 +353,12 @@ export class AssumptionsPage extends PublicPage {
       this.#saveBudget();
     });
     this.byId("f-monthly_budget")?.addEventListener("input", () => { this.#budgetValid(); this.#saveBudget(); });
+    this.byId("f-budget_inflation")?.addEventListener("change", (event) => {
+      this.byId("budgetGrowthBox").hidden = event.target.checked;
+      this.#budgetLabel();
+      this.#budgetValid(); this.#saveBudget();
+    });
+    this.byId("f-budget_growth")?.addEventListener("input", () => { this.#budgetLabel(); this.#budgetValid(); this.#saveBudget(); });
     for (const button of this.document.querySelectorAll("[data-reset]")) {
       button.addEventListener("click", () => this.#reset(button.dataset.reset));
     }

@@ -205,3 +205,5 @@ select[aria-invalid=true] {
 .budget-field .check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
 .budget-field .check input { width: 20px; height: 20px; }
 .budget-box { display: grid; gap: 6px; margin-top: 10px; max-width: 420px; }
+.budget-growth { display: grid; gap: 6px; max-width: 200px; }
+.budget-box .check { font-weight: 600; margin-top: 4px; }

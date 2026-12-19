@@ -159,13 +159,16 @@ ASSUMPTIONS = """
 """ + '<div class="assumption-groups">\n' + "\n".join([
     group("Monthly budget", [
         '<div class="field budget-field"><label class="check" for="f-use_budget"><input type="checkbox" id="f-use_budget" name="use_budget" aria-controls="budgetBox"> '
-        'Set a monthly budget for housing and investing</label>'
-        '<div id="budgetBox" class="budget-box" hidden><label for="f-monthly_budget">Monthly budget ($)</label>'
+        'Use a monthly budget for housing and investing</label>'
+        '<div id="budgetBox" class="budget-box" hidden><label for="f-monthly_budget" id="budgetLabel">Starting monthly budget ($)</label>'
         '<input id="f-monthly_budget" name="monthly_budget" inputmode="decimal" autocomplete="off" data-money-min="1" data-money-max="10000000" aria-describedby="msg-monthly_budget budgetNote">'
         '<p id="msg-monthly_budget" class="field-msg"></p>'
-        '<p id="budgetNote" class="note">Both paths get this amount each month for housing and investing; it rises with inflation each year. '
-        'What housing leaves is invested. If housing costs more than the budget, the shortfall comes out of that path&#39;s investments, so results can be negative. '
-        'Unchecked, both paths spend the same and the cheaper one invests the difference.</p></div></div>',
+        '<label class="check" for="f-budget_inflation"><input type="checkbox" id="f-budget_inflation" name="budget_inflation" checked aria-controls="budgetGrowthBox"> '
+        'Increase the budget with inflation each year</label>'
+        '<div id="budgetGrowthBox" class="budget-growth" hidden><label for="f-budget_growth">Annual increase (%)</label>'
+        '<input id="f-budget_growth" name="budget_growth" type="number" inputmode="decimal" min="-20" max="50" step="0.1" placeholder="0 (fixed)" aria-describedby="msg-budget_growth">'
+        '<p id="msg-budget_growth" class="field-msg"></p></div>'
+        '<p id="budgetNote" class="note">Housing is paid from the budget and the remainder is invested. A shortfall is drawn from investments and can produce a negative balance. ' + info("budget", "Monthly budget") + '</p></div></div>',
     ]),
     group("Property", [
         field("price_tier", "Home price level", '<select id="f-price_tier" name="price_tier" aria-describedby="msg-price_tier"><option value="middle">Middle</option><option value="lower">Lower</option><option value="upper">Upper</option></select>', "home-price", "Changing the level updates the home price."),
@@ -332,6 +335,9 @@ STATUS = """
 <div id="freshness" class="freshness"></div></section>
 <section class="card" aria-labelledby="modelHeading"><div class="card-head"><h2 id="modelHeading">Forecast accuracy <button type="button" class="icon-btn" data-term="chart-accuracy" aria-label="How to read forecast accuracy">i</button></h2><p id="modelNote"></p></div>
 <div id="accuracy" class="accuracy"></div></section>
+<section class="card" aria-labelledby="madeHeading"><div class="card-head"><h2 id="madeHeading">How the forecast model was made <button type="button" class="icon-btn" data-term="model-made" aria-label="About the forecast model">i</button></h2>
+<p>Openly: what goes in, how it was trained, and how it did on months it never saw. Estimated values are never used to train or test it.</p></div>
+<div id="modelMade"><p>Loading…</p></div></section>
 """
 
 PROBLEM = """

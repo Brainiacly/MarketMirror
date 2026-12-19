@@ -78,3 +78,36 @@
   .board-grid, .freshness { grid-template-columns: 1fr; }
   .meter-row { grid-template-columns: 1fr; gap: 6px; }
 }
+
+/* How the forecast model was made */
+.model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin: 10px 0 14px; }
+.model-grid .board-panel { padding: 14px 16px; border-radius: 12px; }
+.model-grid h3 { margin: 0 0 6px; }
+.model-arch, .model-chart { width: 100%; height: auto; max-height: 230px; display: block; margin: 6px 0 10px; }
+.model-arch rect { stroke-width: 1.5; }
+.model-arch .in rect { fill: #0e749022; stroke: #22d3ee; } .model-arch .mid rect { fill: #8b5cf622; stroke: #a78bfa; }
+.model-arch .out rect { fill: #f59e0b22; stroke: #fbbf24; } .model-arch .fc rect { fill: #10b98122; stroke: #34d399; }
+.model-arch .t { font-size: 15px; font-weight: 800; fill: currentColor; } .model-arch .s { font-size: 12px; fill: currentColor; opacity: .75; }
+.model-arch .arrow { stroke: currentColor; stroke-width: 2; opacity: .6; } .model-arch .arrowhead { fill: currentColor; opacity: .6; }
+.model-chart .axis { stroke: currentColor; opacity: .3; } .model-chart .lbl { font-size: 11px; fill: currentColor; opacity: .75; }
+.model-chart .loss { fill: none; stroke: #f472b6; stroke-width: 2.5; } .model-chart .alpha { fill: none; stroke: #fbbf24; stroke-width: 1.8; stroke-dasharray: 5 4; }
+.model-chart .chosen { stroke: #34d399; stroke-width: 2; stroke-dasharray: 3 3; }
+.chart-key .k { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin: 0 4px 2px 10px; vertical-align: middle; }
+.chart-key .k.loss { background: #f472b6; } .chart-key .k.alpha { background: #fbbf24; } .chart-key .k.a { background: #22d3ee; height: 10px; } .chart-key .k.b { background: #a78bfa; height: 10px; } .chart-key .k.limit { background: currentColor; width: 3px; height: 12px; }
+.model-facts { display: grid; gap: 6px; margin: 0; }
+.model-facts > div { display: grid; grid-template-columns: minmax(140px, 38%) 1fr; gap: 10px; padding: 5px 0; border-bottom: 1px dashed rgba(148, 163, 184, .25); }
+.model-facts dt { font-weight: 700; opacity: .85; } .model-facts dd { margin: 0; } .model-facts small { display: block; opacity: .7; }
+.model-bars { display: grid; gap: 10px; }
+.mb-name { font-weight: 700; font-size: .92rem; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.mb-track { position: relative; display: grid; gap: 3px; padding: 2px 0; }
+.mb-track .bar { display: block; height: 9px; border-radius: 999px; min-width: 2px; }
+.mb-track .bar.a { background: #22d3ee; } .mb-track .bar.b { background: #a78bfa; }
+.mb-track .limit { position: absolute; top: -2px; bottom: -2px; width: 3px; border-radius: 2px; background: currentColor; }
+.mb-val { font-size: .82rem; opacity: .8; }
+.used { font-size: .72rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
+.used.lstm { background: #10b98126; color: #059669; } .used.statistical { background: #a78bfa26; color: #7c3aed; } .used.none { background: #ef444426; color: #dc2626; }
+:root[data-theme="dark"] .used.lstm { color: #6ee7b7; } :root[data-theme="dark"] .used.statistical { color: #c4b5fd; } :root[data-theme="dark"] .used.none { color: #fca5a5; }
+@media (max-width: 520px) { .model-grid { grid-template-columns: 1fr; } .model-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+
+/* Estimated (filled-in) months on the market charts */
+.spark .estimated-range { fill: currentColor; fill-opacity: .1; }
