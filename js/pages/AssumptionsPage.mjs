@@ -53,6 +53,7 @@ export class AssumptionsPage extends PublicPage {
     if ((this.window?.location?.hash || "") === "#assumptionDetails") this.byId("assumptionDetails").open = true;
     for (const name of MONEY) MoneyField.attach(this.#fields[name]);
     MoneyField.attach(this.#primary.cash);
+    MoneyField.attach(this.byId("f-monthly_budget"));
     await this.#loadPrimary();
     if (InputRules.cashProblem(this.#primary.cash.value) === "") this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
     this.showPrototypeNote("System values are filled in from market data starting in Week 2, so each field is empty for now. You can type your own values, and Reset to default clears them.");
@@ -60,6 +61,7 @@ export class AssumptionsPage extends PublicPage {
     this.#fields.price_tier.value = this.#draft.assumptions.price_tier;
     await this.#loadDefaults();
     this.#restore();
+    this.#restoreBudget();
     this.#enhanceControls();
     this.#bindEvents();
   }
@@ -205,7 +207,38 @@ export class AssumptionsPage extends PublicPage {
     if (changed && details) details.open = true;
   }
 
+  /** Monthly budget: the checkbox shows the amount field; unchecked, the budget is kept but not used. */
+  #restoreBudget() {
+    const box = this.byId("f-use_budget"), amount = this.byId("f-monthly_budget");
+    if (!box || !amount) return;
+    const saved = this.#draft.assumptions;
+    box.checked = saved.use_budget === "on";
+    amount.value = saved.monthly_budget || "";
+    MoneyField.refresh(amount);
+    this.byId("budgetBox").hidden = !box.checked;
+    if (box.checked) { const details = this.document.getElementById?.("assumptionDetails"); if (details) details.open = true; }
+  }
+
+  #budgetValid() {
+    const box = this.byId("f-use_budget"), amount = this.byId("f-monthly_budget");
+    if (!box || !box.checked) return true;
+    const value = MoneyField.number(String(amount.value));
+    const message = !String(amount.value).trim() ? "Enter your monthly budget, or uncheck the box."
+      : !Number.isFinite(value) || value <= 0 ? "Enter an amount above $0." : value > 10000000 ? "Enter $10,000,000 or less." : "";
+    const note = this.byId("msg-monthly_budget");
+    note.textContent = message;
+    note.className = message ? "field-msg error" : "field-msg";
+    if (message) amount.setAttribute("aria-invalid", "true"); else amount.removeAttribute("aria-invalid");
+    return !message;
+  }
+
+  #saveBudget() {
+    const box = this.byId("f-use_budget"), amount = this.byId("f-monthly_budget");
+    if (box && amount) this.#draft.saveAssumptions({ use_budget: box.checked ? "on" : "", monthly_budget: String(amount.value) });
+  }
+
   #save() {
+    this.#saveBudget();
     const values = { price_tier: this.#fields.price_tier.value, years_in_home: this.#fields.years_in_home.value };
     for (const name of OVERRIDES) values[name] = this.#isUser(name) ? this.#fields[name].value : "";
     this.#draft.saveAssumptions(values);
@@ -261,7 +294,7 @@ export class AssumptionsPage extends PublicPage {
       return;
     }
     this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
-    const valid = OVERRIDES.map((name) => this.#validate(name)).every(Boolean);
+    const valid = [...OVERRIDES.map((name) => this.#validate(name)), this.#budgetValid()].every(Boolean);
     if (!valid) {
       this.say("status", "Some values need attention. Check the messages under the highlighted fields.", "error");
       const details = this.document.getElementById?.("assumptionDetails");
@@ -292,6 +325,13 @@ export class AssumptionsPage extends PublicPage {
 
   #bindEvents() {
     this.#form.addEventListener("submit", (event) => this.#run(event));
+    this.byId("f-use_budget")?.addEventListener("change", (event) => {
+      this.byId("budgetBox").hidden = !event.target.checked;
+      if (event.target.checked) this.byId("f-monthly_budget").focus?.();
+      else { this.byId("msg-monthly_budget").textContent = ""; this.byId("f-monthly_budget").removeAttribute("aria-invalid"); }
+      this.#saveBudget();
+    });
+    this.byId("f-monthly_budget")?.addEventListener("input", () => { this.#budgetValid(); this.#saveBudget(); });
     for (const button of this.document.querySelectorAll("[data-reset]")) {
       button.addEventListener("click", () => this.#reset(button.dataset.reset));
     }

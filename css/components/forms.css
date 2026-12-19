@@ -195,3 +195,13 @@ select[aria-invalid=true] {
 .slider-row input[type="range"]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 3px solid var(--blue); }
 .slider-row input[type="range"]:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 4px; }
 .slider-ends { display: flex; justify-content: space-between; font-size: .78rem; color: var(--muted); }
+
+/* Optional monthly budget: a checkbox that reveals the amount. */
+.budget-field .check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.budget-field .check input { width: 20px; height: 20px; }
+.budget-box { display: grid; gap: 6px; margin-top: 10px; max-width: 420px; }
+
+/* Optional monthly budget: a checkbox that reveals the amount. */
+.budget-field .check { display: flex; align-items: center; gap: 10px; font-weight: 700; cursor: pointer; }
+.budget-field .check input { width: 20px; height: 20px; }
+.budget-box { display: grid; gap: 6px; margin-top: 10px; max-width: 420px; }

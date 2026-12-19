@@ -67,6 +67,34 @@ export class ResultViews {
       + `<span class="detail">${ResultViews.outcome(result)}</span></div>`;
   }
 
+  /** The monthly picture: what each path cost per month, what was invested, and money put in versus growth. */
+  static picture(result) {
+    const p = result.monthly_picture;
+    if (!p) return "";
+    const m = Format.money;
+    const lead = p.budget
+      ? `Both paths had a budget of ${m(p.budget)} a month for housing and investing, rising with inflation. What housing left was invested; when housing cost more, the shortfall came out of investments.`
+      : "Both paths spend the same each month. Whichever costs less that month invests the difference, so most of the ending wealth comes from these monthly amounts, not from the starting cash.";
+    const short = p.budget && (p.short_months_buyer || p.short_months_renter)
+      ? ` Housing cost more than the budget in ${p.short_months_buyer} months when buying and ${p.short_months_renter} months when renting.` : "";
+    const split = (start, added, growth) => {
+      const total = Math.abs(start) + Math.abs(added) + Math.abs(growth) || 1;
+      const pct = (v) => `${Math.max(0, (Math.abs(v) / total) * 100).toFixed(1)}%`;
+      return `<div class="money-split" role="img" aria-label="Starting money ${m(start)}, money added ${m(added)}, market growth ${m(growth)}">`
+        + `<span class="ms-start" style="width:${pct(start)}"></span><span class="ms-added" style="width:${pct(added)}"></span><span class="ms-growth" style="width:${pct(growth)}"></span></div>`
+        + `<p class="note">Starting ${m(start)} + added ${m(added)} + growth ${m(growth)}</p>`;
+    };
+    return `<section class="picture" aria-labelledby="pictureHeading"><h3 id="pictureHeading">The monthly picture</h3><p class="note">${Html.escape(lead + short)}</p>`
+      + '<div class="picture-grid">'
+      + `<div class="pic buy"><span class="label">Buying</span><span class="row"><span>Average housing cost</span><strong>${m(p.average_owner_cost)}/mo</strong></span>`
+      + `<span class="row"><span>From first to last month</span><strong>${m(p.first_owner_cost)} → ${m(p.last_owner_cost)}</strong></span>`
+      + `<span class="row"><span>Average invested</span><strong>${m(p.average_owner_invested)}/mo</strong></span>${split(p.buyer_start, p.buyer_added, p.buyer_growth)}</div>`
+      + `<div class="pic rent"><span class="label">Renting and investing</span><span class="row"><span>Average rent and insurance</span><strong>${m(p.average_rent_cost)}/mo</strong></span>`
+      + `<span class="row"><span>From first to last month</span><strong>${m(p.first_rent_cost)} → ${m(p.last_rent_cost)}</strong></span>`
+      + `<span class="row"><span>Average invested</span><strong>${m(p.average_renter_invested)}/mo</strong></span>${split(p.renter_start, p.renter_added, p.renter_growth)}</div>`
+      + '</div><p class="note picture-key"><span class="ms-key ms-start"></span> Starting money <span class="ms-key ms-added"></span> Money added each month <span class="ms-key ms-growth"></span> Market growth</p></section>';
+  }
+
   static notices(result) {
     const counts = result.coverage_counts || {};
     const out = (result.warnings || []).map((warning) => `<div class="message warn" role="note">${Html.escape(warning)}</div>`);
@@ -87,7 +115,13 @@ export class ResultViews {
       row("Loan", (r) => `${LOANS[r.scenario.loan] ?? r.scenario.loan} ${r.scenario.term}-year`),
       row("Home price level", (r) => r.scenario.price_tier || "middle"),
       row("Years in the home", (r) => (r.scenario.years_in_home ? Format.plural(r.scenario.years_in_home, "year") : "Whole period")),
+      row("Monthly budget", (r) => (r.scenario.monthly_budget ? `${Format.money(r.scenario.monthly_budget)} a month` : "Same spending on both paths")),
       row("Monthly mortgage payment", (r) => Format.money(r.mortgage_payment)),
+      row("Average monthly housing cost: buying", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_owner_cost) : "—")),
+      row("Average monthly rent", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_rent_cost) : "—")),
+      row("Average invested each month: buying", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_owner_invested) : "—")),
+      row("Average invested each month: renting", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_renter_invested) : "—")),
+      row("Renting: money added vs. market growth", (r) => (r.monthly_picture ? `${Format.money(r.monthly_picture.renter_start + r.monthly_picture.renter_added)} put in, ${Format.money(r.monthly_picture.renter_growth)} growth` : "—")),
       row("Buying: ending wealth", (r) => Format.money(r.final.buy)),
       row("Renting and investing: ending wealth", (r) => Format.money(r.final.rent)),
       row("Result", (r) => r.summary)

@@ -6,3 +6,5 @@
 :root[data-view="classic"] .chart-styles { display: none !important; }
 :root[data-view="classic"] .enhanced-source { position: static !important; width: 100%; height: auto; opacity: 1; pointer-events: auto; overflow: visible; min-height: var(--control-h); }
 :root[data-view="classic"] .site-nav a[aria-current=page] { background: #ffffff1f; box-shadow: inset 0 -3px 0 var(--gold); }
+:root[data-view="classic"] .assumption-group:has(.budget-field) { display: none !important; }
+:root[data-view="classic"] .assumption-group:has(.budget-field) { display: none !important; }

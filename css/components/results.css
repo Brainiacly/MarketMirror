@@ -106,3 +106,16 @@
 .compare-with { display: grid; grid-template-columns: auto auto minmax(180px, 1fr) auto minmax(180px, 1fr) auto; }
 .compare-with select { min-width: 0; width: 100%; }
 @media (max-width: 900px) { .compare-with { grid-template-columns: auto 1fr; } .compare-with > strong, .compare-with > .btn { grid-column: 1 / -1; } }
+
+/* The monthly picture under the summary: average costs, monthly investing, and money in vs. growth. */
+.picture { margin-top: 14px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-grey); }
+.picture h3 { margin: 0 0 4px; }
+.picture-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; margin-top: 10px; }
+.pic { display: grid; gap: 6px; padding: 12px; border-radius: 10px; background: var(--surface); border: 1px solid var(--line); }
+.pic.buy { border-top: 4px solid #2b7de9; } .pic.rent { border-top: 4px solid #14a77b; }
+.pic .label { font-weight: 800; }
+.pic .row { display: flex; justify-content: space-between; gap: 10px; font-size: .95rem; }
+.money-split { display: flex; height: 14px; margin-top: 6px; border-radius: 999px; overflow: hidden; background: var(--line); }
+.ms-start { background: #2b7de9; } .ms-added { background: #8b5cf6; } .ms-growth { background: #e3a21a; }
+.ms-key { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin: 0 4px 0 10px; vertical-align: middle; }
+.money-split + .note { margin: 2px 0 0; font-size: .85rem; }

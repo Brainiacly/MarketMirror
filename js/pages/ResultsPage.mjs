@@ -104,7 +104,9 @@ export class ResultsPage extends PublicPage {
 
   static exportCsv(result) {
     const columns = [["Year", "year"], ["Month ending", "month"], ["Figures", "label"], ["Buying wealth", "buy"], ["Renting wealth", "rent"],
-      ["Home value", "home"], ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"]];
+      ["Home value", "home"], ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"],
+      ["Owning cost that month", "owner_cost"], ["Rent and insurance that month", "rent_cost"], ["Buyer invested that month", "owner_contribution"],
+      ["Renter invested that month", "renter_contribution"], ["Monthly spending (both paths)", "shared_spending"]];
     const cell = (value) => {
       const text = typeof value === "number" ? String(Math.round(value * 10000) / 10000) : String(value ?? "");
       return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -168,6 +170,8 @@ export class ResultsPage extends PublicPage {
     this.byId("headline").textContent = result.summary;
     this.byId("metrics").innerHTML = ResultViews.metrics(result);
     this.byId("notices").innerHTML = ResultViews.notices(result);
+    const picture = this.byId("picture");
+    if (picture) picture.innerHTML = ResultViews.picture(result);
     this.byId("explanation").textContent = ResultViews.EXPLANATION;
     this.#renderTab();
   }

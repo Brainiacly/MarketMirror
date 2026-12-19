@@ -73,6 +73,12 @@
 <p id="filledNote">Every assumption is filled in from market data for your details and marked System value. Run the comparison now, or open Change assumptions to adjust any value first.</p></div>
 <details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional)</summary>
 <div class="assumption-groups">
+<fieldset class="assumption-group" data-span="1">
+<legend>Monthly budget</legend>
+<div class="group-body fields">
+<div class="field budget-field"><label class="check" for="f-use_budget"><input type="checkbox" id="f-use_budget" name="use_budget" aria-controls="budgetBox"> Set a monthly budget for housing and investing</label><div id="budgetBox" class="budget-box" hidden><label for="f-monthly_budget">Monthly budget ($)</label><input id="f-monthly_budget" name="monthly_budget" inputmode="decimal" autocomplete="off" data-money-min="1" data-money-max="10000000" aria-describedby="msg-monthly_budget budgetNote"><p id="msg-monthly_budget" class="field-msg"></p><p id="budgetNote" class="note">Both paths get this amount each month for housing and investing; it rises with inflation each year. What housing leaves is invested. If housing costs more than the budget, the shortfall comes out of that path&#39;s investments, so results can be negative. Unchecked, both paths spend the same and the cheaper one invests the difference.</p></div></div>
+</div>
+</fieldset>
 <fieldset class="assumption-group" data-span="2">
 <legend>Property</legend>
 <div class="group-body fields">

@@ -157,6 +157,16 @@ ASSUMPTIONS = """
 <p id="filledNote">Every assumption is filled in from market data for your details and marked System value. Run the comparison now, or open Change assumptions to adjust any value first.</p></div>
 <details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional)</summary>
 """ + '<div class="assumption-groups">\n' + "\n".join([
+    group("Monthly budget", [
+        '<div class="field budget-field"><label class="check" for="f-use_budget"><input type="checkbox" id="f-use_budget" name="use_budget" aria-controls="budgetBox"> '
+        'Set a monthly budget for housing and investing</label>'
+        '<div id="budgetBox" class="budget-box" hidden><label for="f-monthly_budget">Monthly budget ($)</label>'
+        '<input id="f-monthly_budget" name="monthly_budget" inputmode="decimal" autocomplete="off" data-money-min="1" data-money-max="10000000" aria-describedby="msg-monthly_budget budgetNote">'
+        '<p id="msg-monthly_budget" class="field-msg"></p>'
+        '<p id="budgetNote" class="note">Both paths get this amount each month for housing and investing; it rises with inflation each year. '
+        'What housing leaves is invested. If housing costs more than the budget, the shortfall comes out of that path&#39;s investments, so results can be negative. '
+        'Unchecked, both paths spend the same and the cheaper one invests the difference.</p></div></div>',
+    ]),
     group("Property", [
         field("price_tier", "Home price level", '<select id="f-price_tier" name="price_tier" aria-describedby="msg-price_tier"><option value="middle">Middle</option><option value="lower">Lower</option><option value="upper">Upper</option></select>', "home-price", "Changing the level updates the home price."),
         assumption("price_override", "Home price ($)", "home-price", "money"),
@@ -198,6 +208,7 @@ RESULTS = """
 <div class="card-head"><h2 id="summaryHeading">Results summary <span class="badge optional" id="runBadge"></span></h2><p id="scenarioContext"></p></div>
 <p id="headline" class="headline"></p>
 <div id="metrics" class="metrics"></div>
+<div id="picture"></div>
 <div id="notices" class="content-stack"></div>
 <p class="note" id="explanation"></p>
 <div class="actions">
