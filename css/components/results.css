@@ -151,3 +151,16 @@
 .plain-part { padding: 12px 14px; border-left: 4px solid var(--blue); border-radius: 0; background: var(--surface-grey); }
 .plain-part h3 { margin: 0 0 4px; font-size: 1.02rem; }
 .plain-part p { margin: 0; line-height: 1.6; }
+
+/* Data used: series tabs, counts, the source files, a chart and every month's value with its origin. */
+.series-tabs { flex-wrap: wrap; }
+.series-panel { display: grid; gap: 14px; min-width: 0; }
+.series-meta { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); }
+.count-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.count-chip { padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface-grey); }
+.count-chip.Estimated { background: var(--surface-purple); border-color: var(--line-purple); }
+.count-chip.Forecast { background: var(--surface-warn); border-color: var(--line-gold); }
+.source-files { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.source-files li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-grey); }
+.source-files .fingerprint { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
+@media (min-width: 900px) { .series-meta { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }

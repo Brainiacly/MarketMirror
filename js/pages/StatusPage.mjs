@@ -16,7 +16,7 @@ const CHARTS = Object.freeze([
 export class StatusPage extends PublicPage {
   // green ok, amber warn, red bad
   static freshness(behind) {
-    if (behind === null || behind === undefined) return { state: "bad", text: "No data yet" };
+    if (behind === null || behind === undefined) return { state: "bad", text: "Nothing downloaded for this source" };
     if (behind <= 3) return { state: "ok", text: behind <= 1 ? "Current" : `${behind} months behind` };
     if (behind <= 6) return { state: "warn", text: `${behind} months behind` };
     return { state: "bad", text: `${behind} months behind` };
@@ -81,7 +81,7 @@ export class StatusPage extends PublicPage {
 
   static svg(kind, chart, width = 520, height = 200) {
     const h = chart.history, f = chart.forecast;
-    if (!h.length) return '<p class="note">No data yet.</p>';
+    if (!h.length) return '<p class="note">The server answered, but it has no published values for this series.</p>';
     const points = [...h.map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...f.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
     const all = points.flatMap((p) => [p.v, p.lo, p.hi]).filter(Number.isFinite);
     let lo = Math.min(...all), hi = Math.max(...all);
@@ -176,7 +176,9 @@ export class StatusPage extends PublicPage {
         return { ...s, behind: y ? (now.getUTCFullYear() - y) * 12 + now.getUTCMonth() + 1 - m : null };
       });
       return { checked_at: new Date().toISOString(), server: { online: true, version: null }, database: { online: true, latency_ms: null },
-               updated: overview.updated, maintenance: overview.maintenance, model: overview.model, sources, charts: [], older: true };
+               updated: overview.updated, maintenance: overview.maintenance, model: overview.model, sources,
+               // The overview also carries the chart data, so the charts still draw if only the overview gets through.
+               charts: overview.charts || [], older: !Array.isArray(overview.charts) };
     } catch {
       this.#light("server", "bad", "Not reachable");
       for (const key of ["database", "data", "model"]) this.#light(key, "unknown", "Unknown while the server is unreachable");
@@ -220,8 +222,11 @@ export class StatusPage extends PublicPage {
       const chart = (data.charts || []).find((x) => x.key === c.key) || { key: c.key, history: [], forecast: [] };
       const element = this.byId(c.id);
       element.dataset.kind = c.kind;
-      element.innerHTML = StatusPage.svg(c.kind, chart);
-      this.byId(`${c.id}Takeaway`).textContent = data.older ? "The chart data could not be loaded from the server right now. The rest of this page is current." : StatusPage.takeaway(c.kind, chart);
+      // Say why a chart is missing: unreachable is not the same as having no data.
+      element.innerHTML = data.older ? "" : StatusPage.svg(c.kind, chart);
+      this.byId(`${c.id}Takeaway`).textContent = data.older
+        ? "This chart could not be shown: the server's chart data did not reach this page (the request was blocked or failed). The data itself is current; see How current the data is below."
+        : StatusPage.takeaway(c.kind, chart);
       this.#bindChart(element, c.kind, chart);
       // Say plainly when part of the line is filled in rather than published.
       const filled = (chart.history || []).filter((h) => h[2] === "estimated");

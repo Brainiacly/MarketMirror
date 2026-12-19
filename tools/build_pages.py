@@ -105,31 +105,18 @@ HOME = """
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <section class="card home hero" aria-labelledby="homeHeading">
 <h2 id="homeHeading" class="visually-hidden">How it works</h2>
-<div class="hero-text">
-<p class="hero-eyebrow">Two futures, one mirror</p>
-<div class="hero-panel">
-<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
-<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
-<ol class="how">
-<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
-<li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
-<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
-</ol>
-</div>
-<div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
-</div>
-<div class="hero-visual"><svg class="hero-art" viewBox="0 0 520 400" role="img" aria-labelledby="heroArtTitle">
+<div class="hero-visual"><svg class="hero-art" viewBox="-240 40 1000 320" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="heroArtTitle">
 <title id="heroArtTitle">Illustration: a house and a rising investment skyline on either side of a glowing mirror, reflected on the floor below.</title>
 <defs>
 <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hs-1"/><stop offset="1" class="hs-2"/></linearGradient>
 <linearGradient id="heroMirror" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="hm-edge"/><stop offset=".5" class="hm-mid"/><stop offset="1" class="hm-edge"/></linearGradient>
 <linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="heroReflect"><rect x="0" y="262" width="520" height="138" fill="url(#heroFade)"/></mask>
-<clipPath id="heroClip"><rect x="0" y="0" width="520" height="400" rx="22"/></clipPath>
+<mask id="heroReflect"><rect x="-240" y="262" width="1000" height="138" fill="url(#heroFade)"/></mask>
+<clipPath id="heroClip"><rect x="-240" y="40" width="1000" height="320"/></clipPath>
 </defs>
 <g clip-path="url(#heroClip)">
-<rect width="520" height="400" fill="url(#heroSky)"/>
-<g class="hero-stars"><circle cx="42" cy="38" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
+<rect x="-240" y="40" width="1000" height="320" fill="url(#heroSky)"/>
+<g class="hero-stars"><circle cx="-200" cy="70" r="1.5"/><circle cx="-120" cy="110" r="1.2"/><circle cx="-60" cy="60" r="1.6"/><circle cx="560" cy="80" r="1.4"/><circle cx="640" cy="54" r="1.2"/><circle cx="700" cy="120" r="1.6"/><circle cx="600" cy="160" r="1.1"/><circle cx="-170" cy="170" r="1.1"/><circle cx="42" cy="58" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
 <circle class="hero-sun" cx="260" cy="150" r="70"/>
 <g class="hero-scene" id="heroSceneRef">
 <g class="hero-house"><path class="hh-roof" d="M60 178 L132 118 L204 178 Z"/><rect class="hh-body" x="76" y="176" width="112" height="86" rx="4"/>
@@ -141,11 +128,22 @@ HOME = """
 <path class="hero-arrow" d="M466 84 L482 86 L476 101"/>
 </g>
 <g class="hero-mirror"><rect x="246" y="70" width="28" height="192" rx="14" fill="url(#heroMirror)"/><rect class="hero-shine" x="252" y="80" width="5" height="172" rx="2.5"/></g>
-<rect class="hero-floor" x="0" y="262" width="520" height="138"/>
-<g class="hero-grid"><path d="M0 262 H520 M0 284 H520 M0 312 H520 M0 348 H520 M0 392 H520"/><path d="M260 262 L-60 400 M260 262 L60 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L460 400 M260 262 L580 400"/></g>
+<rect class="hero-floor" x="-240" y="262" width="1000" height="138"/>
+<g class="hero-grid"><path d="M-240 262 H760 M-240 278 H760 M-240 300 H760 M-240 330 H760"/><path d="M260 262 L-500 400 M260 262 L-260 400 M260 262 L-60 400 M260 262 L80 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L440 400 M260 262 L580 400 M260 262 L780 400 M260 262 L1020 400"/></g>
 <g mask="url(#heroReflect)"><use href="#heroSceneRef" transform="matrix(1 0 0 -1 0 524)"/></g>
 </g>
 </svg></div>
+<p class="hero-eyebrow">Two futures, one mirror</p>
+<div class="hero-panel">
+<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
+<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
+<ol class="how">
+<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
+<li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
+<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
+</ol>
+</div>
+<div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
 </section>
 <div class="home-points">
 <section class="card point" aria-labelledby="pointData">
@@ -253,6 +251,7 @@ RESULTS = """
 <div class="actions">
 <a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions and run again</a>
 <button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
+<a class="btn btn-secondary" href="data-used.html" id="viewDataUsed">See the data used</a>
 <a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
 <div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
@@ -318,6 +317,7 @@ REPORT = """
 <div class="report-preview" id="reportBody" tabindex="0"></div>
 <div class="actions">
 <button class="btn btn-primary" type="button" id="savePdf">Save PDF</button>
+<a class="btn btn-secondary" href="data-used.html">See the data used</a>
 <button class="btn btn-secondary" type="button" id="doneReport">Done</button>
 </div>
 <p id="reportStatus" class="status" role="status" aria-live="polite"></p>
@@ -446,6 +446,30 @@ CREDITS = """
 </section>
 """
 
+DATA_USED = """
+<section class="card" id="noData" hidden>
+<div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. The data it used appears here.</p></div>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<section class="card data-used" id="dataUsed" aria-labelledby="dataUsedHeading" hidden>
+<div class="card-head"><h2 id="dataUsedHeading">The data behind your comparison</h2>
+<p id="dataContext"></p>
+<p>Every month of market data this comparison used, where each value came from, and whether it was a real published value, an estimate or a forecast. Each source links to the file Market Mirror downloaded.</p></div>
+<div class="segmented series-tabs" role="tablist" aria-label="Market data series" id="seriesTabs"></div>
+<div id="seriesPanel" role="tabpanel" aria-labelledby="dataUsedHeading" class="series-panel">
+<p class="note" id="seriesNote"></p>
+<div class="series-meta"><div class="count-chips" id="seriesCounts"></div>
+<ul class="source-files" id="seriesSources" aria-label="Source files"></ul></div>
+<div class="chart" id="seriesChart"></div>
+<div class="table-tools"><span class="table-title"><strong>Every month used</strong></span>
+<div class="segmented" role="group" aria-label="Show months"><button type="button" id="filter-all" aria-pressed="true">All</button><button type="button" id="filter-Historical" aria-pressed="false">Real</button><button type="button" id="filter-Estimated" aria-pressed="false">Estimated</button><button type="button" id="filter-Forecast" aria-pressed="false">Forecast</button></div></div>
+<div id="seriesTable" class="table-wrap" tabindex="0" role="region" aria-label="Every month used"></div>
+</div>
+<div class="actions"><button class="btn btn-secondary" type="button" id="downloadData">Download all data used (CSV)</button><a class="btn btn-primary" href="results.html">Back to results</a></div>
+<p class="note">Real values are copied from the downloaded files without change. Estimated months fill gaps where a source has no published value, and forecast months come from the forecasting model; both are labeled everywhere they appear.</p>
+</section>
+"""
+
 PAGES = (
     ("index.html", "Home", "Should you buy a home, or rent and invest the difference?", "HomePage", HOME, "index.html"),
     ("compare.html", "Comparison", "Comparison", "AssumptionsPage", ASSUMPTIONS, "compare.html"),
@@ -457,6 +481,7 @@ PAGES = (
     ("status.html", "Status", "Status", "StatusPage", STATUS, "status.html"),
     ("problem.html", "Report a problem", "Report a problem", "ProblemPage", PROBLEM, "problem.html"),
     ("credits.html", "Credits and licenses", "Credits and licenses", "CreditsPage", CREDITS, "credits.html"),
+    ("data-used.html", "Data used", "Data used", "DataUsedPage", DATA_USED, "results.html"),
 )
 
 for row in PAGES:

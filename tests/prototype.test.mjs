@@ -176,3 +176,28 @@ test("the admin preview reads its settings from the address and ignores anything
   assert.equal(PublicPage.previewSettings({ location: { search: "?preview=not-json" } }), null);
   assert.equal(PublicPage.previewSettings({ location: { search: "?preview=42" } }), null);
 });
+
+test("the data-used viewer lists every month with its type, source file and plain method", async () => {
+  const { DataUsed } = await import("../js/pages/DataUsedPage.mjs");
+  const result = {
+    scenario: { price_tier: "middle" },
+    sources: [{ key: "home", url: "https://z/home.csv", retrieved_at: "2026-12-01T00:00:00", sha256: "ab" }, { key: "rent", url: "https://z/rent.csv", retrieved_at: "2026-12-01" },
+              { key: "rate30", url: "https://f/30" }, { key: "rate15", url: "https://f/15" }, { key: "fhfa", url: "https://h/f" }],
+    monthly: [
+      { month: "2014-12", market_provenance: { rent: { classification: "Estimated", value: 1400, method: "Mean rent-to-home-value ratio" }, rate: { classification: "Calculated", value: 4.1, as_of: "2014-12", method: "Calculated for a 20-year loan from the 15- and 30-year rates" } } },
+      { month: "2015-01", market_provenance: { rent: { classification: "Historical", value: 1500 } } },
+      { month: "2026-12", market_provenance: { rent: { classification: "Forecast", value: 2900, method: "lstm" } } }]
+  };
+  const rows = DataUsed.rows(result, "rent");
+  assert.equal(rows.length, 3);
+  assert.match(rows[0].how, /^Estimated from home values, using the usual ratio/);
+  assert.equal(rows[1].how, "Published value from the downloaded file");
+  assert.equal(rows[2].how, "Forecast (LSTM model)");
+  assert.deepEqual(DataUsed.counts(rows), { Historical: 1, Estimated: 1, Forecast: 1, other: 0 });
+  assert.deepEqual(DataUsed.sources(result, "home").map((s) => s.key), ["home", "fhfa"]);
+  assert.deepEqual(DataUsed.sources(result, "rate").map((s) => s.key), ["rate30", "rate15"]);
+  assert.equal(DataUsed.rows(result, "rate")[0].value, 4.1);
+  assert.equal(DataUsed.format("rent", 1500), "$1,500");
+  assert.match(DataUsed.csv(result), /^Month,Home value,Home value type,Rent,Rent type/);
+  assert.match(DataUsed.csv(result), /Source rent,https:\/\/z\/rent\.csv,downloaded 2026-12-01/);
+});

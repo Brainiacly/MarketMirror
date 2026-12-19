@@ -32,31 +32,18 @@
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <section class="card home hero" aria-labelledby="homeHeading">
 <h2 id="homeHeading" class="visually-hidden">How it works</h2>
-<div class="hero-text">
-<p class="hero-eyebrow">Two futures, one mirror</p>
-<div class="hero-panel">
-<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
-<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
-<ol class="how">
-<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
-<li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
-<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
-</ol>
-</div>
-<div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
-</div>
-<div class="hero-visual"><svg class="hero-art" viewBox="0 0 520 400" role="img" aria-labelledby="heroArtTitle">
+<div class="hero-visual"><svg class="hero-art" viewBox="-240 40 1000 320" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="heroArtTitle">
 <title id="heroArtTitle">Illustration: a house and a rising investment skyline on either side of a glowing mirror, reflected on the floor below.</title>
 <defs>
 <linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hs-1"/><stop offset="1" class="hs-2"/></linearGradient>
 <linearGradient id="heroMirror" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="hm-edge"/><stop offset=".5" class="hm-mid"/><stop offset="1" class="hm-edge"/></linearGradient>
 <linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="heroReflect"><rect x="0" y="262" width="520" height="138" fill="url(#heroFade)"/></mask>
-<clipPath id="heroClip"><rect x="0" y="0" width="520" height="400" rx="22"/></clipPath>
+<mask id="heroReflect"><rect x="-240" y="262" width="1000" height="138" fill="url(#heroFade)"/></mask>
+<clipPath id="heroClip"><rect x="-240" y="40" width="1000" height="320"/></clipPath>
 </defs>
 <g clip-path="url(#heroClip)">
-<rect width="520" height="400" fill="url(#heroSky)"/>
-<g class="hero-stars"><circle cx="42" cy="38" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
+<rect x="-240" y="40" width="1000" height="320" fill="url(#heroSky)"/>
+<g class="hero-stars"><circle cx="-200" cy="70" r="1.5"/><circle cx="-120" cy="110" r="1.2"/><circle cx="-60" cy="60" r="1.6"/><circle cx="560" cy="80" r="1.4"/><circle cx="640" cy="54" r="1.2"/><circle cx="700" cy="120" r="1.6"/><circle cx="600" cy="160" r="1.1"/><circle cx="-170" cy="170" r="1.1"/><circle cx="42" cy="58" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
 <circle class="hero-sun" cx="260" cy="150" r="70"/>
 <g class="hero-scene" id="heroSceneRef">
 <g class="hero-house"><path class="hh-roof" d="M60 178 L132 118 L204 178 Z"/><rect class="hh-body" x="76" y="176" width="112" height="86" rx="4"/>
@@ -68,11 +55,22 @@
 <path class="hero-arrow" d="M466 84 L482 86 L476 101"/>
 </g>
 <g class="hero-mirror"><rect x="246" y="70" width="28" height="192" rx="14" fill="url(#heroMirror)"/><rect class="hero-shine" x="252" y="80" width="5" height="172" rx="2.5"/></g>
-<rect class="hero-floor" x="0" y="262" width="520" height="138"/>
-<g class="hero-grid"><path d="M0 262 H520 M0 284 H520 M0 312 H520 M0 348 H520 M0 392 H520"/><path d="M260 262 L-60 400 M260 262 L60 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L460 400 M260 262 L580 400"/></g>
+<rect class="hero-floor" x="-240" y="262" width="1000" height="138"/>
+<g class="hero-grid"><path d="M-240 262 H760 M-240 278 H760 M-240 300 H760 M-240 330 H760"/><path d="M260 262 L-500 400 M260 262 L-260 400 M260 262 L-60 400 M260 262 L80 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L440 400 M260 262 L580 400 M260 262 L780 400 M260 262 L1020 400"/></g>
 <g mask="url(#heroReflect)"><use href="#heroSceneRef" transform="matrix(1 0 0 -1 0 524)"/></g>
 </g>
 </svg></div>
+<p class="hero-eyebrow">Two futures, one mirror</p>
+<div class="hero-panel">
+<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
+<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
+<ol class="how">
+<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
+<li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
+<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
+</ol>
+</div>
+<div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
 </section>
 <div class="home-points">
 <section class="card point" aria-labelledby="pointData">
