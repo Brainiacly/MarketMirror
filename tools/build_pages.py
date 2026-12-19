@@ -219,7 +219,9 @@ RESULTS = """
 <button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
 <a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
-<p class="note run-again-note">To compare two runs, change any detail or assumption and run again; each run is kept (up to 5). Then pick runs below to see them side by side.</p>
+<div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
+<ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
+<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (up to 5; the oldest is replaced). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
 <div class="compare-with" id="compareWith"><strong>Run side by side</strong>
 <label for="compareRunA">Run 1</label><select id="compareRunA"></select>
 <label for="compareWithRun">Run 2</label><select id="compareWithRun"></select>
@@ -253,7 +255,7 @@ RUNS = """
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
 <section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
-<div class="card-head"><h2 id="runsHeading">Two runs side by side</h2><p>Every comparison you run in this session is listed (the newest five). Pick any two in the drop-down lists to see them side by side.</p></div>
+<div class="card-head"><h2 id="runsHeading">Two runs side by side <span class="badge" id="runCount"></span></h2><p>Pick any two saved results to see them side by side. To remove a result, delete it under Saved results on the Results page.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <div class="fields two">
 <div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>

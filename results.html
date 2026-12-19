@@ -46,7 +46,9 @@
 <button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
 <a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
 </div>
-<p class="note run-again-note">To compare two runs, change any detail or assumption and run again; each run is kept (up to 5). Then pick runs below to see them side by side.</p>
+<div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
+<ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
+<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (up to 5; the oldest is replaced). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
 <div class="compare-with" id="compareWith"><strong>Run side by side</strong>
 <label for="compareRunA">Run 1</label><select id="compareRunA"></select>
 <label for="compareWithRun">Run 2</label><select id="compareWithRun"></select>

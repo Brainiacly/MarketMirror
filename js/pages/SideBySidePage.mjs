@@ -32,6 +32,7 @@ export class SideBySidePage extends PublicPage {
       this.showPrototypeNote("These are your runs from this session. Values are calculated starting in Week 2.");
     }
     this.byId("sideBySide").hidden = false;
+    this.byId("runCount").textContent = saved.length ? RunHistory.count(saved.length) : "Examples";
     const options = this.#runs.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(SideBySidePage.label(run))}</option>`).join("");
     this.byId("firstRun").innerHTML = options;
     this.byId("secondRun").innerHTML = options;

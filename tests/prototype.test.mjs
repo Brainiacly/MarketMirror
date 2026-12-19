@@ -140,3 +140,18 @@ test("every information button on the pages has a term", () => {
     assert.ok(library.find(id), id);
   }
 });
+
+test("a deleted run leaves the list and the newest remaining run is shown", () => {
+  const history = new RunHistory(memorySession());
+  const a = history.add({ scenario: { year: 2015, years: 10, loan: "conventional", term: 30, cash: 50000 } });
+  const b = history.add({ scenario: { year: 2016, years: 10, loan: "va", term: 30, cash: 80000 } });
+  assert.equal(RunHistory.count(history.runs.length), "2 of 5 saved");
+  history.select(a.id);
+  assert.equal(history.current.id, a.id);
+  assert.equal(history.remove(a.id), 1);
+  assert.equal(history.find(a.id), null);
+  assert.equal(history.current.id, b.id);
+  history.remove(b.id);
+  assert.equal(history.runs.length, 0);
+  assert.equal(history.current, null);
+});

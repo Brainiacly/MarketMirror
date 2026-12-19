@@ -137,7 +137,38 @@ export class ResultsPage extends PublicPage {
     this.#bindEvents();
     this.byId("report").hidden = false;
     this.#renderSummary();
+    this.#savedRuns(history);
     this.#compareWith(history);
+  }
+
+  // Saved results: how many are kept, which one is showing, and View or Delete for each.
+  #savedRuns(history) {
+    const box = this.byId("savedRuns");
+    if (!box) return;
+    const runs = history.runs;
+    if (!runs.length) return;
+    this.byId("runCount").textContent = RunHistory.count(runs.length);
+    this.byId("runList").innerHTML = [...runs].reverse().map((run) => {
+      const showing = run.id === this.#run.id;
+      return `<li class="${showing ? "showing" : ""}"><span class="run-name">${Html.escape(RunHistory.label(run))}${showing ? ' <span class="tag">Showing</span>' : ""}</span>`
+        + `<span class="run-actions">${showing ? "" : `<button type="button" class="btn btn-secondary btn-small" data-view="${Html.escape(run.id)}">View</button>`}`
+        + `<button type="button" class="btn btn-danger btn-small" data-delete="${Html.escape(run.id)}" aria-label="Delete ${Html.escape(RunHistory.label(run))}">Delete</button></span></li>`;
+    }).join("");
+    this.byId("runList").addEventListener("click", (event) => {
+      const view = event.target.closest?.("[data-view]");
+      if (view) { history.select(view.dataset.view); this.window.location.reload(); return; }
+      const del = event.target.closest?.("[data-delete]");
+      if (!del) return;
+      // Two steps, so a stray click never deletes: the first asks, the second deletes.
+      if (del.dataset.armed !== "1") {
+        del.dataset.armed = "1"; del.textContent = "Confirm delete";
+        setTimeout(() => { if (del.isConnected) { del.dataset.armed = ""; del.textContent = "Delete"; } }, 4000);
+        return;
+      }
+      history.remove(del.dataset.delete);
+      this.window.location.reload();
+    });
+    box.hidden = false;
   }
 
   // Two drop-downs of this session's runs (Run 1 and Run 2), so any two can be seen side by side in one step.

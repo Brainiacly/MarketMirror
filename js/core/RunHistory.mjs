@@ -39,6 +39,24 @@ export class RunHistory {
     return run;
   }
 
+  /** Show a saved run on Results. */
+  select(id) {
+    if (this.find(id)) this.#session.store({ current: id });
+  }
+
+  /** Delete a saved run so it no longer appears in Results or side by side. If it was the one shown, the newest
+      remaining run is shown instead. */
+  remove(id) {
+    const { current } = this.#session.load();
+    const runs = this.runs.filter((run) => run.id !== id);
+    this.#session.store({ runs, current: current === id ? runs.at(-1)?.id ?? null : current });
+    return runs.length;
+  }
+
+  static count(n) {
+    return `${n} of ${MAX_RUNS} saved`;
+  }
+
   static label(run) {
     const s = run.scenario;
     return `Run ${run.number}: ${s.year}, ${Format.plural(s.years, "year")}, ${ResultViews.LOANS[s.loan] ?? s.loan} ${s.term}-year, ${Format.money(s.cash)}`;
