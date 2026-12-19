@@ -144,3 +144,4 @@
 .run-list .run-actions { display: flex; gap: 6px; flex-shrink: 0; }
 .btn.btn-small { min-height: 32px; padding: 4px 12px; font-size: .88rem; }
 @media (max-width: 640px) { .run-list li { flex-direction: column; align-items: flex-start; } }
+.lead-line { margin: 6px 0 4px; font-size: .98rem; }

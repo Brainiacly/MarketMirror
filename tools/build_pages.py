@@ -155,7 +155,7 @@ ASSUMPTIONS = """
 <form id="assumptions" class="card" novalidate aria-labelledby="assumptionsHeading">
 <div class="card-head"><h2 id="assumptionsHeading">Assumptions</h2>
 <p id="filledNote">Every assumption is filled in from market data for your details and marked System value. Run the comparison now, or open Change assumptions to adjust any value first.</p></div>
-<details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional)</summary>
+<details class="assumption-details" id="assumptionDetails"><summary>Change assumptions (optional) <span class="badge optional" id="assumptionCount" hidden></span></summary>
 """ + '<div class="assumption-groups">\n' + "\n".join([
     group("Monthly budget", [
         '<div class="field budget-field"><label class="check" for="f-use_budget"><input type="checkbox" id="f-use_budget" name="use_budget" aria-controls="budgetBox"> '

@@ -50,7 +50,7 @@ export class AssumptionsPage extends PublicPage {
     this.#draft = new ScenarioDraft(this.session);
     // One comparison page: your details, then the assumptions (collapsed), then Run comparison.
     if (!this.#draft.started) this.#draft.saveInputs(this.#draft.inputs);
-    if ((this.window?.location?.hash || "") === "#assumptionDetails") this.byId("assumptionDetails").open = true;
+    // Assumptions stay collapsed by default, even when arriving from "Change details or assumptions".
     for (const name of MONEY) MoneyField.attach(this.#fields[name]);
     MoneyField.attach(this.#primary.cash);
     MoneyField.attach(this.byId("f-monthly_budget"));
@@ -203,9 +203,17 @@ export class AssumptionsPage extends PublicPage {
       this.byId(`src-${name}`).className = `source${user ? " user" : ""}`;
       this.document.querySelector(`[data-reset="${name}"]`).disabled = !user;
     }
-    // Change assumptions starts collapsed; it opens when any value is the visitor's own.
-    const details = this.document.getElementById?.("assumptionDetails");
-    if (changed && details) details.open = true;
+    // Change assumptions stays collapsed; its heading says how many values are the visitor's own.
+    this.#countOwn();
+  }
+
+  /** "2 changed" beside the collapsed heading, counting changed assumptions and the monthly budget. */
+  #countOwn() {
+    const badge = this.document.getElementById?.("assumptionCount");
+    if (!badge) return;
+    const own = OVERRIDES.filter((name) => this.#isUser(name)).length + (this.byId("f-use_budget")?.checked ? 1 : 0);
+    badge.textContent = own ? `${own} changed` : "";
+    badge.hidden = !own;
   }
 
   /** Monthly budget: the checkbox shows the amount field; unchecked, the budget is kept but not used. */
@@ -220,7 +228,7 @@ export class AssumptionsPage extends PublicPage {
     this.byId("f-budget_growth").value = saved.budget_growth || "";
     this.byId("budgetGrowthBox").hidden = this.byId("f-budget_inflation").checked;
     this.byId("budgetBox").hidden = !box.checked;
-    if (box.checked) { const details = this.document.getElementById?.("assumptionDetails"); if (details) details.open = true; }
+    this.#countOwn();
   }
 
   /** "Starting monthly budget" when it rises each year; "Monthly budget (fixed)" when it stays the same. */
@@ -351,6 +359,7 @@ export class AssumptionsPage extends PublicPage {
       if (event.target.checked) this.byId("f-monthly_budget").focus?.();
       else { this.byId("msg-monthly_budget").textContent = ""; this.byId("f-monthly_budget").removeAttribute("aria-invalid"); }
       this.#saveBudget();
+      this.#countOwn();
     });
     this.byId("f-monthly_budget")?.addEventListener("input", () => { this.#budgetValid(); this.#saveBudget(); });
     this.byId("f-budget_inflation")?.addEventListener("change", (event) => {

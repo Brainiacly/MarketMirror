@@ -41,7 +41,9 @@ export class LineChart {
     return Math.max(0, Math.min(count - 1, Math.round(((x - box.left) / plot) * Math.max(1, count - 1))));
   }
 
-  static render({ months, series, kinds = [], range, format = String, title, width, style = "line" }) {
+  /** gap: { a, b, describe(difference), lowerLeads } shades the space between series a and b in the color of the one
+      that is ahead (the higher one, or the lower one for costs), instead of drawing the difference as its own line. */
+  static render({ months, series, kinds = [], range, format = String, title, width, style = "line", gap = null }) {
     const box = LineChart.box(width);
     const count = months.length;
     const all = series.flatMap((item) => item.values).concat(range ? [...range.low, ...range.high] : []);
@@ -73,12 +75,38 @@ export class LineChart {
       });
     } else {
       if (style === "bars") LineChart.#drawBars(parts, { series, kinds, count, x, y, lo, hi, box });
-      else LineChart.#drawSeries(parts, { series, kinds, range, count, x, y, point, box, area: style === "area", lo, hi });
+      else {
+        if (gap) LineChart.#drawGap(parts, { series, gap, count, x, y });
+        LineChart.#drawSeries(parts, { series, kinds, range, count, x, y, point, box, area: style === "area", lo, hi });
+        if (gap) LineChart.#gapLabel(parts, { series, gap, count, x, y, box });
+      }
     }
 
     if (empty) return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" data-empty="true" role="img" aria-label="${Html.escape(title)}. No values yet.">${parts.join("")}</svg>`;
-    parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" style="stroke:var(--text)" stroke-width="1.5" visibility="hidden"/>`);
+    parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" style="stroke:var(--muted)" stroke-opacity=".7" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`);
     return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" role="img" tabindex="0" aria-label="${Html.escape(title)}. Use the left and right arrow keys to read values by month.">${parts.join("")}</svg>`;
+  }
+
+  /** The space between two lines, filled month by month in the color of the one that is higher. */
+  static #drawGap(parts, { series, gap, count, x, y }) {
+    const A = series[gap.a], B = series[gap.b];
+    for (let i = 0; i + 1 < count; i += 1) {
+      const a0 = A.values[i], a1 = A.values[i + 1], b0 = B.values[i], b1 = B.values[i + 1];
+      if (![a0, a1, b0, b1].every(Number.isFinite)) continue;
+      const aHigher = (a0 + a1) / 2 >= (b0 + b1) / 2;
+      const color = aHigher !== Boolean(gap.lowerLeads) ? A.color : B.color;
+      parts.push(`<polygon data-role="gap" points="${x(i).toFixed(1)},${y(a0).toFixed(1)} ${x(i + 1).toFixed(1)},${y(a1).toFixed(1)} ${x(i + 1).toFixed(1)},${y(b1).toFixed(1)} ${x(i).toFixed(1)},${y(b0).toFixed(1)}" fill="${color}" fill-opacity=".13" stroke="none"/>`);
+    }
+  }
+
+  /** A bracket at the last month between the two lines; the gap in words is stated above the legend. */
+  static #gapLabel(parts, { series, gap, count, x, y, box }) {
+    const i = count - 1, a = series[gap.a].values[i], b = series[gap.b].values[i];
+    if (!Number.isFinite(a) || !Number.isFinite(b)) return;
+    const xx = x(i) - 10, ya = y(a), yb = y(b), mid = (ya + yb) / 2;
+    const color = (a >= b) !== Boolean(gap.lowerLeads) ? series[gap.a].color : series[gap.b].color;
+    if (Math.abs(ya - yb) > 14) parts.push(`<path data-role="gap-bracket" d="M${(xx + 5).toFixed(1)} ${ya.toFixed(1)}H${xx.toFixed(1)}V${yb.toFixed(1)}H${(xx + 5).toFixed(1)}" fill="none" stroke="${color}" stroke-width="1.5"/>`);
+    parts.push(`<title>${Html.escape(gap.describe(a - b))}</title>`);
   }
 
   static #drawSeries(parts, { series, kinds, range, count, x, y, point, box, area = false, lo = 0, hi = 1 }) {
@@ -112,8 +140,10 @@ export class LineChart {
     for (const [a, b] of runs) {
       for (let i = a; i <= b; i += 1) longRun.add(i);
       const left = x(a), right = x(Math.min(count - 1, b + 1));
-      parts.push(`<rect data-role="estimated-range" x="${left.toFixed(1)}" y="${box.top}" width="${Math.max(6, right - left).toFixed(1)}" height="${box.height - box.top - box.bottom}" fill="url(#est-hatch)"/>`
-        + `<text x="${(left + 6).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Estimated</text>`);
+      parts.push(`<rect data-role="estimated-range" x="${left.toFixed(1)}" y="${box.top}" width="${Math.max(6, right - left).toFixed(1)}" height="${box.height - box.top - box.bottom}" fill="url(#est-hatch)"/>`);
+      // Label only stretches wide enough to hold the word, and never on top of the Forecast label.
+      const fx = firstForecast >= 0 ? x(firstForecast) : Infinity;
+      if (right - left >= 70 && (left + 70 < fx - 4 || left > fx + 80)) parts.push(`<text x="${(left + 6).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Estimated</text>`);
     }
     if (longRun.size) parts.unshift(`<defs><pattern id="est-hatch" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9aa6b2" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa6b2" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
     for (const item of series) {
@@ -174,8 +204,8 @@ export class LineChart {
     if (estRuns.length) parts.push(`<defs><pattern id="est-hatch-bars" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="8" height="8" fill="#9aa6b2" fill-opacity=".08"/><line x1="0" y1="0" x2="0" y2="8" stroke="#9aa6b2" stroke-opacity=".28" stroke-width="2"/></pattern></defs>`);
     for (const [a, b] of estRuns) {
       const left = box.left + slot * a, w = slot * (b - a + 1);
-      parts.push(`<rect data-role="estimated-range" x="${left.toFixed(1)}" y="${box.top}" width="${w.toFixed(1)}" height="${box.height - box.top - box.bottom}" fill="url(#est-hatch-bars)"/>`
-        + `<text x="${(left + 6).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Estimated</text>`);
+      parts.push(`<rect data-role="estimated-range" x="${left.toFixed(1)}" y="${box.top}" width="${w.toFixed(1)}" height="${box.height - box.top - box.bottom}" fill="url(#est-hatch-bars)"/>`);
+      if (w >= 70) parts.push(`<text x="${(left + 6).toFixed(1)}" y="${box.top + 12}" font-size="11" style="fill:${AXIS}">Estimated</text>`);
     }
     if (firstForecast >= 0) {
       const at = picks.find((i) => i >= firstForecast);

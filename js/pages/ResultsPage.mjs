@@ -18,18 +18,25 @@ const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "S
 const TABS = Object.freeze({
   overview: {
     title: "Value of each path",
-    note: "Wealth of each path over time. Difference is buying minus renting; above zero, buying is ahead.",
-    series: [["Buying", "buy", BLUE], ["Renting", "rent", GREEN], ["Difference", "difference", GOLD]],
+    note: "Wealth of each path over time. The shaded space between the lines is how far ahead one path is, in that path's color.",
+    series: [["Buying", "buy", BLUE], ["Renting", "rent", GREEN]],
+    lead: (d) => (Math.abs(d) < 0.5 ? "Even" : `${d > 0 ? "Buying" : "Renting"} ahead by ${Format.compactMoney(Math.abs(d))}`),
     columns: [
       ["Buying wealth", (r) => Format.money(r.buy)],
       ["Renting wealth", (r) => Format.money(r.rent)],
-      ["Difference (buying − renting)", (r) => Format.money(Number.isFinite(r.buy) && Number.isFinite(r.rent) ? r.buy - r.rent : NaN)]
+      ["Ahead", (r) => {
+        if (!Number.isFinite(r.buy) || !Number.isFinite(r.rent)) return "—";
+        const d = r.buy - r.rent;
+        return Math.abs(d) < 0.5 ? "Even" : `${d > 0 ? "Buying" : "Renting"} by ${Format.money(Math.abs(d))}`;
+      }]
     ]
   },
   housing: {
     title: "Monthly housing costs",
-    note: "Monthly housing cost of each path. Difference is owning minus renting; the cheaper path invests it.",
-    series: [["Owning", "owner_cost", BLUE], ["Renting", "rent_cost", GREEN], ["Difference", "cost_difference", GOLD]],
+    note: "Monthly housing cost of each path. The shaded space between the lines is the monthly saving, in the cheaper path's color; that path invests it.",
+    series: [["Owning", "owner_cost", BLUE], ["Renting", "rent_cost", GREEN]],
+    lowerLeads: true,
+    lead: (d) => (Math.abs(d) < 0.5 ? "Same cost" : `${d > 0 ? "Renting" : "Owning"} costs ${Format.compactMoney(Math.abs(d))} less a month`),
     columns: [
       ["Owning cost", (r) => Format.money(r.owner_cost)],
       ["Renting cost", (r) => Format.money(r.rent_cost)],
@@ -307,14 +314,24 @@ export class ResultsPage extends PublicPage {
       const parts = [est && `${est} month${est === 1 ? "" : "s"} with estimated data`, fc && `${fc} forecast month${fc === 1 ? "" : "s"}`].filter(Boolean);
       this.byId("legend").innerHTML = parts.length ? `<p class="note">Includes ${parts.join(" and ")} out of ${monthly.length}. Switch to Line or Bars to see which.</p>` : "";
     } else {
-      this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth(), style: this.#style });
-      this.byId("legend").innerHTML = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
+      const gap = spec.lead ? { a: 0, b: 1, describe: spec.lead, lowerLeads: Boolean(spec.lowerLeads) } : null;
+      this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth(), style: this.#style, gap });
+      let legend = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
+      // The final gap in words, under every chart style, so it never sits on top of the lines or labels.
+      const end = series[0].values.length - 1;
+      if (spec.lead && Number.isFinite(series[0].values[end]) && Number.isFinite(series[1].values[end])) {
+        legend = `<p class="lead-line"><strong>${Html.escape(Format.monthName(months[end]))}:</strong> ${Html.escape(spec.lead(series[0].values[end] - series[1].values[end]))}</p>` + legend;
+      }
+      this.byId("legend").innerHTML = legend;
     }
     const budgetMode = Boolean(this.#run?.monthly_picture?.budget);
     const [cols, cells] = ResultsPage.withoutBlankColumns([{ title: "Month" }, ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }],
       shownRows.map((m) => [Html.escape(Format.monthName(m.month)), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.tag(ResultsPage.kindOf(m))]));
     this.byId("table").innerHTML = Html.table(spec.title, cols, cells, { raw: true });
-    return (i) => `${Format.monthName(months[i])}: ${series.map((s) => `${s.name} ${Format.money(s.values[i])}`).join(", ")} (${kinds[i]}).`;
+    return (i) => {
+      const lead = spec.lead && Number.isFinite(series[0].values[i]) && Number.isFinite(series[1].values[i]) ? `. ${spec.lead(series[0].values[i] - series[1].values[i])}` : "";
+      return `${Format.monthName(months[i])}: ${series.map((s) => `${s.name} ${Format.money(s.values[i])}`).join(", ")}${lead} (${kinds[i]}).`;
+    };
   }
 
   /** Leave out columns that have nothing in them for the rows shown (for example forecast ranges in a run with no forecasts). */
