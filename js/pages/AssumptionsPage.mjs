@@ -39,7 +39,7 @@ export class AssumptionsPage extends PublicPage {
   #enhanceControls() {
     try {
       Controls.choices(this.#primary.term, (o) => o.value);
-      Controls.choices(this.#primary.loan);
+      Controls.choices(this.#primary.loan, (o) => ({ conventional: "Conv." })[o.value] || o.textContent);
       Controls.choices(this.#fields.price_tier);
       const slide = { rate_override: [0, 15, 0.05], closing: [0, 10, 0.1], tax: [0, 5, 0.05], maintenance: [0, 5, 0.1], selling: [0, 12, 0.1] };
       for (const [name, [min, max, step]] of Object.entries(slide)) Controls.slider(this.#fields[name] || this.byId(`f-${name}`), { min, max, step });

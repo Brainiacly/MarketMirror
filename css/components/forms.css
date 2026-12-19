@@ -171,8 +171,9 @@ select[aria-invalid=true] {
 /* Button rows for short choices (loan term, loan type, price level). The select underneath stays for the page logic. */
 .enhanced-source { position: absolute !important; width: 1px; height: 1px; opacity: 0; pointer-events: none; overflow: hidden; }
 .choice-row { display: flex; flex-wrap: wrap; gap: 6px; }
+/* One size for every choice button (loan term, loan type, price level), so rows line up; labels are kept short. */
 .choice-row button {
-  flex: 1 1 0; min-width: 64px; min-height: var(--control-h); padding: 6px 10px;
+  flex: 0 0 60px; width: 60px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: var(--control-h); padding: 6px 4px;
   font: 700 .92rem var(--font); color: var(--navy); background: var(--surface);
   border: 2px solid var(--line); border-radius: 8px; cursor: pointer; transition: background .15s, border-color .15s, color .15s;
 }

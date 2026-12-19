@@ -3,7 +3,7 @@ import { MoneyField } from "./MoneyField.mjs";
 
 export class InputRules {
   static LOAN_NOTES = Object.freeze({
-    conventional: "Needs at least 3% down. Mortgage insurance is added with less than 20% down.",
+    conventional: "Conventional (Conv.): needs at least 3% down. Mortgage insurance is added with less than 20% down.",
     fha: "Needs at least 3.5% down. Adds an upfront fee and yearly mortgage insurance.",
     va: "For eligible service members and veterans. No down payment is required; a funding fee is added. Eligibility is not checked."
   });

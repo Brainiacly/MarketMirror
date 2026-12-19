@@ -40,6 +40,8 @@ export const Controls = Object.freeze({
         button.setAttribute("role", "radio");
         button.dataset.value = option.value;
         button.textContent = format(option);
+        // Short labels keep every button the same size; the full name is still read out and shown on hover.
+        if (button.textContent !== option.textContent) { button.title = option.textContent; button.setAttribute("aria-label", option.textContent); }
         button.disabled = option.disabled || select.disabled;
         return button;
       }));
