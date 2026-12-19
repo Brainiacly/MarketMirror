@@ -25,4 +25,5 @@
 @import url("responsive/tablet.css");
 @import url("responsive/desktop.css");
 @import url("responsive/wide.css");
+@import url("layout/beta.css");
 @import url("responsive/print.css");

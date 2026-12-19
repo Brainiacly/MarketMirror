@@ -19,8 +19,16 @@
     if (asked === "dark" || asked === "light") localStorage.setItem(KEY, asked);
   } catch (e) {}
   // Classic view (an admin setting, remembered from the last visit until the server answers) is day mode only.
-  function classic() { try { return localStorage.getItem("mm-view") === "classic"; } catch (e) { return false; } }
+  // Week One view is Classic arranged as the Week 1 prototype.
+  function stored() { try { return localStorage.getItem("mm-view"); } catch (e) { return null; } }
+  function classic() { var v = stored(); return v === "classic" || v === "week1"; }
   if (classic()) root.dataset.view = "classic";
+  if (stored() === "week1") root.dataset.edition = "week1";
+  // Beta layout (an admin setting, also remembered from the last visit) reserves the sidebar before the page paints.
+  try {
+    var lay = JSON.parse(localStorage.getItem("mm-layout") || "null");
+    if (lay && lay.beta && !classic()) { root.dataset.layout = "beta"; root.dataset.sidebar = (lay.sidebar || []).length ? "on" : "none"; }
+  } catch (e) {}
   apply(classic() ? "light" : (saved() || system()));
   document.addEventListener("click", function (event) {
     var link = event.target.closest && event.target.closest("a[data-keep-theme]");

@@ -19,5 +19,6 @@
 
 .content-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* cards shrink to the screen instead of stretching to their widest content */
   gap: 20px;
 }

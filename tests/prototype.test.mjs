@@ -155,3 +155,24 @@ test("a deleted run leaves the list and the newest remaining run is shown", () =
   assert.equal(history.runs.length, 0);
   assert.equal(history.current, null);
 });
+
+test("the live preview reads money fields and describes the comparison", async () => {
+  const { LivePreview } = await import("../js/components/LivePreview.mjs");
+  assert.equal(LivePreview.number("$640,000"), 640000);
+  assert.equal(LivePreview.number(""), null);
+  const html = LivePreview.html({ city: "San Diego, CA", year: "2016", years: 10, cash: 80000, loan: "fha", term: 30, price: 640000, rent: 2900, rate: 3.9, budget: null });
+  assert.match(html, /Buying a \$640K home with \$80K available/);
+  assert.match(html, /FHA, 30-year/);
+  assert.match(html, /3\.90%/);
+  assert.doesNotMatch(html, /Monthly budget/);
+  assert.match(LivePreview.html({ city: "", year: "", years: null, cash: null, loan: "", term: null, price: null, rent: null, rate: null, budget: 4000 }), /Fill in your details[\s\S]*Monthly budget/);
+});
+
+test("the admin preview reads its settings from the address and ignores anything else", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  const settings = { view: "week1", layout: { beta: true, header: ["title"], sidebar: ["compare"] } };
+  assert.deepEqual(PublicPage.previewSettings({ location: { search: `?preview=${encodeURIComponent(JSON.stringify(settings))}&theme=dark` } }), settings);
+  assert.equal(PublicPage.previewSettings({ location: { search: "" } }), null);
+  assert.equal(PublicPage.previewSettings({ location: { search: "?preview=not-json" } }), null);
+  assert.equal(PublicPage.previewSettings({ location: { search: "?preview=42" } }), null);
+});

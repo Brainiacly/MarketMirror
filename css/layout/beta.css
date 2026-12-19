@@ -1,0 +1,86 @@
+/* Beta layout (Settings > Site layout). Only applies with :root[data-layout="beta"], which the administrator turns on;
+   the standard layout is untouched otherwise, and Classic view never uses it. Fonts come from --bt-* set by the page. */
+.compare-grid { display: contents; }
+
+:root[data-layout="beta"] body {
+  grid-template-columns: 232px minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas: "head head" "side main" "foot foot";
+}
+:root[data-layout="beta"][data-sidebar="none"] body { grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "main" "foot"; }
+:root[data-layout="beta"] .site-header { grid-area: head; }
+:root[data-layout="beta"] main { grid-area: main; }
+:root[data-layout="beta"] .site-footer { grid-area: foot; }
+:root[data-layout="beta"] #siteNav { display: none; }
+:root[data-layout="beta"] .header-top { display: block; min-height: 0; padding: 0; }
+
+/* Header: the items in the order chosen. The page title fills the space it is given. */
+.beta-bar { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 6px 20px; }
+.beta-bar .brand { flex: none; }
+.beta-bar .page-title {
+  flex: 1; max-width: none; min-width: 0;
+  font-family: var(--bt-title-font, var(--font)); font-size: var(--bt-title-size, 22px); font-weight: var(--bt-title-weight, 700);
+  text-align: center;
+}
+:root[data-title-align="left"] .beta-bar .page-title { text-align: left; }
+.beta-bar .beta-link {
+  display: flex; align-items: center; min-height: 40px; padding: 0 12px; border-radius: 8px; color: #fff; text-decoration: none; white-space: nowrap;
+  font-family: var(--bt-header-font, var(--font)); font-size: var(--bt-header-size, 16px); font-weight: var(--bt-header-weight, 600);
+}
+.beta-bar .beta-link:hover { background: #ffffff1a; }
+.beta-bar .beta-link[aria-current=page] { background: #ffffff1f; box-shadow: inset 0 -3px 0 var(--gold); }
+.beta-bar .beta-divider { align-self: stretch; width: 1px; margin: 10px 2px; background: #ffffff4d; }
+.beta-bar .beta-space { flex: 1; }
+.beta-bar .theme-toggle { flex: none; }
+
+/* Sidebar: the links in the order chosen, with dividers; the page you are on is highlighted. */
+.site-sidebar { grid-area: side; overflow-y: auto; border-right: 1px solid var(--line); background: var(--surface); }
+.site-sidebar nav { display: grid; align-content: start; gap: 2px; padding: 14px 10px; }
+.site-sidebar .beta-link {
+  display: flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 8px; color: var(--text); text-decoration: none;
+  font-family: var(--bt-sidebar-font, var(--font)); font-size: var(--bt-sidebar-size, 15px); font-weight: var(--bt-sidebar-weight, 600);
+}
+.site-sidebar .beta-link:hover { background: var(--surface-blue); }
+.site-sidebar .beta-link[aria-current=page] { background: var(--surface-blue); color: var(--blue); box-shadow: inset 4px 0 0 var(--blue); }
+.site-sidebar .beta-link:focus-visible { outline: 3px solid var(--blue); outline-offset: 1px; }
+.site-sidebar .beta-divider { width: 100%; margin: 8px 0; border: 0; border-top: 1px solid var(--line); }
+.site-sidebar .brand { padding: 4px 8px 10px; color: var(--text); }
+.site-sidebar .theme-toggle { margin: 6px 8px; color: var(--text); border-color: var(--line); background: var(--surface-grey); }
+.site-sidebar .theme-toggle .moon { color: var(--navy); }
+
+/* Compare: live preview beside the form on wide screens, under it on narrow ones. */
+.live-preview { display: grid; gap: 8px; align-content: start; }
+:root[data-layout="beta"] .compare-grid { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+:root[data-layout="beta"] .live-preview { position: sticky; top: 0; }
+.live-preview .lp-title { margin: 0; font-size: 1.1rem; }
+.live-preview .lp-lead { margin: 0 0 4px; color: var(--text); }
+.live-preview .lp-row { display: flex; justify-content: space-between; gap: 10px; padding: 6px 0; border-top: 1px solid var(--line); font-size: .95rem; }
+.live-preview .lp-row span { color: var(--muted); }
+.live-preview .lp-row strong { text-align: right; font-variant-numeric: tabular-nums; }
+.live-preview .lp-note { margin: 4px 0; font-size: .85rem; color: var(--muted); }
+.live-preview .lp-run { width: 100%; }
+
+@media (max-width: 1180px) {
+  :root[data-layout="beta"] .compare-grid { grid-template-columns: minmax(0, 1fr); }
+  :root[data-layout="beta"] .live-preview { position: static; }
+}
+
+/* Phones and small tablets: the sidebar becomes a scrolling row under the header. */
+@media (max-width: 900px) {
+  :root[data-layout="beta"] body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; grid-template-areas: "head" "side" "main" "foot"; }
+  .site-sidebar { border-right: 0; border-bottom: 1px solid var(--line); overflow-x: auto; overflow-y: hidden; }
+  .site-sidebar nav { display: flex; padding: 6px 8px; gap: 4px; }
+  .site-sidebar .beta-link { min-height: 38px; padding: 0 12px; white-space: nowrap; }
+  .site-sidebar .beta-link[aria-current=page] { box-shadow: inset 0 -3px 0 var(--blue); }
+  .site-sidebar .beta-divider { width: 1px; height: auto; margin: 6px 2px; border-top: 0; border-left: 1px solid var(--line); }
+  .beta-bar { padding: 6px 12px; gap: 8px; }
+  .beta-bar .page-title { font-size: min(var(--bt-title-size, 22px), 18px); }
+}
+@media print { .site-sidebar, .live-preview { display: none !important; } }
+
+/* Day mode: the header is light, so header links and dividers use the dark navy, as in the standard layout. */
+:root:not([data-theme="dark"]) .beta-bar .beta-link { color: var(--navy); }
+:root:not([data-theme="dark"]) .beta-bar .beta-link:hover { background: #17344d12; }
+:root:not([data-theme="dark"]) .beta-bar .beta-link[aria-current=page] { background: #17344d14; }
+:root:not([data-theme="dark"]) .beta-bar .beta-divider { background: #17344d33; }
+:root:not([data-theme="dark"]) .beta-bar .beta-link:focus-visible { outline-color: var(--blue); }

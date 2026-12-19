@@ -101,3 +101,6 @@
   text-decoration: none;
   cursor: default;
 }
+
+/* Narrow screens: long button labels wrap inside the button instead of running off the screen. */
+@media (max-width: 600px) { .actions .btn { max-width: 100%; white-space: normal; text-align: center; line-height: 1.25; padding-top: 8px; padding-bottom: 8px; height: auto; } }

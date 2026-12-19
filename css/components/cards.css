@@ -57,3 +57,6 @@
   color: #fff;
   background: var(--navy-bg, var(--navy));
 }
+
+/* Cards laid out as a grid keep one column the width of the card, so long content wraps instead of widening the page. */
+.card { grid-template-columns: minmax(0, 1fr); }

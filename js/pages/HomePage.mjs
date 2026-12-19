@@ -8,6 +8,9 @@ export class HomePage extends PublicPage {
     if (params.get("expired")) {
       this.session.clear();
       this.byId("expiredNotice").hidden = false;
+      this.byId("closeExpired")?.addEventListener("click", () => { this.byId("expiredNotice").hidden = true; });
+      // Take ?expired off the address so a reload does not show the message again.
+      try { this.window.history?.replaceState?.(null, "", this.window.location.pathname); } catch { /* not available */ }
     }
     try {
       const data = await this.api.request("/api/data");

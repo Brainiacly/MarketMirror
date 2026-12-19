@@ -101,7 +101,7 @@ def page(name, title, header_title, script, body, current=None):
 
 
 HOME = """
-<div class="banner info" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p></div>
+<div class="banner info dismissible" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p><button type="button" class="banner-close" id="closeExpired" aria-label="Dismiss this message">×</button></div>
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <section class="card home" aria-labelledby="homeHeading">
 <div class="card-head"><h2 id="homeHeading" class="visually-hidden">How it works</h2>
@@ -134,6 +134,7 @@ HOME = """
 """
 
 ASSUMPTIONS = """
+<div class="compare-grid">
 <div id="review" class="content-stack">
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <form id="primary" class="card" novalidate aria-labelledby="yourInputsHeading">
@@ -197,6 +198,8 @@ ASSUMPTIONS = """
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>
 </form>
+</div>
+<aside id="livePreview" class="card live-preview" aria-label="What you are testing" hidden></aside>
 </div>
 """ + message_box("inputError", "Input error", '<p>These values need attention before you run the comparison:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form") + "\n" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to the comparison")
 
