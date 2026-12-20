@@ -66,3 +66,6 @@
   display: grid;
   gap: 4px;
 }
+
+/* The original house-and-chart mark, now shown here; the mirror scene is the logo at the top. */
+.site-footer .footer-mark { width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }

@@ -64,7 +64,8 @@ def page(name, title, header_title, script, body, current=None):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{title} | Market Mirror</title>
-<link rel="icon" type="image/png" href="assets/brand.png">
+<link rel="icon" type="image/svg+xml" href="assets/logo.svg">
+<link rel="alternate icon" type="image/png" href="assets/brand.png">
 <link rel="stylesheet" href="css/main.css">
 <script src="js/core/theme.js"></script>
 <script type="module" src="js/pages/{script}.mjs"></script>
@@ -74,7 +75,7 @@ def page(name, title, header_title, script, body, current=None):
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
-<a class="brand" href="index.html"><img src="assets/brand.png" alt="" width="40" height="40"><span>Market Mirror</span></a>
+<a class="brand" href="index.html"><img src="assets/logo.svg" alt="" width="54" height="35"><span>Market Mirror</span></a>
 <h1 class="page-title">{header_title}</h1>
 <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch to night mode" title="Switch to night mode"><svg class="sun" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><svg class="moon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.5 14.6A8.5 8.5 0 0 1 9.4 3.5a8.5 8.5 0 1 0 11.1 11.1z"/></svg><svg class="eye" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
 </div>
@@ -89,7 +90,7 @@ def page(name, title, header_title, script, body, current=None):
 </div>
 </main>
 <footer class="site-footer">
-<span class="footer-note">Market Mirror is an educational simulator, not financial advice.</span>
+<span class="footer-note"><img class="footer-mark" src="assets/brand.png" alt="" width="28" height="28">Market Mirror is an educational simulator, not financial advice.</span>
 <nav class="footer-links" aria-label="Site information">
 {footer}
 </nav>
@@ -105,34 +106,6 @@ HOME = """
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
 <section class="card home hero" aria-labelledby="homeHeading">
 <h2 id="homeHeading" class="visually-hidden">How it works</h2>
-<div class="hero-visual"><svg class="hero-art" viewBox="-240 40 1000 320" preserveAspectRatio="xMidYMid slice" role="img" aria-labelledby="heroArtTitle">
-<title id="heroArtTitle">Illustration: a house and a rising investment skyline on either side of a glowing mirror, reflected on the floor below.</title>
-<defs>
-<linearGradient id="heroSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="hs-1"/><stop offset="1" class="hs-2"/></linearGradient>
-<linearGradient id="heroMirror" x1="0" y1="0" x2="1" y2="0"><stop offset="0" class="hm-edge"/><stop offset=".5" class="hm-mid"/><stop offset="1" class="hm-edge"/></linearGradient>
-<linearGradient id="heroFade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
-<mask id="heroReflect"><rect x="-240" y="262" width="1000" height="138" fill="url(#heroFade)"/></mask>
-<clipPath id="heroClip"><rect x="-240" y="40" width="1000" height="320"/></clipPath>
-</defs>
-<g clip-path="url(#heroClip)">
-<rect x="-240" y="40" width="1000" height="320" fill="url(#heroSky)"/>
-<g class="hero-stars"><circle cx="-200" cy="70" r="1.5"/><circle cx="-120" cy="110" r="1.2"/><circle cx="-60" cy="60" r="1.6"/><circle cx="560" cy="80" r="1.4"/><circle cx="640" cy="54" r="1.2"/><circle cx="700" cy="120" r="1.6"/><circle cx="600" cy="160" r="1.1"/><circle cx="-170" cy="170" r="1.1"/><circle cx="42" cy="58" r="1.6"/><circle cx="118" cy="22" r="1.2"/><circle cx="196" cy="58" r="1.4"/><circle cx="330" cy="30" r="1.2"/><circle cx="402" cy="64" r="1.7"/><circle cx="478" cy="26" r="1.3"/><circle cx="458" cy="110" r="1.1"/><circle cx="70" cy="120" r="1.1"/></g>
-<circle class="hero-sun" cx="260" cy="150" r="70"/>
-<g class="hero-scene" id="heroSceneRef">
-<g class="hero-house"><path class="hh-roof" d="M60 178 L132 118 L204 178 Z"/><rect class="hh-body" x="76" y="176" width="112" height="86" rx="4"/>
-<rect class="hh-door" x="120" y="214" width="26" height="48" rx="3"/><rect class="hh-window" x="88" y="194" width="22" height="20" rx="2"/><rect class="hh-window" x="156" y="194" width="22" height="20" rx="2"/>
-<rect class="hh-chimney" x="168" y="126" width="14" height="30"/></g>
-<g class="hero-towers"><rect x="318" y="214" width="22" height="48" rx="3"/><rect x="348" y="190" width="22" height="72" rx="3"/><rect x="378" y="166" width="22" height="96" rx="3"/><rect x="408" y="138" width="22" height="124" rx="3"/><rect x="438" y="106" width="22" height="156" rx="3"/></g>
-<polyline class="hero-line" points="312,206 352,182 382,190 412,150 446,128 476,92"/>
-<g class="hero-dots"><circle cx="352" cy="182" r="4"/><circle cx="412" cy="150" r="4"/><circle cx="476" cy="92" r="5"/></g>
-<path class="hero-arrow" d="M466 84 L482 86 L476 101"/>
-</g>
-<g class="hero-mirror"><rect x="246" y="70" width="28" height="192" rx="14" fill="url(#heroMirror)"/><rect class="hero-shine" x="252" y="80" width="5" height="172" rx="2.5"/></g>
-<rect class="hero-floor" x="-240" y="262" width="1000" height="138"/>
-<g class="hero-grid"><path d="M-240 262 H760 M-240 278 H760 M-240 300 H760 M-240 330 H760"/><path d="M260 262 L-500 400 M260 262 L-260 400 M260 262 L-60 400 M260 262 L80 400 M260 262 L180 400 M260 262 L260 400 M260 262 L340 400 M260 262 L440 400 M260 262 L580 400 M260 262 L780 400 M260 262 L1020 400"/></g>
-<g mask="url(#heroReflect)"><use href="#heroSceneRef" transform="matrix(1 0 0 -1 0 524)"/></g>
-</g>
-</svg></div>
 <p class="hero-eyebrow">Two futures, one mirror</p>
 <div class="hero-panel">
 <p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
@@ -162,6 +135,25 @@ HOME = """
 <a href="learn.html">Open Help</a>
 </section>
 </div>
+<figure class="paths-figure">
+<svg class="paths-art" viewBox="0 0 900 220" role="img" aria-labelledby="pathsTitle">
+<title id="pathsTitle">Illustration: one road from today splits into two paths over the years, one leading to a house with a key and the other to growing stacks of coins.</title>
+<rect class="pa-sky" x="0" y="0" width="900" height="220" rx="16"/>
+<path class="pa-hill" d="M0 150 C150 132 300 146 450 148 C600 150 750 130 900 146 V220 H0 Z"/>
+<path class="pa-trunk" d="M414 220 L486 220 L458 162 L442 162 Z"/>
+<path class="pa-road" d="M450 164 C440 140 360 136 175 140 M450 164 C460 140 540 136 735 140"/>
+<path class="pa-road-line" d="M450 214 L450 170"/>
+<g class="pa-years"><circle cx="450" cy="164" r="7"/><circle cx="350" cy="140" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="550" cy="140" r="5"/><circle cx="650" cy="140" r="5"/></g>
+<text class="pa-label" x="500" y="204">Today</text>
+<g class="pa-house" transform="translate(125 34)"><path class="pa-roof" d="M0 50 L50 10 L100 50 Z"/><rect class="pa-wall" x="12" y="48" width="76" height="56" rx="4"/><rect class="pa-door" x="42" y="72" width="18" height="32" rx="2"/><rect class="pa-window" x="20" y="60" width="16" height="14" rx="2"/><rect class="pa-window" x="66" y="60" width="16" height="14" rx="2"/>
+<g class="pa-key" transform="translate(96 4)"><circle cx="10" cy="10" r="8"/><path d="M16 16 L30 30 M24 24 L28 20 M27 27 L31 23"/></g></g>
+<text class="pa-label" x="175" y="186" text-anchor="middle">Buy a home</text>
+<g class="pa-coins" transform="translate(712 38)"><g><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/></g><g transform="translate(52 0)"><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/><ellipse cx="0" cy="64" rx="22" ry="7"/><ellipse cx="0" cy="56" rx="22" ry="7"/><ellipse cx="0" cy="48" rx="22" ry="7"/></g>
+<polyline class="pa-trend" points="-30,40 0,30 26,34 60,6 86,-4"/></g>
+<text class="pa-label" x="738" y="186" text-anchor="middle">Rent and invest</text>
+</svg>
+<figcaption>Same starting cash, same monthly budget: Market Mirror follows both paths month by month.</figcaption>
+</figure>
 """
 
 ASSUMPTIONS = """
@@ -440,7 +432,7 @@ CREDITS = """
 </section>
 <section class="card credits" aria-labelledby="artHeading">
 <div class="card-head"><h2 id="artHeading">Images, fonts and this project</h2></div>
-<p>The Market Mirror logo and the home page illustration were made for this project. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
+<p>The Market Mirror logos (the mirror scene at the top of each page and the house-and-chart mark in the footer) and the home page illustration were made for this project. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
 <p>Market Mirror is a CSC 687 capstone project by Jeremy Sherman, Clint Woods and Brian Phillips. © 2026 the Market Mirror team. It is an educational simulator, not financial, legal or tax advice.</p>
 <p>Questions about these credits? <a href="problem.html">Report a problem</a>.</p>
 </section>

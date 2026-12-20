@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="40 52 460 300" role="img" aria-label="Market Mirror">
+<!-- Market Mirror logo: a house and a rising investment chart on either side of a glowing mirror, reflected on the floor. Made for this project. -->
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1224"/><stop offset="1" stop-color="#1b2c55"/></linearGradient>
+<linearGradient id="mirror" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#9cc3ea"/><stop offset=".5" stop-color="#f4faff"/><stop offset="1" stop-color="#9cc3ea"/></linearGradient>
+<linearGradient id="fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<mask id="reflect"><rect x="40" y="262" width="460" height="90" fill="url(#fade)"/></mask>
+<filter id="glow" x="-1" y="-.2" width="3" height="1.4"><feGaussianBlur stdDeviation="6"/></filter>
+<clipPath id="frame"><rect x="40" y="52" width="460" height="300" rx="34"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect x="40" y="52" width="460" height="300" fill="url(#sky)"/>
+<circle cx="260" cy="150" r="70" fill="#c9a160" opacity=".7"/>
+<g id="scene">
+<path d="M60 178 L132 118 L204 178 Z" fill="#2b7de9"/>
+<rect x="76" y="176" width="112" height="86" rx="4" fill="#eaf1fb"/>
+<rect x="120" y="214" width="26" height="48" rx="3" fill="#2c4f7c"/>
+<rect x="88" y="194" width="22" height="20" rx="2" fill="#ffd36b"/><rect x="156" y="194" width="22" height="20" rx="2" fill="#ffd36b"/>
+<rect x="168" y="126" width="14" height="30" fill="#2c4f7c"/>
+<g fill="#14967a"><rect x="318" y="214" width="22" height="48" rx="3"/><rect x="348" y="190" width="22" height="72" rx="3"/><rect x="378" y="166" width="22" height="96" rx="3"/><rect x="408" y="138" width="22" height="124" rx="3"/><rect x="438" y="106" width="22" height="156" rx="3"/></g>
+<g fill="none" stroke="#ffcf5a" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"><polyline points="312,206 352,182 382,190 412,150 446,128 476,92"/><path d="M462 84 L482 86 L478 106"/></g>
+<g fill="#ffcf5a"><circle cx="352" cy="182" r="6"/><circle cx="412" cy="150" r="6"/></g>
+</g>
+<rect x="240" y="66" width="40" height="200" rx="20" fill="#bfe0ff" opacity=".6" filter="url(#glow)"/>
+<rect x="246" y="70" width="28" height="192" rx="14" fill="url(#mirror)"/>
+<rect x="252" y="80" width="5" height="172" rx="2.5" fill="#fff" opacity=".7"/>
+<rect x="40" y="262" width="460" height="90" fill="#071022"/>
+<g fill="none" stroke="#4a6fa0" stroke-width="2"><path d="M40 262 H500 M40 282 H500 M40 310 H500"/><path d="M260 262 L-60 352 M260 262 L80 352 M260 262 L180 352 M260 262 L260 352 M260 262 L340 352 M260 262 L440 352 M260 262 L580 352"/></g>
+<g mask="url(#reflect)"><use href="#scene" transform="matrix(1 0 0 -1 0 524)"/></g>
+</g>
+</svg>

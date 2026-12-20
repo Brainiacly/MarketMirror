@@ -16,8 +16,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  min-height: 60px;
-  padding: 8px 16px;
+  min-height: 48px;
+  padding: 4px 16px;
 }
 
 .brand {
@@ -32,23 +32,23 @@
 }
 
 .brand img {
-  width: 40px;
-  height: 40px;
+  width: 54px;
+  height: 35px;
   object-fit: contain;
-  border-radius: 6px;
+  border-radius: 7px;
 }
 
 .site-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 2px;
-  padding: 0 8px 8px;
+  padding: 0 8px 4px;
 }
 
 .site-nav a {
   display: flex;
   align-items: center;
-  min-height: 40px;
+  min-height: 34px;
   padding: 0 9px;
   color: var(--header-text);
   font-size: .92rem;
@@ -92,7 +92,7 @@
 }
 
 /* Sun/moon day-night switch in the header. The moon shows in day mode (switch to night); the sun shows at night. */
-.theme-toggle { display: inline-grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; border: 1px solid var(--toggle-line); background: var(--toggle-bg); color: var(--toggle-icon); cursor: pointer; transition: background .2s, transform .3s; }
+.theme-toggle { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; border: 1px solid var(--toggle-line); background: var(--toggle-bg); color: var(--toggle-icon); cursor: pointer; transition: background .2s, transform .3s; }
 .theme-toggle:hover { background: var(--toggle-hover); }
 .theme-toggle:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
 .theme-toggle svg { width: 22px; height: 22px; grid-area: 1 / 1; transition: opacity .25s, transform .4s; }
