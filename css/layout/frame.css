@@ -22,3 +22,10 @@
   grid-template-columns: minmax(0, 1fr);  /* cards shrink to the screen instead of stretching to their widest content */
   gap: 20px;
 }
+
+/* Phones: the whole page scrolls, so the header and footer move with it instead of staying fixed. */
+@media (max-width: 640px) {
+  html, body, :root[data-layout="beta"] body { height: auto; }
+  body { min-height: 100dvh; overflow: visible; }
+  .frame { overflow: visible; }
+}

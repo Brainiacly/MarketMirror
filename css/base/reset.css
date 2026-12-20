@@ -10,6 +10,7 @@ body {
 
 body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);  /* wide content (tables, charts) scrolls inside its box instead of widening the page */
   grid-template-rows: auto 1fr auto;
   height: 100dvh;
   overflow: hidden;

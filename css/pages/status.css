@@ -78,8 +78,14 @@
   .meter-row { grid-template-columns: 1fr; gap: 6px; }
 }
 
+/* Phones: one light per row, so each label and detail reads on one or two lines. */
+@media (max-width: 480px) {
+  .lights { grid-template-columns: 1fr; gap: 8px; }
+  .light { padding: 10px 14px; }
+}
+
 /* How the forecast model was made */
-.model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; margin: 10px 0 14px; }
+.model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; margin: 10px 0 14px; }
 .model-grid .board-panel { padding: 14px 16px; border-radius: 12px; }
 .model-grid h3 { margin: 0 0 6px; }
 .model-arch, .model-chart { width: 100%; height: auto; max-height: 230px; display: block; margin: 6px 0 10px; }

@@ -75,7 +75,10 @@ ol.how {
 .home .actions.center { justify-content: center; }
 .btn-large { min-height: 52px; padding: 0 34px; font-size: 1.1rem; }
 .home-points .point { display: grid; grid-template-rows: auto 1fr auto; }
-/* HOME ILLUSTRATION (below the information): one road from today splitting into the two paths. */
+@media (min-width: 960px) { .home.hero { padding: 26px 28px; } .hero-panel { padding: 22px 28px; } }
+@media (max-width: 600px) { .hero-panel { padding: 14px; } .home ol.how { padding-left: 20px; } }
+
+/* Compare illustration (below the form): one road from today splitting into the two paths; original artwork in theme colors. */
 .paths-figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .paths-art { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--hero-ring); }
 .paths-figure figcaption { text-align: center; color: var(--muted); font-size: .95rem; }
@@ -90,6 +93,3 @@ ol.how {
 .pa-key circle, .pa-key path { fill: none; stroke: var(--hero-line); stroke-width: 4; stroke-linecap: round; }
 .pa-coins ellipse { fill: var(--hero-line); stroke: var(--hero-sky-1); stroke-width: 2; }
 .pa-trend { fill: none; stroke: var(--chart-rent); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
-
-@media (min-width: 960px) { .home.hero { padding: 26px 28px; } .hero-panel { padding: 22px 28px; } }
-@media (max-width: 600px) { .hero-panel { padding: 14px; } .home ol.how { padding-left: 20px; } }

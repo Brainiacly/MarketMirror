@@ -69,3 +69,9 @@
 
 /* The original house-and-chart mark, now shown here; the mirror scene is the logo at the top. */
 .site-footer .footer-mark { width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+
+/* Phones: the footer links sit in two even columns and never break inside a link. */
+@media (max-width: 640px) {
+  .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .footer-links a { justify-content: center; text-align: center; white-space: nowrap; }
+}

@@ -60,3 +60,7 @@
 
 /* Cards laid out as a grid keep one column the width of the card, so long content wraps instead of widening the page. */
 .card { grid-template-columns: minmax(0, 1fr); }
+
+/* Picture slots (Home and Compare): the supplied image fills the column width and keeps its own shape. */
+.page-picture { margin: 0; min-width: 0; }
+.page-picture img { display: block; width: auto; max-width: 100%; height: auto; max-height: 440px; margin: 0 auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--hero-ring); }

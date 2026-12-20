@@ -100,6 +100,34 @@ def page(name, title, header_title, script, body, current=None):
     (OUT / name).write_text(html, encoding="utf-8", newline="\n")
 
 
+def picture(name, alt):
+    """A picture slot: hidden until assets/<name> loads (not lazy, because a hidden image would never load)."""
+    return f'<figure class="page-picture" hidden><img src="assets/{name}" alt="{alt}" decoding="async"></figure>\n'
+
+
+HOME_PICTURE = picture("home-picture.webp", "A man lifts a model house while friends watch; in the mirror beside him, the space under the house is filled with cash and gold coins.")
+PATHS_FIGURE = """<figure class="paths-figure">
+<svg class="paths-art" viewBox="0 0 900 220" role="img" aria-labelledby="pathsTitle">
+<title id="pathsTitle">Illustration: one road from today splits into two paths over the years, one leading to a house with a key and the other to growing stacks of coins.</title>
+<rect class="pa-sky" x="0" y="0" width="900" height="220" rx="16"/>
+<path class="pa-hill" d="M0 150 C150 132 300 146 450 148 C600 150 750 130 900 146 V220 H0 Z"/>
+<path class="pa-trunk" d="M414 220 L486 220 L458 162 L442 162 Z"/>
+<path class="pa-road" d="M450 164 C440 140 360 136 175 140 M450 164 C460 140 540 136 735 140"/>
+<path class="pa-road-line" d="M450 214 L450 170"/>
+<g class="pa-years"><circle cx="450" cy="164" r="7"/><circle cx="350" cy="140" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="550" cy="140" r="5"/><circle cx="650" cy="140" r="5"/></g>
+<text class="pa-label" x="500" y="204">Today</text>
+<g class="pa-house" transform="translate(125 34)"><path class="pa-roof" d="M0 50 L50 10 L100 50 Z"/><rect class="pa-wall" x="12" y="48" width="76" height="56" rx="4"/><rect class="pa-door" x="42" y="72" width="18" height="32" rx="2"/><rect class="pa-window" x="20" y="60" width="16" height="14" rx="2"/><rect class="pa-window" x="66" y="60" width="16" height="14" rx="2"/>
+<g class="pa-key" transform="translate(96 4)"><circle cx="10" cy="10" r="8"/><path d="M16 16 L30 30 M24 24 L28 20 M27 27 L31 23"/></g></g>
+<text class="pa-label" x="175" y="186" text-anchor="middle">Buy a home</text>
+<g class="pa-coins" transform="translate(712 38)"><g><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/></g><g transform="translate(52 0)"><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/><ellipse cx="0" cy="64" rx="22" ry="7"/><ellipse cx="0" cy="56" rx="22" ry="7"/><ellipse cx="0" cy="48" rx="22" ry="7"/></g>
+<polyline class="pa-trend" points="-30,40 0,30 26,34 60,6 86,-4"/></g>
+<text class="pa-label" x="738" y="186" text-anchor="middle">Rent and invest</text>
+</svg>
+<figcaption>Same starting cash, same monthly budget: Market Mirror follows both paths month by month.</figcaption>
+</figure>
+"""
+
+
 HOME = """
 <div class="banner info dismissible" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p><button type="button" class="banner-close" id="closeExpired" aria-label="Dismiss this message">×</button></div>
 <div class="banner" id="maintenanceNotice" role="status" hidden></div>
@@ -134,26 +162,7 @@ HOME = """
 <a href="learn.html">Open Help</a>
 </section>
 </div>
-<figure class="paths-figure">
-<svg class="paths-art" viewBox="0 0 900 220" role="img" aria-labelledby="pathsTitle">
-<title id="pathsTitle">Illustration: one road from today splits into two paths over the years, one leading to a house with a key and the other to growing stacks of coins.</title>
-<rect class="pa-sky" x="0" y="0" width="900" height="220" rx="16"/>
-<path class="pa-hill" d="M0 150 C150 132 300 146 450 148 C600 150 750 130 900 146 V220 H0 Z"/>
-<path class="pa-trunk" d="M414 220 L486 220 L458 162 L442 162 Z"/>
-<path class="pa-road" d="M450 164 C440 140 360 136 175 140 M450 164 C460 140 540 136 735 140"/>
-<path class="pa-road-line" d="M450 214 L450 170"/>
-<g class="pa-years"><circle cx="450" cy="164" r="7"/><circle cx="350" cy="140" r="5"/><circle cx="250" cy="140" r="5"/><circle cx="550" cy="140" r="5"/><circle cx="650" cy="140" r="5"/></g>
-<text class="pa-label" x="500" y="204">Today</text>
-<g class="pa-house" transform="translate(125 34)"><path class="pa-roof" d="M0 50 L50 10 L100 50 Z"/><rect class="pa-wall" x="12" y="48" width="76" height="56" rx="4"/><rect class="pa-door" x="42" y="72" width="18" height="32" rx="2"/><rect class="pa-window" x="20" y="60" width="16" height="14" rx="2"/><rect class="pa-window" x="66" y="60" width="16" height="14" rx="2"/>
-<g class="pa-key" transform="translate(96 4)"><circle cx="10" cy="10" r="8"/><path d="M16 16 L30 30 M24 24 L28 20 M27 27 L31 23"/></g></g>
-<text class="pa-label" x="175" y="186" text-anchor="middle">Buy a home</text>
-<g class="pa-coins" transform="translate(712 38)"><g><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/></g><g transform="translate(52 0)"><ellipse cx="0" cy="88" rx="22" ry="7"/><ellipse cx="0" cy="80" rx="22" ry="7"/><ellipse cx="0" cy="72" rx="22" ry="7"/><ellipse cx="0" cy="64" rx="22" ry="7"/><ellipse cx="0" cy="56" rx="22" ry="7"/><ellipse cx="0" cy="48" rx="22" ry="7"/></g>
-<polyline class="pa-trend" points="-30,40 0,30 26,34 60,6 86,-4"/></g>
-<text class="pa-label" x="738" y="186" text-anchor="middle">Rent and invest</text>
-</svg>
-<figcaption>Same starting cash, same monthly budget: Market Mirror follows both paths month by month.</figcaption>
-</figure>
-"""
+""" + HOME_PICTURE
 
 ASSUMPTIONS = """
 <div class="compare-grid">
@@ -223,7 +232,7 @@ ASSUMPTIONS = """
 </div>
 <aside id="livePreview" class="card live-preview" aria-label="What you are testing" hidden></aside>
 </div>
-""" + message_box("inputError", "Input error", '<p>These values need attention before you run the comparison:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form") + "\n" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to the comparison")
+""" + PATHS_FIGURE + message_box("inputError", "Input error", '<p>These values need attention before you run the comparison:</p>\n<ul class="plain" id="inputErrorList"></ul>', "Return to the form") + "\n" + message_box("coverageLimit", "Coverage limitation", '<p id="coverageText"></p>', "Return to the comparison")
 
 RESULTS = """
 <section class="card" id="noResults" hidden>
@@ -339,6 +348,18 @@ LEARN = """
 </form>
 <p id="learnCount" class="note" role="status" aria-live="polite"></p>
 </section>
+<details class="card demo" id="demo">
+<summary><span class="demo-title">See it in action</span> <span class="demo-sub">A six-picture story: one question, two time periods, two different answers.</span></summary>
+<ol class="demo-strip" aria-label="Picture story: how a couple uses Market Mirror">
+<li><img src="assets/help-demo-1.webp" alt="A couple at home in the evening. He asks: Should we buy a home or invest $50,000? She pictures a house or a stack of coins." width="510" height="424" loading="lazy" decoding="async"></li>
+<li><img src="assets/help-demo-2.webp" alt="He points at a laptop showing Market Mirror, Buy Home vs. Invest Simulator, with $50,000 entered and a Compare Scenarios button, and says: Let's check with Market Mirror." width="508" height="424" loading="lazy" decoding="async"></li>
+<li><img src="assets/help-demo-3.webp" alt="Past example, started in 2005 and ended in 2025: Buy Home $392,000, Invest $451,000. Investing did better (+15%)." width="510" height="447" loading="lazy" decoding="async"></li>
+<li><img src="assets/help-demo-4.webp" alt="Future example, 2026 to 2036 (forecast): Buy Home $618,000, Invest $588,000. Buying could do better (+5%)." width="508" height="447" loading="lazy" decoding="async"></li>
+<li><img src="assets/help-demo-5.webp" alt="A chart titled Our $50,000 over time (example), from 2005 to 2025: the Invest line ends at $451K and the Buy Home line at $392K." width="511" height="458" loading="lazy" decoding="async"></li>
+<li><img src="assets/help-demo-6.webp" alt="He says: $50,000 can grow in different ways. She says: Market Mirror lets us see the past, present, and future before we decide." width="508" height="458" loading="lazy" decoding="async"></li>
+</ol>
+<p class="note">The numbers in this story are made up to show how results read. A real comparison uses market data for your city and years, so its numbers will differ. <a href="compare.html">Try your own comparison</a>.</p>
+</details>
 <div id="learnList" class="learn-list"></div>
 """
 
@@ -431,7 +452,7 @@ CREDITS = """
 </section>
 <section class="card credits" aria-labelledby="artHeading">
 <div class="card-head"><h2 id="artHeading">Images, fonts and this project</h2></div>
-<p>The Market Mirror logos (the mirror scene at the top of each page and the house-and-chart mark in the footer) and the home page illustration were made for this project. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
+<p>The Market Mirror logos (the mirror scene at the top of each page and the house-and-chart mark in the footer) and the Compare page illustration were made for this project; the pictures on Home and in Help were provided by the Market Mirror team. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
 <p>Market Mirror is a CSC 687 capstone project by Jeremy Sherman, Clint Woods and Brian Phillips. © 2026 the Market Mirror team. It is an educational simulator, not financial, legal or tax advice.</p>
 <p>Questions about these credits? <a href="problem.html">Report a problem</a>.</p>
 </section>

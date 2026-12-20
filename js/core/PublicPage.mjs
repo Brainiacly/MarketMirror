@@ -18,10 +18,20 @@ export class PublicPage {
     if (typeof document === "undefined") return null;
     const page = new this(document, window);
     page.shell.start();
+    PublicPage.showPictures(document);
     page.showResultsLink();
     page.loadView();
     page.start();
     return page;
+  }
+
+  /* Picture slots stay hidden until their image file loads, so a page never shows a broken image. */
+  static showPictures(doc) {
+    for (const img of doc.querySelectorAll(".page-picture img")) {
+      const figure = img.closest(".page-picture");
+      const show = () => { figure.hidden = !(img.naturalWidth > 0); };
+      if (img.complete) show(); else { img.addEventListener("load", show, { once: true }); img.addEventListener("error", show, { once: true }); }
+    }
   }
 
   /* Classic view (set by an administrator): the public site as described in the report. */

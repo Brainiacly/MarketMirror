@@ -41,8 +41,16 @@
 .site-nav {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 2px;
   padding: 0 8px 4px;
+}
+
+/* Phones: the links share one centered row, like tabs, instead of wrapping to the left. */
+@media (max-width: 640px) {
+  .site-nav { flex-wrap: nowrap; gap: 4px; padding: 0 8px 6px; }
+  .site-nav a { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 4px; }
+  .page-title { font-size: .85rem; }
 }
 
 .site-nav a {
