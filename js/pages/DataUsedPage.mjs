@@ -1,6 +1,4 @@
-/* /js/pages/DataUsedPage.mjs — Data used: every month of market data behind a comparison, where each value came
-   from (the downloaded source file, its link and when it was downloaded), and whether it was real, estimated or a
-   forecast. Opens from Results and the report for the run on screen (or ?run=<id> for another saved run). */
+/* /js/pages/DataUsedPage.mjs — Data used: every month of market data behind a comparison, where each value came from (the downloaded source file, its link and when it was downloaded), and whether it was real, estimated or a forecast. */
 import { PublicPage } from "../core/PublicPage.mjs";
 import { Html } from "../core/Html.mjs";
 import { Format } from "../core/Format.mjs";

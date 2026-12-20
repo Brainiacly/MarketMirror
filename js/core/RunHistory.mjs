@@ -44,8 +44,7 @@ export class RunHistory {
     if (this.find(id)) this.#session.store({ current: id });
   }
 
-  /** Delete a saved run so it no longer appears in Results or side by side. If it was the one shown, the newest
-      remaining run is shown instead. */
+  /* Delete a saved run so it no longer appears in Results or side by side. If it was the one shown, the newest remaining run is shown instead. */
   remove(id) {
     const { current } = this.#session.load();
     const runs = this.runs.filter((run) => run.id !== id);

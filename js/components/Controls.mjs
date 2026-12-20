@@ -1,7 +1,4 @@
-/* /js/components/Controls.mjs — easier controls built on top of the plain form fields.
-   The original <select> or number box stays the single source of truth (the page logic reads and writes it as before);
-   these controls only mirror it. Choices with a few options become a row of buttons; percentages get a slider beside
-   the number box, so a value can be dragged or typed exactly. Typed values outside the slider's range are still allowed. */
+/* /js/components/Controls.mjs — easier controls built on top of the plain form fields. */
 // Read lazily so the module also loads where there is no DOM (the Node tests).
 const native = (name) => { const proto = globalThis[name]?.prototype; return proto ? Object.getOwnPropertyDescriptor(proto, "value") : { get() { return this._v ?? ""; }, set(v) { this._v = String(v); } }; };
 const SELECT_VALUE = native("HTMLSelectElement");

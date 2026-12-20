@@ -24,9 +24,7 @@ export class PublicPage {
     return page;
   }
 
-  /** Classic view (set by an administrator): the public site as described in the report. Week One view is Classic
-      arranged as the Week 1 prototype. The calculations are the same in every view. persist=false (the admin preview)
-      changes nothing stored in the browser. */
+  /* Classic view (set by an administrator): the public site as described in the report. */
   static applyView(doc, view, persist = true) {
     const root = doc.documentElement, week1 = view === "week1", classic = view === "classic" || week1;
     if (persist) try { globalThis.localStorage?.setItem("mm-view", week1 ? "week1" : classic ? "classic" : "modern"); } catch { /* storage unavailable */ }
@@ -129,8 +127,7 @@ export class PublicPage {
     rounded: 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", sans-serif', mono: 'ui-monospace, "Cascadia Mono", Consolas, monospace'
   });
 
-  /** Beta layout (Settings > Site layout): the header holds only what the administrator placed in it, the other links
-      go in a left sidebar, with dividers and fonts as set. Off, or in Classic view, the standard layout is untouched. */
+  /* Beta layout (Settings > Site layout): the header holds only what the administrator placed in it, the other links go in a left sidebar, with dividers and fonts as set. */
   static applyLayout(doc, layout, view, persist = true) {
     const root = doc.documentElement;
     const on = Boolean(layout?.beta) && view !== "classic" && view !== "week1";

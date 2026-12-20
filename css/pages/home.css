@@ -75,8 +75,7 @@ ol.how {
 .home .actions.center { justify-content: center; }
 .btn-large { min-height: 52px; padding: 0 34px; font-size: 1.1rem; }
 .home-points .point { display: grid; grid-template-rows: auto 1fr auto; }
-/* HOME ILLUSTRATION (below the information): one road from today splitting into the two paths. Original artwork;
-   colors come from the theme. The mirror scene that used to sit here is now the logo (assets/logo.svg). */
+/* HOME ILLUSTRATION (below the information): one road from today splitting into the two paths. */
 .paths-figure { margin: 0; display: grid; gap: 8px; min-width: 0; }
 .paths-art { display: block; width: 100%; height: auto; border-radius: 16px; box-shadow: 0 0 0 1px var(--hero-ring); }
 .paths-figure figcaption { text-align: center; color: var(--muted); font-size: .95rem; }

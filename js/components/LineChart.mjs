@@ -41,10 +41,8 @@ export class LineChart {
     return Math.max(0, Math.min(count - 1, Math.round(((x - box.left) / plot) * Math.max(1, count - 1))));
   }
 
-  /** gap: { a, b, describe(difference), lowerLeads } shades the space between series a and b in the color of the one
-      that is ahead (the higher one, or the lower one for costs), instead of drawing the difference as its own line. */
-  /** A theme color such as "var(--chart-buy)" turned into its current value, because SVG attributes cannot read CSS
-      variables. Plain colors pass through. Without a page (tests), the day value is used. */
+  /* gap: { a, b, describe(difference), lowerLeads } shades the space between series a and b in the color of the one that is ahead (the higher one, or the lower one for costs), instead of drawing the difference as its own line. */
+  /* A theme color such as "var(--chart-buy)" turned into its current value, because SVG attributes cannot read CSS variables. */
   static color(value) {
     const m = /^var\((--[\w-]+)\)$/.exec(String(value ?? "").trim());
     if (!m) return value;
@@ -194,8 +192,7 @@ export class LineChart {
     for (const l of labels) parts.push(`<text x="${box.width - box.right + 6}" y="${l.y.toFixed(1)}" font-size="12" font-weight="700" fill="${l.item.color}">${Html.escape(l.item.name)}</text>`);
   }
 
-  /** Grouped bars, one group per year (the last month of each year). Forecast years are lighter with a dashed
-      outline after the Forecast divider; negative values hang below the zero line. */
+  /* Grouped bars, one group per year (the last month of each year). */
   static #drawBars(parts, { series, kinds = [], count, x, y, lo, hi, box }) {
     // One group per year end; the final month replaces the last year end when they are under six months apart.
     const picks = [...Array(count).keys()].filter((i) => i % 12 === 11);
@@ -249,8 +246,7 @@ export class LineChart {
     });
   }
 
-  /** One pie (donut) of the whole, split into its parts. Parts at or below zero cannot be drawn as a share;
-      they are listed under the chart instead (for example money owed after a budget shortfall). */
+  /* One pie (donut) of the whole, split into its parts. */
   static pie({ title, center, total, slices, format = String, note = "" }) {
     slices = slices.map((s) => ({ ...s, color: LineChart.color(s.color) }));
     const size = 300, r = 108, stroke = 46;

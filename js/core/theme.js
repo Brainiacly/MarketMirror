@@ -1,5 +1,4 @@
-/* /js/core/theme.js — the Day / Night / Eye comfort switch (sun, moon and eye). Loaded in <head> so the saved theme applies before the page paints.
-   The choice is remembered in this browser; with no choice saved, the device setting is followed. */
+/* /js/core/theme.js — the Day / Night / Eye comfort switch (sun, moon and eye). */
 (function () {
   var KEY = "mm-theme", root = document.documentElement;
   function saved() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
@@ -16,14 +15,12 @@
     });
     try { document.dispatchEvent(new CustomEvent("themechange", { detail: theme })); } catch (e) {}
   }
-  // The public site and the admin site are different addresses, so each remembers its own choice. Links between
-  // them carry the current theme (?theme=dark) so switching sites keeps it.
+  // The public site and the admin site are different addresses, so each remembers its own choice.
   try {
     var asked = new URLSearchParams(location.search).get("theme");
     if (valid(asked)) localStorage.setItem(KEY, asked);
   } catch (e) {}
-  // Classic view (an admin setting, remembered from the last visit until the server answers) is day mode only.
-  // Week One view is Classic arranged as the Week 1 prototype.
+  // Classic view (an admin setting, remembered from the last visit until the server answers) is day mode only. Week One view is Classic arranged as the Week 1 prototype.
   function stored() { try { return localStorage.getItem("mm-view"); } catch (e) { return null; } }
   function classic() { var v = stored(); return v === "classic" || v === "week1"; }
   if (classic()) root.dataset.view = "classic";

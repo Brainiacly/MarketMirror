@@ -54,8 +54,7 @@ def message_box(ident, title, body, action):
 
 
 def page(name, title, header_title, script, body, current=None):
-    # Home is on every page except the Home screen itself.
-    # Results appears once this browser tab has a result (data-needs-results; PublicPage shows it).
+    # Home is on every page except the Home screen itself. Results appears once this browser tab has a result (data-needs-results; PublicPage shows it).
     links = "\n".join(f'<a href="{href}"{" data-needs-results hidden" if href == "results.html" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if href != name and href != current)
     footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" data-keep-theme" if href == ADMIN_SIGN_IN else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>

@@ -1,8 +1,4 @@
-/* /css/base/variables.css — every color the public site uses, in one place.
-   Three themes, chosen with the header switch (sun → moon → eye): Day (default), Night and Eye comfort.
-   Stylesheets use only these names, never raw colors, so a theme (or a future admin color scheme) changes the
-   whole site by changing values here. Classic view overrides a few header and footer values (classic.css).
-   Every text/background pair is checked against WCAG 2.1 AA (4.5:1 for text, 3:1 for borders and large text). */
+/* /css/base/variables.css — every color the public site uses, in one place. */
 
 :root {
   color-scheme: light;
@@ -260,8 +256,7 @@
   --used-none: #fca5a5;
 }
 
-/* Eye comfort: warm, low-glare paper tones with softer accents and no pure white or pure black. Text still meets
-   WCAG AA (body text 11.5:1, secondary 5.9:1). Meant for long reading or tired eyes; Night suits dark rooms. */
+/* Eye comfort: warm, low-glare paper tones with softer accents and no pure white or pure black. */
 :root[data-theme="comfort"] {
   color-scheme: light;
   --text: #3d3326;

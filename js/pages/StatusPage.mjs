@@ -22,8 +22,7 @@ export class StatusPage extends PublicPage {
     return { state: "bad", text: `${behind} months behind` };
   }
 
-  /** Months behind for each source, worked out here when the server did not send it (older servers), from the
-      latest month or, failing that, the last month of the matching chart. */
+  /* Months behind for each source, worked out here when the server did not send it (older servers), from the latest month or, failing that, the last month of the matching chart. */
   static withBehind(sources, charts = [], now = new Date()) {
     const since = (month) => {
       const [y, m] = String(month || "").split("-").map(Number);
@@ -163,8 +162,7 @@ export class StatusPage extends PublicPage {
     }).join("");
   }
 
-  // A server that has not been updated yet has no /api/public/status: read the older health and overview
-  // endpoints instead, so the lights still show the truth, and say that the charts need the server update.
+  // A server that has not been updated yet has no /api/public/status: read the older health and overview endpoints instead, so the lights still show the truth, and say that the charts need the server update.
   async #fallback(error) {
     const status = this.byId("pageStatus");
     try {

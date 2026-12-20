@@ -1,5 +1,4 @@
-/* /js/components/ModelCard.mjs — "How the forecast model was made" on Status: the model's design, its training
-   and its test results, with the same kinds of charts the administrators use. Weights are never shown. */
+/* /js/components/ModelCard.mjs — "How the forecast model was made" on Status: the model's design, its training and its test results, with the same kinds of charts the administrators use. */
 import { Html } from "../core/Html.mjs";
 import { Format } from "../core/Format.mjs";
 

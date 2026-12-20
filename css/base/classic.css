@@ -1,6 +1,4 @@
-/* /css/base/classic.css — Classic view (Settings > Public site view): the public site as described in the report.
-   Day mode only, plain drop-down lists and number boxes, line charts only. Calculations are unchanged.
-   The report's navy header and dark footer are kept by setting those theme values here. */
+/* /css/base/classic.css — Classic view (Settings > Public site view): the public site as described in the report. */
 :root[data-view="classic"] {
   --header-bg: linear-gradient(105deg, #193652, #234b69 58%, #17344d);
   --header-text: #fff; --header-hover: #ffffff1a; --header-current: #ffffff1f; --header-focus: #ffd36b; --header-shadow: none; --header-divider: #ffffff4d;

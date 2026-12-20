@@ -1,5 +1,4 @@
-/* Beta layout (Settings > Site layout). Only applies with :root[data-layout="beta"], which the administrator turns on;
-   the standard layout is untouched otherwise, and Classic view never uses it. Fonts come from --bt-* set by the page. */
+/* Beta layout (Settings > Site layout). */
 .compare-grid { display: contents; }
 
 :root[data-layout="beta"] body {
