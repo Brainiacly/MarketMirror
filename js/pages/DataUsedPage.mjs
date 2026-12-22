@@ -1,4 +1,4 @@
-/* /js/pages/DataUsedPage.mjs — Data used: every month of market data behind a comparison, where each value came from (the downloaded source file, its link and when it was downloaded), and whether it was real, estimated or a forecast. */
+/* /js/pages/DataUsedPage.mjs — Data used: every month of market data behind a comparison, where each value came from (the downloaded source file, its link and when it was downloaded), and whether it was historical, estimated or a forecast. */
 import { PublicPage } from "../core/PublicPage.mjs";
 import { Html } from "../core/Html.mjs";
 import { Format } from "../core/Format.mjs";
@@ -11,7 +11,7 @@ const TIERS = { lower: "home_lower", middle: "home", upper: "home_upper" };
 const METHODS = { "mean rent-to-home-value ratio": "from home values, using the usual ratio of rent to home value in the years that have rent data",
   "estimated backward from the compound growth of the first ten years of data": "by running the growth of the first ten years of data backward",
   "estimated backward from the average of the first ten years of data": "from the average of the first ten years of data" };
-const KIND_NAMES = { Historical: "Real (published)", Estimated: "Estimated", Forecast: "Forecast", "User-entered": "You entered it", Calculated: "Calculated" };
+const KIND_NAMES = { Historical: "Historical (published)", Estimated: "Estimated", Forecast: "Forecast", "User-entered": "You entered it", Calculated: "Calculated" };
 
 export class DataUsed {
   static SERIES = Object.freeze([
@@ -120,7 +120,7 @@ export class DataUsedPage extends PublicPage {
     }
     const rows = DataUsed.rows(r, key), counts = DataUsed.counts(rows);
     this.byId("seriesNote").textContent = series.note;
-    this.byId("seriesCounts").innerHTML = [["Historical", "real"], ["Estimated", "estimated"], ["Forecast", "forecast"]]
+    this.byId("seriesCounts").innerHTML = [["Historical", "historical"], ["Estimated", "estimated"], ["Forecast", "forecast"]]
       .map(([k, label]) => `<span class="count-chip ${k}"><strong>${counts[k]}</strong> ${label}</span>`).join("");
     this.byId("seriesSources").innerHTML = DataUsed.sources(r, key).map((s) => `<li><strong>${Html.escape(ResultViews.SOURCES[s.key] ?? s.key)}</strong>`
       + `<span>Downloaded ${Html.escape(Format.displayDates(String(s.retrieved_at || "").slice(0, 10)) || "—")}</span>`
