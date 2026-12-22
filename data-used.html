@@ -28,6 +28,7 @@
 </div>
 </header>
 <main id="main" class="frame" tabindex="-1">
+<div class="banner info dismissible" id="estimatesNotice" role="note"><p>For educational purposes only. Figures are estimates and forecasts, not financial advice.</p><button type="button" class="banner-close" id="closeEstimates" aria-label="Dismiss this message" hidden>×</button></div>
 <div class="content">
 <section class="card" id="noData" hidden>
 <div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. The data it used appears here.</p></div>
@@ -44,11 +45,11 @@
 <ul class="source-files" id="seriesSources" aria-label="Source files"></ul></div>
 <div class="chart" id="seriesChart"></div>
 <div class="table-tools"><span class="table-title"><strong>Every month used</strong></span>
-<div class="segmented" role="group" aria-label="Show months"><button type="button" id="filter-all" aria-pressed="true">All</button><button type="button" id="filter-Historical" aria-pressed="false">Real</button><button type="button" id="filter-Estimated" aria-pressed="false">Estimated</button><button type="button" id="filter-Forecast" aria-pressed="false">Forecast</button></div></div>
+<div class="segmented" role="group" aria-label="Show months"><button type="button" id="filter-all" aria-pressed="true">All</button><button type="button" id="filter-Historical" aria-pressed="false">Historical</button><button type="button" id="filter-Estimated" aria-pressed="false">Estimated</button><button type="button" id="filter-Forecast" aria-pressed="false">Forecast</button></div></div>
 <div id="seriesTable" class="table-wrap" tabindex="0" role="region" aria-label="Every month used"></div>
 </div>
 <div class="actions"><button class="btn btn-secondary" type="button" id="downloadData">Download all data used (CSV)</button><a class="btn btn-primary" href="results.html">Back to results</a></div>
-<p class="note">Real values are copied from the downloaded files without change. Estimated months fill gaps where a source has no published value, and forecast months come from the forecasting model; both are labeled everywhere they appear.</p>
+<p class="note">Historical values are copied from the downloaded files without change. Estimated months fill gaps where a source has no published value, and forecast months come from the forecasting model; both are labeled everywhere they appear.</p>
 </section>
 </div>
 </main>

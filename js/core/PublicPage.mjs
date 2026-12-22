@@ -19,10 +19,23 @@ export class PublicPage {
     const page = new this(document, window);
     page.shell.start();
     PublicPage.showPictures(document);
+    PublicPage.estimatesNotice(document);
     page.showResultsLink();
     page.loadView();
     page.start();
     return page;
+  }
+
+  /* The estimates reminder shows on every comparison page until the visitor closes it for this browser session. */
+  static estimatesNotice(doc, store = globalThis.sessionStorage) {
+    const notice = doc.getElementById("estimatesNotice"), close = doc.getElementById("closeEstimates");
+    if (!notice || !close) return;
+    try { if (store?.getItem("mm-estimates-closed") === "1") { notice.hidden = true; return; } } catch { /* storage unavailable */ }
+    close.hidden = false;
+    close.addEventListener("click", () => {
+      notice.hidden = true;
+      try { store?.setItem("mm-estimates-closed", "1"); } catch { /* storage unavailable */ }
+    });
   }
 
   /* Picture slots stay hidden until their image file loads, so a page never shows a broken image. */
