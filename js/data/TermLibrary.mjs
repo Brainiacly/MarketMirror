@@ -14,7 +14,7 @@ const TERMS = Object.freeze([
       {id: 'mortgage', topic: 1, stage: 1, title: 'Mortgage and monthly payment',
         text: 'A mortgage is a loan to buy a home. Each monthly payment covers interest and pays down part of the loan. Market Mirror uses a fixed rate, so the payment stays the same for the whole loan.'},
       {id: 'loan-terms', topic: 1, stage: 1, title: 'Mortgage rate and loan term',
-        text: "The mortgage rate is the yearly interest charged on the loan. The term is how long you take to repay it. Terms run from 5 to 30 years in 5-year steps. A shorter loan has higher payments but usually costs less interest in total. Market Mirror starts with Freddie Mac's average 15- or 30-year rate at the start of your comparison; for other terms it estimates the rate from those two."},
+        text: "The mortgage rate is the yearly interest charged on the loan. The term is how long you take to repay it: 15 or 30 years. A shorter loan has higher payments but usually costs less interest in total. Market Mirror starts with Freddie Mac's average 15- or 30-year rate at the start of your comparison."},
       {id: 'loan-types', topic: 1, stage: 1, title: 'Loan types: conventional, FHA and VA',
         text: 'A conventional loan is not backed by the government. It needs at least 3% down and adds private mortgage insurance with less than 20% down. An FHA loan is insured by the government, needs at least 3.5% down and adds an upfront fee and a yearly insurance premium. A VA loan is for eligible service members and veterans. It can need no down payment and adds a one-time funding fee. Market Mirror does not check whether you qualify.'},
       {id: 'down-payment', topic: 1, stage: 1, title: 'Down payment and closing costs',

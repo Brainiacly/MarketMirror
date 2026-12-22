@@ -8,7 +8,7 @@ export class InputRules {
     va: "For eligible service members and veterans. No down payment is required; a funding fee is added. Eligibility is not checked."
   });
 
-  static TERMS = Object.freeze(["5", "10", "15", "20", "25", "30", "35", "40", "45", "50"]);
+  static TERMS = Object.freeze(["15", "30"]);
 
   static termNote(term) {
     const years = Number(term);
