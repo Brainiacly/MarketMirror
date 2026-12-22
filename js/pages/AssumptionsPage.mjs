@@ -162,7 +162,7 @@ export class AssumptionsPage extends PublicPage {
 
   async #loadDefaults() {
     try {
-      const d = await this.api.request("/api/defaults", { ...this.#draft.payload(), price_tier: this.#fields.price_tier.value });
+      const d = await this.api.request("/api/defaults", { ...this.#draft.payload(), price_tier: this.#fields.price_tier.value || "middle" });
       this.#filled = Object.fromEntries(Object.values(FILLED).map((key) => [key, d[key]]));
       this.#draft.saveFilled(this.#filled);
     } catch (error) {
@@ -305,6 +305,14 @@ export class AssumptionsPage extends PublicPage {
     this.say("status", `${label} reset to its default.`);
   }
 
+  /** One saved run holding every price level; Results shows the middle level first with a switch for the others. */
+  static allLevels(levels, results) {
+    const byTier = Object.fromEntries(levels.map((tier, i) => [tier, results[i]]));
+    const shown = byTier.middle || results[0];
+    return { ...shown, scenario: { ...shown.scenario, price_tier: "all" }, levels: byTier, level: "middle",
+      coverage_limited: results.some((r) => r.coverage_limited), coverage_end: shown.coverage_end };
+  }
+
   #setBusy(busy) {
     this.#busy = busy;
     const button = this.byId("runComparison");
@@ -337,7 +345,10 @@ export class AssumptionsPage extends PublicPage {
     this.#setBusy(true);
     this.say("status", "Running your comparison. This usually takes a few seconds.", "busy");
     try {
-      const result = await this.api.request("/api/compare", this.#draft.payload());
+      const levels = this.#draft.levels();
+      const results = [];
+      for (const tier of levels) results.push(await this.api.request("/api/compare", { ...this.#draft.payload(), price_tier: tier }));
+      const result = levels.length > 1 ? AssumptionsPage.allLevels(levels, results) : results[0];
       if (result.coverage_limited) {
         this.say("status", "");
         this.byId("coverageText").textContent = AssumptionsPage.coverageMessage(result);

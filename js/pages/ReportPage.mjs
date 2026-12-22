@@ -8,7 +8,7 @@ export class ReportPage extends PublicPage {
 
   start() {
     const history = new RunHistory(this.session);
-    this.#run = history.current || (this.isPrototype ? PrototypeApi.preview() : null);
+    this.#run = RunHistory.shown(history.current) || (this.isPrototype ? PrototypeApi.preview() : null);
     if (!this.#run) {
       this.byId("noReport").hidden = false;
       return;

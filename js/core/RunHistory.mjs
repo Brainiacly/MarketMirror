@@ -39,6 +39,21 @@ export class RunHistory {
     return run;
   }
 
+  /** A run made for every price level, seen as the level chosen on Results (the middle level until one is chosen). Other runs are returned as they are. */
+  static shown(run) {
+    if (!run?.levels) return run;
+    const tier = run.levels[run.level] ? run.level : "middle";
+    const chosen = run.levels[tier];
+    if (!chosen) return run;
+    return { ...chosen, id: run.id, number: run.number, levels: run.levels, level: tier, scenario: { ...chosen.scenario, price_tier: tier } };
+  }
+
+  /** Remember which price level Results shows, so the report and the data pages use the same one. */
+  setLevel(id, tier) {
+    const runs = this.runs.map((run) => (run.id === id && run.levels?.[tier] ? { ...run, level: tier } : run));
+    this.#session.store({ runs });
+  }
+
   /** Show a saved run on Results. */
   select(id) {
     if (this.find(id)) this.#session.store({ current: id });

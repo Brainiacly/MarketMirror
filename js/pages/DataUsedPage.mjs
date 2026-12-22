@@ -87,7 +87,7 @@ export class DataUsedPage extends PublicPage {
   start() {
     const history = new RunHistory(this.session);
     const wanted = new URLSearchParams(this.window?.location?.search || "").get("run");
-    this.#run = (wanted && history.find(wanted)) || history.current;
+    this.#run = RunHistory.shown((wanted && history.find(wanted)) || history.current);
     if (!this.#run) { this.byId("noData").hidden = false; return; }
     this.byId("dataUsed").hidden = false;
     const r = this.#run;

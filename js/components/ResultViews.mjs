@@ -18,6 +18,10 @@ const OVERRIDES = Object.freeze({ home: "price_override", rent: "rent_override",
 export class ResultViews {
   static LOANS = LOANS;
 
+  static levelName(tier) {
+    return tier === "all" ? "all three price levels (middle shown)" : `${tier || "middle"} price level`;
+  }
+
   static SOURCES = Object.freeze({
     home: "Zillow Home Value Index (middle price level)",
     home_lower: "Zillow Home Value Index (lower price level)",
@@ -44,7 +48,7 @@ export class ResultViews {
   static context(result) {
     const s = result.scenario;
     return `${s.city} · ${Format.monthName(result.comparison_start)} to ${Format.monthName(result.data_through)} · ${Format.money(s.cash)} available cash · `
-      + `${LOANS[s.loan] ?? s.loan} ${s.term}-year loan · ${s.price_tier || "middle"} price level`;
+      + `${LOANS[s.loan] ?? s.loan} ${s.term}-year loan · ${ResultViews.levelName(s.price_tier)}`;
   }
 
   static outcome(result) {
@@ -114,7 +118,7 @@ export class ResultViews {
       row("Period", (r) => `${Format.monthName(r.comparison_start)} to ${Format.monthName(r.data_through)}`),
       row("Available cash", (r) => Format.money(r.scenario.cash)),
       row("Loan", (r) => `${LOANS[r.scenario.loan] ?? r.scenario.loan} ${r.scenario.term}-year`),
-      row("Home price level", (r) => r.scenario.price_tier || "middle"),
+      row("Home price level", (r) => (r.scenario.price_tier === "all" ? "All three (middle shown)" : r.scenario.price_tier || "middle")),
       row("Years in the home", (r) => (r.scenario.years_in_home ? Format.plural(r.scenario.years_in_home, "year") : "Whole period")),
       row("Monthly budget", (r) => (r.scenario.monthly_budget ? `${Format.money(r.scenario.monthly_budget)} a month, ${r.scenario.budget_growth === undefined || r.scenario.budget_growth === null ? "rising with inflation" : r.scenario.budget_growth === 0 ? "same every year" : `${r.scenario.budget_growth}% a year`}` : "Same spending on both paths")),
       row("Monthly mortgage payment", (r) => Format.money(r.mortgage_payment)),

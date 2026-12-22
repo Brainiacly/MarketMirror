@@ -4,7 +4,7 @@ const CITY = "San Diego, CA";
 const LONGEST_PERIOD = 30;
 const INPUTS = Object.freeze({ city: CITY, year: "2016", cash: "80,000", years: "10", loan: "conventional", term: "30" });
 const ASSUMPTIONS = Object.freeze({
-  price_tier: "middle", years_in_home: "", price_override: "", rate_override: "", closing: "", tax: "",
+  price_tier: "", years_in_home: "", price_override: "", rate_override: "", closing: "", tax: "",
   insurance: "", maintenance: "", rent_override: "", renter_insurance: "", selling: "",
   use_budget: "", monthly_budget: "", budget_inflation: "on", budget_growth: ""
 });
@@ -88,7 +88,7 @@ export class ScenarioDraft {
       cash: MoneyField.number(inputs.cash),
       loan: inputs.loan,
       term: Number(inputs.term),
-      price_tier: assumptions.price_tier
+      price_tier: assumptions.price_tier || "middle"
     };
     if (assumptions.years_in_home) body.years_in_home = Number(assumptions.years_in_home);
     // Optional monthly budget: used only while its box is checked (and not in the Classic view).
@@ -114,5 +114,12 @@ export class ScenarioDraft {
       body[name] = PERCENT.includes(name) ? ScenarioDraft.round(value / 100, 6) : value;
     }
     return body;
+  }
+
+  /** Every price level runs when none is chosen and the price is not set by hand; otherwise only the chosen level runs. */
+  levels() {
+    const tier = this.assumptions.price_tier || "";
+    if (tier) return [tier];
+    return String(this.assumptions.price_override ?? "").trim() ? ["middle"] : ["middle", "lower", "upper"];
   }
 }

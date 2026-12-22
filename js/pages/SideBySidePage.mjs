@@ -20,7 +20,7 @@ export class SideBySidePage extends PublicPage {
   }
 
   start() {
-    const saved = new RunHistory(this.session).runs;
+    const saved = new RunHistory(this.session).runs.map((run) => RunHistory.shown(run));
     this.#runs = this.isPrototype ? SideBySidePage.examples(saved) : saved;
     if (!this.#runs.length) {
       this.byId("noRuns").hidden = false;

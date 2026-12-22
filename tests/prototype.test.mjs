@@ -201,3 +201,40 @@ test("the data-used viewer lists every month with its type, source file and plai
   assert.match(DataUsed.csv(result), /^Month,Home value,Home value type,Rent,Rent type/);
   assert.match(DataUsed.csv(result), /Source rent,https:\/\/z\/rent\.csv,downloaded 2026-12-01/);
 });
+
+test("with no price level chosen every level runs and Results switches between them", () => {
+  const draft = new ScenarioDraft(memorySession());
+  draft.saveInputs({ year: "2012", cash: "120,000", years: "8", loan: "fha", term: "15" });
+  assert.deepEqual(draft.levels(), ["middle", "lower", "upper"]);
+  assert.equal(draft.payload().price_tier, "middle");
+  draft.saveAssumptions({ price_override: "750,000" });
+  assert.deepEqual(draft.levels(), ["middle"]);
+  draft.saveAssumptions({ price_tier: "upper", price_override: "" });
+  assert.deepEqual(draft.levels(), ["upper"]);
+  const one = (tier, buy) => ({ scenario: { year: 2012, price_tier: tier }, summary: `${tier} summary`, final: { buy }, coverage_limited: false });
+  const run = AssumptionsPage.allLevels(["middle", "lower", "upper"], [one("middle", 2), one("lower", 1), one("upper", 3)]);
+  assert.equal(run.scenario.price_tier, "all");
+  assert.equal(run.summary, "middle summary");
+  assert.deepEqual(Object.keys(run.levels), ["middle", "lower", "upper"]);
+  const saved = new RunHistory(memorySession()).add(run);
+  const upper = ResultsPage.showLevel(saved, "upper");
+  assert.equal(upper.final.buy, 3);
+  assert.equal(upper.scenario.price_tier, "upper");
+  assert.equal(upper.id, saved.id);
+  assert.equal(ResultsPage.showLevel(upper, "lower").final.buy, 1);
+  assert.equal(ResultsPage.showLevel({ scenario: {} }, "lower").scenario.price_tier, undefined);
+  assert.match(ResultViews.levelName("all"), /all three/);
+});
+
+test("the price level chosen on Results is remembered for the report and the other pages", () => {
+  const history = new RunHistory(memorySession());
+  const one = (tier, buy) => ({ scenario: { year: 2012, price_tier: tier }, final: { buy } });
+  const run = history.add(AssumptionsPage.allLevels(["middle", "lower", "upper"], [one("middle", 2), one("lower", 1), one("upper", 3)]));
+  assert.equal(RunHistory.shown(history.current).scenario.price_tier, "middle");
+  history.setLevel(run.id, "lower");
+  assert.equal(RunHistory.shown(history.current).final.buy, 1);
+  assert.equal(RunHistory.shown(history.current).scenario.price_tier, "lower");
+  history.setLevel(run.id, "missing");
+  assert.equal(RunHistory.shown(history.current).scenario.price_tier, "lower");
+  assert.equal(RunHistory.shown(null), null);
+});

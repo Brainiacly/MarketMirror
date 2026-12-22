@@ -149,6 +149,7 @@ export class ResultsPage extends PublicPage {
     this.byId("actionStatus").textContent = ResultsPage.surveyMessage(survey, this.isPrototype);
     this.#bindEvents();
     this.byId("report").hidden = false;
+    this.#renderLevels(history);
     this.#renderSummary();
     this.#savedRuns(history);
     this.#compareWith(history);
@@ -208,6 +209,32 @@ export class ResultsPage extends PublicPage {
     go.addEventListener("click", (event) => { if (go.getAttribute("aria-disabled") === "true") event.preventDefault(); });
     link();
     box.hidden = false;
+  }
+
+  /** A run made for every price level shows one level at a time; the switch changes which level every view shows. */
+  static LEVELS = [["lower", "Lower"], ["middle", "Middle"], ["upper", "Upper"]];
+
+  static showLevel(run, tier) {
+    return RunHistory.shown(run?.levels ? { ...run, level: tier } : run);
+  }
+
+  #renderLevels(history) {
+    const box = this.byId("levelSwitch");
+    if (!box) return;
+    const levels = this.#run.levels;
+    box.hidden = !levels;
+    if (!levels) return;
+    this.#run = RunHistory.shown(this.#run);
+    const choices = ResultsPage.LEVELS.filter(([tier]) => levels[tier]).map(([tier, name]) =>
+      `<label class="check"><input type="radio" name="level" value="${tier}"${tier === this.#run.level ? " checked" : ""}> ${name}</label>`).join("");
+    box.innerHTML = `<legend>Home price level</legend>${choices}<p class="hint">Each level is its own comparison with that level's home price.</p>`;
+    box.addEventListener("change", (event) => {
+      if (event.target?.name !== "level") return;
+      this.#run = ResultsPage.showLevel(this.#run, event.target.value);
+      history?.setLevel(this.#run.id, event.target.value);
+      this.#renderSummary();
+      this.byId("actionStatus").textContent = `Showing the ${event.target.value} price level.`;
+    });
   }
 
   #renderSummary() {
