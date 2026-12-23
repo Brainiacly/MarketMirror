@@ -43,7 +43,7 @@ export class DataUsed {
       const p = m.market_provenance?.[key] || {};
       const kind = p.classification || "Historical";
       const how = kind === "Estimated" ? `Estimated${p.method ? ` ${METHODS[p.method.toLowerCase()] ?? `(${p.method})`}` : ""}${p.source && p.source !== key ? ` (from ${ResultViews.SOURCES[p.source] ?? p.source})` : ""}`
-        : kind === "Forecast" ? `Forecast${p.method ? ` (${p.method === "lstm" ? "LSTM model" : p.method === "statistical" ? "trend baseline" : p.method})` : ""}`
+        : kind === "Forecast" ? `Forecast${p.method ? ` (${p.method === "lstm" ? "LSTM model" : p.method === "statistical" ? "trend baseline" : p.method === "blend" ? `blend${Number.isFinite(p.weight) ? `: ${Math.round(p.weight * 100)}% LSTM, ${Math.round((1 - p.weight) * 100)}% baseline` : " of LSTM and baseline"}` : p.method})` : ""}`
         : kind === "Historical" ? "Published value from the downloaded file" : KIND_NAMES[kind] || kind;
       return { month: m.month, value: p.value, kind, how };
     });

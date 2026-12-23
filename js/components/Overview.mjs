@@ -20,7 +20,7 @@ export class Overview {
     if (!model) return "<p>No forecasting model is approved yet. Comparisons that use only historical data are still available.</p>";
     const rows = model.accuracy.filter((a) => SERIES[a.series]).map((a) => [
       SERIES[a.series],
-      a.method === "lstm" ? "LSTM model" : a.method === "statistical" ? "Baseline (last value carried forward)" : "Not available",
+      a.method === "lstm" ? "LSTM qualified" : a.method === "statistical" ? "Baseline used (last value carried forward)" : a.method === "blend" ? (a.label || "Blend of LSTM and baseline") : "Not available",
       typeof a.error === "number" ? `${a.error.toFixed(2)} ${UNITS[a.series] || "%"}` : "—",
       typeof a.limit === "number" ? `${a.limit} ${UNITS[a.series] || "%"}` : "—"
     ]);

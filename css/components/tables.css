@@ -76,3 +76,6 @@ tbody tr:nth-child(even) {
   background: var(--surface-green);
   border-color: var(--line-green);
 }
+
+/* Credits: the software list flows with the page instead of scrolling inside its own box. */
+.credits .table-wrap { max-height: none; overflow-x: auto; overflow-y: visible; }

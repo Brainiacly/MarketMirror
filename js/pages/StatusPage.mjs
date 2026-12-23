@@ -152,7 +152,7 @@ export class StatusPage extends PublicPage {
     return model.accuracy.filter((a) => NAMES[a.series]).map((a) => {
       const unit = a.series === "stock" ? " pts" : "%";
       const ok = Number.isFinite(a.error) && Number.isFinite(a.limit) && a.error <= a.limit * 1.1;
-      const used = a.method === "lstm" ? "LSTM model" : a.method === "statistical" ? "Baseline" : "Not forecast";
+      const used = a.method === "lstm" ? "LSTM qualified" : a.method === "statistical" ? "Baseline used" : a.method === "blend" ? (a.label || "Blend of LSTM and baseline") : "Not forecast";
       const width = Number.isFinite(a.error) && Number.isFinite(a.limit) ? Math.min(100, (a.error / (a.limit * 1.5)) * 100) : 0;
       const mark = Number.isFinite(a.limit) ? (1 / 1.5) * 100 : 0;
       return `<div class="meter-row" data-state="${a.method === "none" ? "bad" : ok ? "ok" : "warn"}"><div class="meter-label"><strong>${Html.escape(NAMES[a.series])}</strong><span>${used}</span></div>`

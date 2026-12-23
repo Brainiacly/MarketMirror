@@ -64,7 +64,7 @@ export class ModelCard {
     return `<div class="model-bars">${rows.map((r) => {
       const unit = r.unit === "pts" ? " pts" : "%";
       const limit = Number.isFinite(r[limitKey]) ? `<span class="limit" style="left:${pct(r[limitKey])}" title="Allowed: ${fmt(r[limitKey])}${unit}"></span>` : "";
-      const used = r.method ? `<span class="used ${r.method}">${r.method === "lstm" ? "Uses the LSTM" : r.method === "statistical" ? "Uses the baseline" : "Not used"}</span>` : "";
+      const used = r.method ? `<span class="used ${r.method}">${r.method === "lstm" ? "LSTM qualified" : r.method === "statistical" ? "Baseline used" : r.method === "blend" ? Html.escape(r.label || "Blend of LSTM and baseline") : "Not used"}</span>` : "";
       return `<div class="mb-row"><div class="mb-name">${Html.escape(r.name)} ${used}</div><div class="mb-track">`
         + `<span class="bar a" style="width:${pct(r.lstm || 0)}"></span><span class="bar b" style="width:${pct(r.baseline || 0)}"></span>${limit}</div>`
         + `<div class="mb-val">${labelA} ${fmt(r.lstm)}${unit} · ${labelB} ${fmt(r.baseline)}${unit}${Number.isFinite(r[limitKey]) ? ` · allowed ${fmt(r[limitKey])}${unit}` : ""}</div></div>`;
