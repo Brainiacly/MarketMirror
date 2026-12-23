@@ -109,14 +109,12 @@
 .credit-list dd { margin: 0; line-height: 1.6; }
 @media (max-width: 600px) { .credit-list { grid-template-columns: minmax(0, 1fr); } .credit-list dd { margin-bottom: 8px; } }
 
-/* See it in action (Help): the comic panels read in order, three per row on wide screens, two on tablets and one on phones. */
+/* See it in action (Help): a short worked example in words. */
 .demo summary { display: grid; gap: 2px; cursor: pointer; }
-.demo-title { font-size: 1.15rem; font-weight: 700; color: var(--text); }
+.demo-title { font-size: 1.35rem; font-weight: 800; color: var(--text); }
 .demo-sub { color: var(--muted); }
-.demo-strip { list-style: none; margin: 14px 0 8px; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-.demo-strip img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
-@media (min-width: 1000px) { .demo-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 640px) { .demo-strip { grid-template-columns: minmax(0, 1fr); } }
+.demo-story { margin: 12px 0 6px; display: grid; gap: 8px; }
+.demo-story p, .demo-story ul { margin: 0; }
 
 /* The question-mark coin beside "See it in action": spins like a coin on its upright axis, then stops after about five seconds
    (moving content must be able to stop, WCAG 2.2.2). It stays still for anyone who asks for less motion. */
@@ -125,5 +123,10 @@
 details[open] > summary .qcoin svg, summary:hover .qcoin svg, summary:focus-visible .qcoin svg { animation: qcoin-spin 1.25s linear 1; }
 @keyframes qcoin-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
 @media (prefers-reduced-motion: reduce) { .qcoin svg, details[open] > summary .qcoin svg, summary:hover .qcoin svg, summary:focus-visible .qcoin svg { animation: none; } }
-.demo summary:has(.qcoin) { grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
-.demo summary .qcoin { grid-row: span 2; margin-right: 0; }
+.qcoin svg { width: 100%; height: 100%; }
+/* The coin sits on the right of the pane and fills the height of the title and the line under it. */
+.demo summary:has(.qcoin) { grid-template-columns: minmax(0, 1fr) auto; column-gap: 16px; align-items: center; }
+.demo summary .qcoin { grid-column: 2; grid-row: 1 / span 2; order: 2; width: 64px; height: 64px; margin: 0; }
+.demo summary .demo-title { grid-column: 1; grid-row: 1; }
+.demo summary .demo-sub { grid-column: 1; grid-row: 2; }
+@media (max-width: 640px) { .demo summary .qcoin { width: 48px; height: 48px; } }

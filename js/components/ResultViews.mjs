@@ -157,19 +157,20 @@ export class ResultViews {
       + '</div><p class="note picture-key"><span class="ms-key ms-start"></span> Starting amount <span class="ms-key ms-added"></span> Added monthly <span class="ms-key ms-growth"></span> Market growth</p></section>';
   }
 
-  static notices(result) {
-    return ResultViews.noticeList(result).join("");
+  /** coverage=false leaves out the estimates-and-forecasts note, for Results, which says it in the banner above the summary. */
+  static notices(result, coverage = true) {
+    return ResultViews.noticeList(result, coverage).join("");
   }
 
   /** Warnings for several price levels, each said once. */
-  static levelNotices(views) {
-    return [...new Set(views.flatMap((v) => ResultViews.noticeList(v.run)))].join("");
+  static levelNotices(views, coverage = true) {
+    return [...new Set(views.flatMap((v) => ResultViews.noticeList(v.run, coverage)))].join("");
   }
 
-  static noticeList(result) {
+  static noticeList(result, coverage = true) {
     const counts = result.coverage_counts || {};
     const out = (result.warnings || []).map((warning) => `<div class="message warn" role="note">${Html.escape(warning)}</div>`);
-    if (counts.Estimated || counts.Forecast) {
+    if (coverage && (counts.Estimated || counts.Forecast)) {
       const parts = [];
       if (counts.Estimated) parts.push(`${counts.Estimated} month${counts.Estimated === 1 ? "" : "s"} use estimated historical values`);
       if (counts.Forecast) parts.push(`${counts.Forecast} month${counts.Forecast === 1 ? "" : "s"} use forecasts`);
@@ -202,6 +203,28 @@ export class ResultViews {
       row("Renting and investing: ending wealth", (r) => Format.money(r.final.rent)),
       row("Result", (r) => r.summary)
     ]);
+  }
+
+  /** One saved result as a box for the Run 1 vs. Run 2 view: what was asked, and how each path ended. */
+  static runBox(run, name) {
+    const s = run.scenario || {};
+    const facts = [
+      ["Period", `${Format.monthName(run.comparison_start)} to ${Format.monthName(run.data_through)}`],
+      ["Cash", Format.money(s.cash)],
+      ["Loan", `${LOANS[s.loan] ?? s.loan} ${s.term}-year`],
+      ["Price level", s.price_tier === "all" ? "All three (middle shown)" : (s.price_tier || "middle")],
+      ["Buying ends with", Format.money(run.final?.buy)],
+      ["Renting and investing ends with", Format.money(run.final?.rent)]
+    ];
+    return `<article class="run-box" aria-label="${Html.escape(name)}"><h3>${Html.escape(name)}${run.example ? ' <span class="badge optional">Example</span>' : ""}</h3>`
+      + `<p class="run-box-result">${Html.escape(run.summary || "")}</p>`
+      + `<dl class="facts">${facts.map(([k, v]) => `<dt>${Html.escape(k)}</dt><dd>${Html.escape(v)}</dd>`).join("")}</dl></article>`;
+  }
+
+  /** An empty slot when only one result is saved, saying how to fill it. */
+  static emptyRunBox(name) {
+    return `<article class="run-box run-box-empty" aria-label="${Html.escape(name)}"><h3>${Html.escape(name)}</h3>`
+      + '<p>Not saved yet. On Results, change a detail or assumption and run the comparison again; that result becomes this run.</p></article>';
   }
 
   static costFacts(result) {

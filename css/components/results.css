@@ -166,7 +166,8 @@
 @media (min-width: 900px) { .series-meta { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
 
 /* Results first screen: the answer, its forecast note and the next steps together; other actions grouped by purpose. */
-.forecast-note { font-weight: 650; }
+.results-estimates { margin: 0; }
+.results-estimates p { margin: 0; }
 .rounding-note { font-size: .85rem; }
 .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .action-groups { display: grid; gap: 8px; }
@@ -247,3 +248,24 @@
 .basic-form .actions { margin-top: 18px; }
 .level-chips.single .level-chip { padding: 4px 16px; }
 .level-chips.single .level-chip::before { display: none; }
+
+/* Run 1 vs. Run 2: one result box on each side with "vs." between; stacked on phones. */
+.run-versus { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; align-items: stretch; margin: 12px 0; }
+.run-box { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 8px; align-content: start; }
+.run-box h3 { margin: 0; font-size: 1.2rem; }
+.run-box-result { margin: 0; font-weight: 700; }
+.run-box .facts { margin: 0; }
+.run-box-empty { border-style: dashed; color: var(--muted); }
+.run-vs { align-self: center; font-size: 1.5rem; font-weight: 800; color: var(--blue); }
+.runs-detail-heading { margin: 18px 0 8px; }
+@media (max-width: 760px) { .run-versus { grid-template-columns: minmax(0, 1fr); } .run-vs { justify-self: center; } }
+
+/* Each chart's own Lower, Middle and Upper chips: small, beside the chart type buttons. */
+.chart-levels { margin: 0 0 8px; }
+.level-chips.compact .level-chip { padding: 3px 10px; font-size: .85rem; }
+
+/* The tabs under the outcome, with Side by side beside them. */
+.result-views { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin: 14px 0 6px; }
+.segmented.view-tabs { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 8px; }
+.segmented.view-tabs button[hidden] { display: none; }
+.segmented.view-tabs button:last-child:nth-child(odd) { grid-column: auto; }

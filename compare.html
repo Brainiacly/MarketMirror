@@ -42,7 +42,7 @@
 <div class="field">
 <div class="field-label"><label for="f-p_city">City</label><span class="grow"></span><button type="button" class="icon-btn" data-term="how-it-works" aria-label="About city">i</button></div>
 <select id="f-p_city" aria-describedby="msg-p_city" disabled><option value="San Diego, CA">San Diego only, for now…</option></select><input type="hidden" name="city" value="San Diego, CA">
-<p class="field-msg" id="msg-p_city"></p>
+<p class="field-msg scope-note" id="msg-p_city"><strong>San Diego only for now.</strong> Comparisons use San Diego home values and rents.</p>
 </div>
 <div class="field">
 <div class="field-label"><label for="f-p_year">Starting year</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About starting year">i</button></div>
@@ -51,7 +51,8 @@
 </div>
 <div class="field">
 <div class="field-label"><label for="f-p_cash">Total available cash ($)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="cash" aria-label="About total available cash ($)">i</button></div>
-<input id="f-p_cash" name="cash" required data-money aria-describedby="msg-p_cash">
+<p class="minimum-cash" id="minimumCash" aria-live="polite" hidden></p>
+<input id="f-p_cash" name="cash" required data-money aria-describedby="minimumCash msg-p_cash">
 <p class="field-msg" id="msg-p_cash">Include money for closing costs.</p>
 </div>
 <div class="field">
@@ -181,6 +182,7 @@
 </fieldset>
 </div>
 </details>
+<p class="message warn low-cash" id="lowCashWarning" role="note" hidden></p>
 <div class="actions"><button class="btn btn-primary" type="submit" id="runComparison">Run comparison</button></div>
 <p id="status" class="status" role="status" aria-live="polite"></p>
 <p class="note">Your inputs stay in this browser tab and are cleared after 45 minutes without activity. Do not enter personal information.</p>

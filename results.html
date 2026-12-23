@@ -38,18 +38,18 @@
 </section>
 <div id="report" class="content-stack" hidden>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
+<div class="banner warn results-estimates" id="resultsEstimates" role="note"><p><strong>These results are estimates.</strong> They show what the numbers come to under the assumptions you selected, not a prediction or financial advice.</p></div>
 <section class="card" aria-labelledby="summaryHeading">
 <div class="level-filter" id="levelFilter" hidden></div>
 <div class="card-head"><h2 id="summaryHeading">Results summary <span class="badge optional" id="runBadge"></span></h2><p id="scenarioContext"></p></div>
 <p id="headline" class="headline"></p>
 <div id="metrics" class="metrics"></div>
-<p class="note forecast-note" id="forecastNote" hidden></p>
 <p class="note rounding-note">Figures are rounded to the dollar, so parts may not add up exactly to a total.</p>
-<div class="actions quick-actions" role="group" aria-label="Next steps">
-<button class="btn btn-primary" type="button" id="easyReport">Easy-to-read report</button>
-<a class="btn btn-secondary" href="#compareWith" id="jumpCompare">Compare two runs</a>
+<div class="result-views" role="group" aria-label="How to see this result">
+<div class="segmented view-tabs" role="tablist" aria-label="Result views"><button type="button" role="tab" id="view-plain" aria-controls="plainWords" aria-selected="true">In plain words</button><button type="button" role="tab" id="view-graphs" aria-controls="details" aria-selected="false" tabindex="-1">Graphs and tables</button><button type="button" role="tab" id="view-monthly" aria-controls="details" aria-selected="false" tabindex="-1">Monthly breakdown</button></div>
+<a class="btn btn-secondary" href="runs.html" id="openSideBySide">Side by side</a>
+<button class="btn btn-secondary" type="button" id="easyReport">Easy-to-read report</button>
 <a class="btn btn-secondary" href="#savedRuns" id="jumpSaved">Manage saved runs</a>
-<a class="btn btn-secondary" href="#details" id="jumpMonthly">Monthly breakdown</a>
 </div>
 <div id="picture"></div>
 <div id="notices" class="content-stack"></div>
@@ -66,7 +66,7 @@
 </div>
 <div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
 <ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
-<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (up to 5; the oldest is replaced). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
+<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (at most two; a third replaces the oldest). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
 <div class="compare-with" id="compareWith"><strong>Compare two runs</strong>
 <label for="compareRunA">First scenario</label><select id="compareRunA"></select>
 <label for="compareWithRun">Second scenario</label><select id="compareWithRun"></select>
@@ -88,6 +88,7 @@
 <div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
 <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
 <div class="card-head"><h3 id="panelTitle"></h3><p class="note panel-note"><span id="panelNote"></span> <button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button></p></div>
+<div class="level-filter chart-levels" id="chartLevels" hidden></div>
 <div class="chart-styles segmented" role="group" aria-label="Chart type"><button type="button" id="style-line" aria-pressed="true">Line</button><button type="button" id="style-area" aria-pressed="false">Area</button><button type="button" id="style-bars" aria-pressed="false">Bars by year</button><button type="button" id="style-pie" aria-pressed="false">Pie</button></div>
 <div id="marketPicker" class="field" hidden><label for="marketSeries" class="field-label">Market series</label>
 <select id="marketSeries"><option value="home">Home value</option><option value="rent">Rent</option><option value="stock">Stock market return</option><option value="cpi">Consumer Price Index</option></select></div>

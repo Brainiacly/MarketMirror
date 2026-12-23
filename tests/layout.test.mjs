@@ -64,3 +64,38 @@ test("a shorter stay explains the adjusted period", () => {
   assert.match(AssumptionsPage.stayNote(0, 10), /Sell earlier/);
   assert.equal(AssumptionsPage.stayNote(4, 10), "The home is sold after 4 years, and the money is invested for the remaining 6 years of the 10-year period.");
 });
+
+test("maintenance notices are remembered until they end, and a changed notice counts as new", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)) };
+  const notice = { id: 4, starts_at: "2030-01-05T08:00Z", ends_at: "2030-01-05T10:00Z", message: "Server update", active: false };
+  store.setItem(PublicPage.MAINTENANCE_KEY, JSON.stringify([notice, { ...notice, id: 3, ends_at: "2020-01-01T00:00Z" }]));
+  const cached = PublicPage.cachedMaintenance(store, Date.parse("2029-12-31T00:00Z"));
+  assert.equal(cached.length, 1);
+  assert.notEqual(PublicPage.noticeKey(notice), PublicPage.noticeKey({ ...notice, message: "Server update, longer" }));
+});
+
+test("Status says when each source was downloaded and labels the effective and base limits", async () => {
+  const { StatusPage } = await import("../js/pages/StatusPage.mjs");
+  assert.match(StatusPage.downloadDate("2026-12-20 01:05:00"), /Dec 20, 2026|Dec 19, 2026/);
+  assert.equal(StatusPage.limitText({ limit: 5, base_limit: 5, months_ahead: 12 }, "%"), "Effective limit 5% at 12 months · base limit 5% (Table 10)");
+  assert.equal(StatusPage.limitText({ limit: 4 }, " pts"), "Effective limit 4 pts");
+});
+
+test("signed in as admin, the public header corner shows Admin site and Sign out", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  const data = new Map();
+  const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
+  const made = [];
+  const bar = { querySelector: () => null, insertBefore: (el) => made.push(el) };
+  const doc = { getElementById: () => null, querySelectorAll: () => [], querySelector: (sel) => (sel === ".header-bar" ? bar : null),
+    createElement: () => ({ set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; } }) };
+  const win = (href) => ({ location: { href }, history: { replaceState: () => {} } });
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store, "https://s.test"), null);
+  const corner = PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, "https://s.test");
+  assert.match(corner.innerHTML, />Admin site</);
+  assert.match(corner.innerHTML, /href="https:\/\/s\.test\/admin\/signout"[^>]*>Sign out</);
+  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test"));
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store, "https://s.test"), null);
+});

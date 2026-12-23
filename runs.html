@@ -38,13 +38,11 @@
 </section>
 <section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
 <a class="back-link" href="results.html" data-back-results><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back to results</a>
-<div class="card-head"><h2 id="runsHeading">Two runs side by side <span class="badge" id="runCount"></span></h2><p>Pick any two saved results to see them side by side. To remove a result, delete it under Saved results on the Results page.</p></div>
+<div class="card-head"><h2 id="runsHeading">Run 1 vs. Run 2 <span class="badge" id="runCount"></span></h2><p>Your two saved results, one on each side. A third run replaces the older one. To remove a result, delete it under Saved results on the Results page.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
-<div class="fields two">
-<div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>
-<div class="field"><label class="field-label" for="secondRun">Second run</label><select id="secondRun"></select></div>
-</div>
+<div class="run-versus" id="runVersus"></div>
 <p class="note" id="runsNote"></p>
+<h3 class="runs-detail-heading">Every detail, side by side</h3>
 <div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
 <div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>
 </section>

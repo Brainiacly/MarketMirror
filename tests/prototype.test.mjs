@@ -148,7 +148,7 @@ test("a deleted run leaves the list and the newest remaining run is shown", () =
   const history = new RunHistory(memorySession());
   const a = history.add({ scenario: { year: 2015, years: 10, loan: "conventional", term: 30, cash: 50000 } });
   const b = history.add({ scenario: { year: 2016, years: 10, loan: "va", term: 30, cash: 80000 } });
-  assert.equal(RunHistory.count(history.runs.length), "2 of 5 saved");
+  assert.equal(RunHistory.count(history.runs.length), "2 of 2 saved");
   history.select(a.id);
   assert.equal(history.current.id, a.id);
   assert.equal(history.remove(a.id), 1);
@@ -285,4 +285,41 @@ test("Results shows every price level until the filter narrows it, and the repor
   assert.deepEqual(series.map((s) => s.name), ["Buying · Lower", "Buying · Middle", "Buying · Upper", "Renting"]);
   assert.notEqual(series[0].color, series[1].color);
   assert.equal(ResultsPage.tint("#2b7de9", "middle"), "#2b7de9");
+});
+
+test("Compare shows the saved minimum cash for the year, level and loan, and the highest level when none is chosen", () => {
+  const table = { 2016: {
+    lower: { home_price: 400000, price_type: "Historical", closing_costs: 12000, conventional: { down_payment: 12000, total_cash: 24000 }, fha: { down_payment: 14000, total_cash: 26000 }, va: { down_payment: 0, total_cash: 12000 } },
+    middle: { home_price: 600000, price_type: "Historical", closing_costs: 18000, conventional: { down_payment: 18000, total_cash: 36000 } },
+    upper: { home_price: 900000, price_type: "Forecast", closing_costs: 27000, conventional: { down_payment: 27000, total_cash: 54000 } }
+  } };
+  const lower = InputRules.minimumFor(table, 2016, "lower", "fha");
+  assert.equal(Math.round(lower.total), 26000);
+  assert.equal(Math.round(lower.down), 14000);
+  const all = InputRules.minimumFor(table, 2016, "", "conventional");
+  assert.equal(all.tier, "upper");
+  assert.equal(Math.round(all.total), 54000);
+  assert.equal(InputRules.minimumText(2016, lower, false), "Minimum cash for 2016: $26,000 ($14,000 down payment + $12,000 closing costs).");
+  assert.match(InputRules.minimumText(2016, all, true), /upper level, the highest of the three.*forecast home price/);
+  const typed = InputRules.minimumFor(table, 2016, "lower", "conventional", { price: 500000, closingRate: 0.02 });
+  assert.equal(Math.round(typed.total), 25000);
+  assert.equal(InputRules.minimumFor(table, 1990, "lower", "fha"), null);
+  assert.match(InputRules.lowCashWarning(table, 2016, 30000, 10000), /\$62,000 below/);
+  assert.equal(InputRules.lowCashWarning(table, 2016, 85000, 10000), "");
+});
+
+test("the Results estimates banner always says estimates and names estimated history and forecasts when used", () => {
+  assert.match(ResultsPage.estimatesBanner([{ coverage_counts: { Historical: 121, Estimated: 0, Forecast: 0 } }]), /These results are estimates.*assumptions you selected.*published historical data only/);
+  const both = ResultsPage.estimatesBanner([{ coverage_counts: { Estimated: 3, Forecast: 0 } }, { coverage_counts: { Estimated: 1, Forecast: 14 } }]);
+  assert.match(both, /3 months of estimated historical data/);
+  assert.match(both, /14 months of forecasts/);
+});
+
+test("Side by side shows Run 1 vs. Run 2 and explains an empty second slot", () => {
+  const examples = SideBySidePage.examples([]);
+  const html = SideBySidePage.versus(examples);
+  assert.match(html, /Run 1[\s\S]*vs\.[\s\S]*Run 2/);
+  const one = SideBySidePage.versus(examples.slice(0, 1));
+  assert.match(one, /run-box-empty/);
+  assert.equal(SideBySidePage.pair([1, 2, 3]).length, 2);
 });

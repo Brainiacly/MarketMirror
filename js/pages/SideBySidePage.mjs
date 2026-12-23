@@ -1,59 +1,48 @@
 import { PublicPage } from "../core/PublicPage.mjs";
-import { Html } from "../core/Html.mjs";
 import { RunHistory } from "../core/RunHistory.mjs";
 import { PrototypeApi } from "../core/PrototypeApi.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 
 export class SideBySidePage extends PublicPage {
-  #runs = [];
-
   static examples(runs) {
     const examples = [
       { ...PrototypeApi.emptyResult(PrototypeApi.defaultBody()), id: "example-1", number: 1, example: true },
       { ...PrototypeApi.emptyResult(PrototypeApi.defaultBody({ loan: "fha", term: 15 })), id: "example-2", number: 2, example: true }
     ];
-    return [...runs, ...examples.slice(runs.length)].slice(0, Math.max(2, runs.length));
+    return [...runs, ...examples.slice(runs.length)].slice(0, 2);
   }
 
-  static label(run) {
-    return `${RunHistory.label(run)}${run.example ? " (example)" : ""}`;
+  /** The two results to compare, oldest first: Run 1 on the left, Run 2 on the right. */
+  static pair(runs) {
+    return runs.slice(-RunHistory.MAX_RUNS);
+  }
+
+  /** The Run 1 vs. Run 2 boxes, with an explained empty slot when only one result is saved. */
+  static versus(runs) {
+    const [first, second] = runs;
+    const left = first ? ResultViews.runBox(first, "Run 1") : ResultViews.emptyRunBox("Run 1");
+    const right = second ? ResultViews.runBox(second, "Run 2") : ResultViews.emptyRunBox("Run 2");
+    return `${left}<div class="run-vs" aria-hidden="true">vs.</div>${right}`;
   }
 
   start() {
-    const saved = new RunHistory(this.session).runs.map((run) => RunHistory.shown(run));
-    this.#runs = this.isPrototype ? SideBySidePage.examples(saved) : saved;
-    if (!this.#runs.length) {
+    const saved = SideBySidePage.pair(new RunHistory(this.session).runs.map((run) => RunHistory.shown(run)));
+    const runs = this.isPrototype ? SideBySidePage.examples(saved) : saved;
+    if (!runs.length) {
       this.byId("noRuns").hidden = false;
       return;
     }
-    if (saved.length < 2) {
-      this.showPrototypeNote("Example runs fill in until this session has two runs. Values are calculated starting in Week 2.");
-    } else {
-      this.showPrototypeNote("These are your runs from this session. Values are calculated starting in Week 2.");
+    if (this.isPrototype) {
+      this.showPrototypeNote(saved.length < 2 ? "Example runs fill in until this session has two runs. Values are calculated starting in Week 2." : "These are your runs from this session. Values are calculated starting in Week 2.");
     }
     this.byId("sideBySide").hidden = false;
     this.byId("runCount").textContent = saved.length ? RunHistory.count(saved.length) : "Examples";
-    const options = this.#runs.map((run) => `<option value="${Html.escape(run.id)}">${Html.escape(SideBySidePage.label(run))}</option>`).join("");
-    this.byId("firstRun").innerHTML = options;
-    this.byId("secondRun").innerHTML = options;
-    const params = new URLSearchParams(this.window?.location?.search || "");
-    this.byId("firstRun").value = this.#find(params.get("a"))?.id ?? this.#runs.at(-2)?.id ?? this.#runs[0].id;
-    this.byId("secondRun").value = this.#find(params.get("b"))?.id ?? this.#runs.at(-1).id;
-    for (const id of ["firstRun", "secondRun"]) this.byId(id).addEventListener("change", () => this.#render());
-    this.#render();
-  }
-
-  #find(id) {
-    return this.#runs.find((run) => run.id === id);
-  }
-
-  #render() {
-    const first = this.#find(this.byId("firstRun").value);
-    const second = this.#find(this.byId("secondRun").value);
-    this.byId("runsNote").textContent = this.#runs.length < 2
-      ? "This session has one run. Edit the assumptions on Results and run the comparison again to add a second."
-      : first.id === second.id ? "Both columns show the same run. Choose a different run in one of the lists." : "";
-    this.byId("runsTable").innerHTML = ResultViews.sideBySide(first, second, [`Run ${first.number}`, `Run ${second.number}`]);
+    this.byId("runVersus").innerHTML = SideBySidePage.versus(runs);
+    const both = runs.length === 2;
+    this.byId("runsNote").textContent = both ? "" : "Only one result is saved so far, so Run 2 is empty.";
+    this.byId("runsTable").innerHTML = both ? ResultViews.sideBySide(runs[0], runs[1], ["Run 1", "Run 2"]) : "";
+    this.byId("runsTable").hidden = !both;
+    this.document?.querySelector?.(".runs-detail-heading")?.toggleAttribute("hidden", !both);
   }
 }
 

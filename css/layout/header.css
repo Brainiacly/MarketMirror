@@ -112,3 +112,14 @@
 :root[data-theme="dark"] .theme-toggle .eye { opacity: 1; transform: none; }
 :root[data-theme="comfort"] .theme-toggle .sun { opacity: 1; transform: none; color: var(--gold); }
 @media (prefers-reduced-motion: reduce) { .theme-toggle, .theme-toggle svg { transition: none; } }
+
+/* Signed in as an administrator: Admin site and Sign out sit in the header's top-right corner. */
+.admin-corner { display: inline-flex; align-items: center; gap: 6px; margin-left: auto; margin-right: 8px; }
+.admin-link { padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-weight: 650; font-size: .9rem; text-decoration: none; color: var(--blue); background: var(--surface); }
+.admin-link:hover, .admin-link:focus-visible { border-color: var(--blue); }
+.admin-signout { color: var(--text); }
+/* On narrower screens the two links sit at the right end of the top bar. */
+@media (max-width: 1023px) {
+  .header-bar .admin-corner { order: 9; margin-left: 0; margin-right: 0; }
+  .header-bar .admin-link { padding: 4px 9px; font-size: .82rem; }
+}

@@ -29,6 +29,44 @@ export class InputRules {
     return `${note} ${calculated}`;
   }
 
+  static TIERS = Object.freeze(["lower", "middle", "upper"]);
+
+  /** FR-CALC-05: the least cash for a start year, price level and loan type, from the amounts saved after each verified download.
+      With no level chosen every level runs, so the highest minimum applies. A typed home price or closing cost changes the amounts. */
+  static minimumFor(table, year, tier, loan, overrides = {}) {
+    const row = table?.[String(year)];
+    if (!row) return null;
+    const options = (tier ? [tier] : InputRules.TIERS).filter((t) => row[t]?.[loan]).map((t) => {
+      const r = row[t];
+      const downRate = r[loan].down_payment / r.home_price;
+      const closingRate = Number.isFinite(overrides.closingRate) ? overrides.closingRate : r.closing_costs / r.home_price;
+      const price = overrides.price > 0 ? overrides.price : r.home_price;
+      const down = price * downRate;
+      const closing = price * closingRate;
+      return { tier: t, price, down, closing, total: down + closing, kind: r.price_type, typed: overrides.price > 0 || Number.isFinite(overrides.closingRate) };
+    });
+    return options.length ? options.reduce((a, b) => (b.total > a.total ? b : a)) : null;
+  }
+
+  static minimumText(year, m, allLevels) {
+    if (!m) return "";
+    const money = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
+    const which = allLevels ? ` Shown for the ${m.tier} level, the highest of the three that run.` : "";
+    const kind = m.kind && m.kind !== "Historical" ? ` Uses ${m.kind === "Forecast" ? "a forecast" : "an estimated"} home price for ${year}.` : "";
+    return `Minimum cash for ${year}: ${money(m.total)} (${money(m.down)} down payment + ${money(m.closing)} closing costs).${which}${kind}${m.typed ? " Uses your own home price or closing cost." : ""}`;
+  }
+
+  /** The separate low-cash warning: more than the margin below closing costs and 20% down on the lowest price level. It never blocks. */
+  static lowCashWarning(table, year, cash, margin = 10000, closingRate) {
+    const r = table?.[String(year)]?.lower;
+    if (!r || !Number.isFinite(cash)) return "";
+    const rate = Number.isFinite(closingRate) ? closingRate : r.closing_costs / r.home_price;
+    const target = r.home_price * rate + r.home_price * 0.2;
+    if (!(cash < target - margin)) return "";
+    return `Your cash is $${Math.round(target - cash).toLocaleString("en-US")} below the closing costs and 20% down payment ($${Math.round(target).toLocaleString("en-US")}) `
+      + "for the lowest price level. You can still run the comparison; a smaller down payment adds mortgage insurance and borrowing costs.";
+  }
+
   static cashProblem(raw) {
     const text = String(raw ?? "").trim();
     if (text === "") return "Enter your total available cash.";

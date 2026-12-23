@@ -143,8 +143,23 @@ export class StatusPage extends PublicPage {
       const f = StatusPage.freshness(s.behind);
       return `<div class="fresh" data-state="${f.state}"><span class="lamp" aria-hidden="true"></span><div><strong>${Html.escape(s.name)}</strong>`
         + `<span>${s.latest ? `Latest ${Html.escape(Format.monthName(s.latest))} · ${Html.escape(f.text)}` : "Not downloaded yet"}</span>`
-        + `<span class="muted">${Html.escape(s.provider)}${s.months ? ` · ${s.months.toLocaleString()} months${s.estimated ? `, ${s.estimated.toLocaleString()} estimated` : ""}` : ""}</span></div></div>`;
+        + `<span class="muted">${Html.escape(s.provider)}${s.months ? ` · ${s.months.toLocaleString()} months${s.estimated ? `, ${s.estimated.toLocaleString()} estimated` : ""}` : ""}</span>`
+        + `<span class="muted">${s.downloaded ? `Downloaded ${Html.escape(StatusPage.downloadDate(s.downloaded))}` : "No download recorded"}</span></div></div>`;
     }).join("");
+  }
+
+  /** When a source was last downloaded, as a date a visitor reads at a glance. */
+  static downloadDate(value) {
+    const when = new Date(String(value).replace(" ", "T") + (/[zZ]|[+-]\d\d:?\d\d$/.test(String(value)) ? "" : "Z"));
+    return Number.isNaN(when.getTime()) ? String(value).slice(0, 10) : when.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  /** The limit text under each accuracy meter: the effective limit the test used, and the Table 10 base limit it can never be looser than. */
+  static limitText(a, unit) {
+    const effective = `${a.limit}${unit}`;
+    const base = Number.isFinite(a.base_limit) ? `${a.base_limit}${unit}` : null;
+    const ahead = a.months_ahead ? ` at ${a.months_ahead} months` : "";
+    return `Effective limit ${effective}${ahead}` + (base ? ` · base limit ${base} (Table 10)` : "");
   }
 
   #accuracy(model) {
@@ -158,7 +173,7 @@ export class StatusPage extends PublicPage {
       return `<div class="meter-row" data-state="${a.method === "none" ? "bad" : ok ? "ok" : "warn"}"><div class="meter-label"><strong>${Html.escape(NAMES[a.series])}</strong><span>${used}</span></div>`
         + `<div class="meter-track" role="img" aria-label="${Html.escape(NAMES[a.series])}: average miss ${Number.isFinite(a.error) ? a.error.toFixed(2) + unit : "not measured"}, allowed ${a.limit}${unit}">`
         + `<span class="meter-fill" style="width:${width.toFixed(1)}%"></span><span class="meter-limit" style="left:${mark.toFixed(1)}%"></span></div>`
-        + `<span class="meter-value">${Number.isFinite(a.error) ? `${a.error.toFixed(2)}${unit}` : "—"} <small>of ${a.limit}${unit} allowed</small></span></div>`;
+        + `<span class="meter-value">${Number.isFinite(a.error) ? `${a.error.toFixed(2)}${unit}` : "—"} <small>${Html.escape(StatusPage.limitText(a, unit))}</small></span></div>`;
     }).join("");
   }
 

@@ -1,7 +1,7 @@
 import { Format } from "./Format.mjs";
 import { ResultViews } from "../components/ResultViews.mjs";
 
-const MAX_RUNS = 5;  // the newest five runs of this session; running the same inputs again replaces that run
+const MAX_RUNS = 2;  // at most two saved results: Run 1 and Run 2 side by side. A third run replaces the oldest; the same inputs again replace that run
 
 export class RunHistory {
   static MAX_RUNS = MAX_RUNS;

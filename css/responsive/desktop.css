@@ -81,3 +81,9 @@
   .theme-toggle { grid-column: 4; grid-row: 1; }
   .page-title { font-size: 1.2rem; max-width: 40rem; }
 }
+
+/* Signed in as an administrator: Admin site and Sign out take the top-right corner, after the site links and the theme button. */
+@media (min-width: 1024px) {
+  .header-top:has(.admin-corner) { grid-template-columns: auto minmax(0, 1fr) auto auto auto; }
+  .admin-corner { grid-column: 5; grid-row: 1; margin: 0 0 0 4px; }
+}

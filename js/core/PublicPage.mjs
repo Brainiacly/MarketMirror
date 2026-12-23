@@ -1,5 +1,6 @@
 import { SiteShell } from "../components/SiteShell.mjs";
 import { HttpApi } from "./HttpApi.mjs";
+import { Config } from "./Config.mjs";
 
 export class PublicPage {
   #document;
@@ -22,6 +23,8 @@ export class PublicPage {
     PublicPage.showPictures(document);
     PublicPage.estimatesNotice(document);
     PublicPage.connectionBanner(document, window);
+    PublicPage.maintenanceBanner(document, PublicPage.cachedMaintenance(globalThis.localStorage), globalThis.localStorage);
+    PublicPage.adminCorner(document, window, globalThis.localStorage);
     PublicPage.keepPageInPlace(document, window);
     page.showResultsLink();
     page.loadView();
@@ -87,6 +90,100 @@ export class PublicPage {
     win.addEventListener("resize", settle);
     win.addEventListener("load", () => { settle(); const id = decodeURIComponent((win.location.hash || "").slice(1)); if (id && id !== "about") jump(id, false); });
     return true;
+  }
+
+  static ADMIN_KEY = "mm-admin-signed-in";
+
+  /* Signed in as an administrator: the header corner shows "Admin site" and "Sign out". The admin's Main site link adds ?admin=1;
+     signing out adds ?admin=0. The public site cannot read the admin sign-in itself, so this only changes the links shown; Admin still checks the sign-in. */
+  static adminCorner(doc, win, store, origin = Config.API_ORIGIN) {
+    let on = false;
+    try {
+      const url = new URL(win.location.href);
+      const flag = url.searchParams.get("admin");
+      if (flag === "1") store?.setItem(PublicPage.ADMIN_KEY, "1");
+      if (flag === "0") store?.removeItem(PublicPage.ADMIN_KEY);
+      if (flag !== null) {
+        url.searchParams.delete("admin");
+        win.history?.replaceState?.(null, "", url.pathname + url.search + url.hash);
+      }
+      on = store?.getItem(PublicPage.ADMIN_KEY) === "1";
+    } catch { on = false; }
+    doc.getElementById("adminCorner")?.remove();
+    for (const link of doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || []) link.hidden = on;
+    if (!on) return null;
+    const theme = doc.querySelector("[data-theme-toggle]");
+    const bar = theme?.parentElement || doc.querySelector(".header-bar") || doc.querySelector(".header-top");
+    if (!bar) return null;
+    const corner = doc.createElement("span");
+    corner.id = "adminCorner";
+    corner.className = "admin-corner";
+    corner.innerHTML = `<a class="admin-link" href="${origin}/admin" data-keep-theme>Admin site</a>`
+      + `<a class="admin-link admin-signout" href="${origin}/admin/signout" data-keep-theme>Sign out</a>`;
+    bar.insertBefore(corner, theme && theme.parentElement === bar ? theme : null);
+    return corner;
+  }
+
+  static MAINTENANCE_KEY = "mm-maintenance";
+  static DISMISSED_KEY = "mm-maintenance-dismissed";
+
+  /** One notice's identity: a changed time or message counts as a new notice, so it shows again after an older one was dismissed. */
+  static noticeKey(n) {
+    return [n.id, n.starts_at, n.ends_at, n.message].join("|");
+  }
+
+  /** The last notices the server sent, so a page shows them at once instead of flashing them in after loading. Ended notices are dropped. */
+  static cachedMaintenance(store, now = Date.now()) {
+    try {
+      const saved = JSON.parse(store?.getItem(PublicPage.MAINTENANCE_KEY) || "[]");
+      return Array.isArray(saved) ? saved.filter((n) => !n.ends_at || Date.parse(n.ends_at) > now) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  /* Scheduled maintenance: at the top of every public page, kept across refreshes and pages until the visitor dismisses that notice.
+     fresh=true means the list came from the server and replaces the remembered one; only then can an empty list remove the banner. */
+  static maintenanceBanner(doc, notices, store, fresh = false) {
+    const main = doc.getElementById?.("main");
+    if (!main) return null;
+    let dismissed = [];
+    try { dismissed = JSON.parse(store?.getItem(PublicPage.DISMISSED_KEY) || "[]"); } catch { dismissed = []; }
+    if (fresh) {
+      try {
+        store?.setItem(PublicPage.MAINTENANCE_KEY, JSON.stringify(notices));
+        const live = new Set(notices.map(PublicPage.noticeKey));
+        store?.setItem(PublicPage.DISMISSED_KEY, JSON.stringify(dismissed.filter((k) => live.has(k))));
+      } catch { /* storage unavailable */ }
+    }
+    const shown = notices.filter((n) => !dismissed.includes(PublicPage.noticeKey(n)));
+    let box = doc.getElementById("maintenanceBanner");
+    if (!shown.length) {
+      if (box && (fresh || !notices.length)) box.remove();
+      return null;
+    }
+    if (!box) {
+      box = doc.createElement("div");
+      box.id = "maintenanceBanner";
+      box.className = "banner warn maintenance-banner";
+      box.setAttribute("role", "status");
+      main.insertBefore(box, main.firstChild);
+    }
+    const time = (value) => { try { return new Date(value).toLocaleString([], { dateStyle: "medium", timeStyle: "short" }); } catch { return value; } };
+    const esc = (text) => String(text ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+    box.innerHTML = shown.map((n) => `<div class="maintenance-item" data-key="${esc(PublicPage.noticeKey(n))}"><p><strong>${n.active ? "Maintenance in progress" : "Scheduled maintenance"}:</strong> `
+      + `${esc(time(n.starts_at))} to ${esc(time(n.ends_at))}. ${esc(n.message)}</p>`
+      + '<button type="button" class="banner-close" aria-label="Dismiss this maintenance notice" title="Dismiss">×</button></div>').join("");
+    for (const button of box.querySelectorAll(".banner-close")) {
+      button.addEventListener("click", () => {
+        const key = button.closest(".maintenance-item").dataset.key;
+        try { store?.setItem(PublicPage.DISMISSED_KEY, JSON.stringify([...new Set([...dismissed, key])])); } catch { /* storage unavailable */ }
+        dismissed.push(key);
+        button.closest(".maintenance-item").remove();
+        if (!box.querySelector(".maintenance-item")) box.remove();
+      });
+    }
+    return box;
   }
 
   /* The estimates reminder shows on every comparison page until the visitor closes it for this browser session. */
@@ -193,13 +290,16 @@ export class PublicPage {
     const preview = PublicPage.previewSettings(this.#window);
     if (preview) { this.#startPreview(preview); this.showResultsLink(); return; }
     try {
-      const { view, layout } = await this.#api.request("/api/public/view");
+      const { view, layout, maintenance } = await this.#api.request("/api/public/view");
+      if (Array.isArray(maintenance)) PublicPage.maintenanceBanner(this.#document, maintenance, globalThis.localStorage, true);
       PublicPage.applyView(this.#document, view);
       PublicPage.applyLayout(this.#document, layout, view);
     } catch {
       try { if (globalThis.localStorage?.getItem("mm-view") === "classic") PublicPage.applyView(this.#document, "classic"); } catch { /* ignore */ }
       try { PublicPage.applyLayout(this.#document, JSON.parse(globalThis.localStorage?.getItem("mm-layout") || "null"), "modern"); } catch { /* ignore */ }
     }
+    // The layout moves the header items around, so put Admin site and Sign out back in the top-right corner, beside the theme button.
+    PublicPage.adminCorner(this.#document, this.#window, globalThis.localStorage);
     this.showResultsLink();
   }
 

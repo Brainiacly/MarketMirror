@@ -258,7 +258,7 @@ RESULTS = """
 </div>
 <div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
 <ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
-<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (up to 5; the oldest is replaced). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
+<p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (at most two; a third replaces the oldest). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
 <div class="compare-with" id="compareWith"><strong>Run side by side</strong>
 <label for="compareRunA">Run 1</label><select id="compareRunA"></select>
 <label for="compareWithRun">Run 2</label><select id="compareWithRun"></select>
@@ -296,13 +296,11 @@ RUNS = """
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
 <section class="card" id="sideBySide" aria-labelledby="runsHeading" hidden>
-<div class="card-head"><h2 id="runsHeading">Two runs side by side <span class="badge" id="runCount"></span></h2><p>Pick any two saved results to see them side by side. To remove a result, delete it under Saved results on the Results page.</p></div>
+<div class="card-head"><h2 id="runsHeading">Run 1 vs. Run 2 <span class="badge" id="runCount"></span></h2><p>Your two saved results, one on each side. A third run replaces the older one. To remove a result, delete it under Saved results on the Results page.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
-<div class="fields two">
-<div class="field"><label class="field-label" for="firstRun">First run</label><select id="firstRun"></select></div>
-<div class="field"><label class="field-label" for="secondRun">Second run</label><select id="secondRun"></select></div>
-</div>
+<div class="run-versus" id="runVersus"></div>
 <p class="note" id="runsNote"></p>
+<h3 class="runs-detail-heading">Every detail, side by side</h3>
 <div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
 <div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>
 </section>
@@ -354,16 +352,16 @@ LEARN = """
 <p id="learnCount" class="note" role="status" aria-live="polite"></p>
 </section>
 <details class="card demo" id="demo">
-<summary><span class="qcoin" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" focusable="false"><circle cx="20" cy="20" r="18" fill="#f2b705" stroke="#b7791f" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff3c4" stroke-width="1.5"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" font-family="system-ui, sans-serif" fill="#17344d">?</text></svg></span><span class="demo-title">See it in action</span> <span class="demo-sub">A six-picture story: one question, two time periods, two different answers.</span></summary>
-<ol class="demo-strip" aria-label="Picture story: how a couple uses Market Mirror">
-<li><img src="assets/help-demo-1.webp" alt="A couple at home in the evening. He asks: Should we buy a home or invest $50,000? She pictures a house or a stack of coins." width="510" height="424" loading="lazy" decoding="async"></li>
-<li><img src="assets/help-demo-2.webp" alt="He points at a laptop showing Market Mirror, Buy Home vs. Invest Simulator, with $50,000 entered and a Compare Scenarios button, and says: Let's check with Market Mirror." width="508" height="424" loading="lazy" decoding="async"></li>
-<li><img src="assets/help-demo-3.webp" alt="Past example, started in 2005 and ended in 2025: Buy Home $392,000, Invest $451,000. Investing did better (+15%)." width="510" height="447" loading="lazy" decoding="async"></li>
-<li><img src="assets/help-demo-4.webp" alt="Future example, 2026 to 2036 (forecast): Buy Home $618,000, Invest $588,000. Buying could do better (+5%)." width="508" height="447" loading="lazy" decoding="async"></li>
-<li><img src="assets/help-demo-5.webp" alt="A chart titled Our $50,000 over time (example), from 2005 to 2025: the Invest line ends at $451K and the Buy Home line at $392K." width="511" height="458" loading="lazy" decoding="async"></li>
-<li><img src="assets/help-demo-6.webp" alt="He says: $50,000 can grow in different ways. She says: Market Mirror lets us see the past, present, and future before we decide." width="508" height="458" loading="lazy" decoding="async"></li>
-</ol>
-<p class="note">The numbers in this story are made up to show how results read. A real comparison uses market data for your city and years, so its numbers will differ. <a href="compare.html">Try your own comparison</a>.</p>
+<summary><span class="qcoin" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" focusable="false"><circle cx="20" cy="20" r="18" fill="#f2b705" stroke="#b7791f" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff3c4" stroke-width="1.5"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" font-family="system-ui, sans-serif" fill="#17344d">?</text></svg></span><span class="demo-title">See it in action</span> <span class="demo-sub">One question, two time periods, two different answers.</span></summary>
+<div class="demo-story">
+<p>A couple has $50,000 and one question: should they buy a home or rent and invest the money?</p>
+<ul class="plain">
+<li><strong>Looking back, 2005 to 2025:</strong> buying would have ended near $392,000 and investing near $451,000, so investing did about 15% better.</li>
+<li><strong>Looking ahead, 2026 to 2036 (forecast):</strong> buying could end near $618,000 and investing near $588,000, so buying could do about 5% better.</li>
+</ul>
+<p>Same money, same question, different answers depending on the years. That is what Market Mirror lets you see before you decide.</p>
+</div>
+<p class="note">These numbers are made up to show how results read. A real comparison uses market data for your city and years, so its numbers will differ. <a href="compare.html">Try your own comparison</a>.</p>
 </details>
 <div id="learnList" class="learn-list"></div>
 """

@@ -83,6 +83,8 @@ export class AssumptionsPage extends PublicPage {
     };
     try {
       const data = await this.api.request("/api/data");
+      this.#minimums = data.minimum_cash || {};
+      this.#margin = Number.isFinite(data.low_cash_margin) ? data.low_cash_margin : 10000;
       fill(this.#primary.year, InputRules.years(data), String);
       const terms = Array.isArray(data.loan_terms) ? data.loan_terms.map(Number).filter((t) => Number.isInteger(t) && t >= 5 && t <= 50) : [];
       if (terms.length) {
@@ -113,9 +115,44 @@ export class AssumptionsPage extends PublicPage {
     return Object.fromEntries(["city", "cash", "loan", "term"].map((name) => [name, this.#primary[name].value]));
   }
 
+  #minimums = {};
+  #margin = 10000;
+
+  /** What a typed home price or closing cost changes in the minimum. */
+  #overrides() {
+    const a = this.#draft.assumptions;
+    const price = MoneyField.number(String(a.price_override ?? ""));
+    const closing = String(a.closing ?? "").trim();
+    return { price: Number.isFinite(price) && price > 0 ? price : undefined, closingRate: closing === "" || !Number.isFinite(Number(closing)) ? undefined : Number(closing) / 100 };
+  }
+
+  #minimum() {
+    const tier = this.#draft.assumptions.price_tier || "";
+    return InputRules.minimumFor(this.#minimums, this.#primary.year.value, tier, this.#primary.loan.value, this.#overrides());
+  }
+
+  /** FR-CALC-05: the minimum line above Total available cash, and the separate low-cash warning in the assumptions before Run. */
+  #cashChecks() {
+    const line = this.byId("minimumCash");
+    const m = this.#minimum();
+    if (line) {
+      line.textContent = InputRules.minimumText(this.#primary.year.value, m, !this.#draft.assumptions.price_tier);
+      line.hidden = !m;
+    }
+    const warn = this.byId("lowCashWarning");
+    if (warn) {
+      const cash = MoneyField.number(this.#primary.cash.value);
+      const short = m && Number.isFinite(cash) && cash < m.total;
+      warn.textContent = short ? "" : InputRules.lowCashWarning(this.#minimums, this.#primary.year.value, cash, this.#margin, this.#overrides().closingRate);
+      warn.hidden = !warn.textContent;
+    }
+    return m;
+  }
+
   #primaryNotes() {
     this.byId("msg-p_loan").textContent = InputRules.LOAN_NOTES[this.#primary.loan.value] || "";
     this.byId("msg-p_term").textContent = InputRules.termNote(this.#primary.term.value);
+    this.#cashChecks();
   }
 
   #cashValid() {
@@ -280,6 +317,7 @@ export class AssumptionsPage extends PublicPage {
     values.rate_term = !values.rate_override ? "" : before.rate_override === values.rate_override && before.rate_term ? before.rate_term : term;
     this.#draft.saveAssumptions(values);
     this.#explainRate();
+    this.#cashChecks();
   }
 
   /** Under the mortgage rate: say plainly when a rate typed for one loan term is still being used for another. */
@@ -361,6 +399,20 @@ export class AssumptionsPage extends PublicPage {
     }
     this.#draft.saveInputs(Object.fromEntries(PRIMARY.map((name) => [name, this.#primary[name].value])));
     const valid = [...OVERRIDES.map((name) => this.#validate(name)), this.#budgetValid()].every(Boolean);
+    this.#save();
+    const minimum = this.#cashChecks();
+    const cash = MoneyField.number(this.#primary.cash.value);
+    if (valid && minimum && cash < minimum.total) {
+      // FR-CALC-05: too little cash for the closing costs and minimum down payment is an input error; no comparison runs.
+      this.byId("inputErrorList").innerHTML = `<li><strong>Total available cash:</strong> ${Html.escape(`At least $${Math.round(minimum.total).toLocaleString("en-US")} is needed `
+        + `for ${this.#primary.year.value} (${this.#draft.assumptions.price_tier ? `${minimum.tier} price level` : `the ${minimum.tier} price level, the highest of the three that run`}): `
+        + `$${Math.round(minimum.down).toLocaleString("en-US")} down payment plus $${Math.round(minimum.closing).toLocaleString("en-US")} closing costs. `
+        + `$${Math.round(cash).toLocaleString("en-US")} is $${Math.round(minimum.total - cash).toLocaleString("en-US")} short, so a reliable comparison cannot be completed. `
+        + "Enter more cash, choose a lower price level under Change assumptions, or choose a different loan type.")}</li>`;
+      await MessageBox.show(this.byId("inputError"));
+      this.#primary.cash.focus?.();
+      return;
+    }
     if (!valid) {
       this.say("status", "Some values need attention. Check the messages under the highlighted fields.", "error");
       const details = this.document.getElementById?.("assumptionDetails");
@@ -432,7 +484,9 @@ export class AssumptionsPage extends PublicPage {
     });
     const primary = this.byId("primary");
     primary.addEventListener("change", () => this.#primaryChanged());
-    primary.addEventListener("submit", (event) => event.preventDefault());
+    // Enter in any of the main fields runs the comparison, the same as the Run comparison button.
+    primary.addEventListener("submit", (event) => { event.preventDefault(); this.#form.requestSubmit?.(this.byId("runComparison")); });
+    this.#primary.cash.addEventListener("input", () => this.#cashChecks());
   }
 }
 

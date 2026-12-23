@@ -207,3 +207,10 @@ select[aria-invalid=true] {
 .budget-box { display: grid; gap: 6px; margin-top: 10px; max-width: 420px; }
 .budget-growth { display: grid; gap: 6px; max-width: 200px; }
 .budget-box .check { font-weight: 600; margin-top: 4px; }
+
+/* San Diego scope: an orange outline so it is noticed before the details are filled in. */
+.scope-note { padding: 6px 10px; border: 2px solid var(--orange, #e8822a); border-radius: 8px; color: var(--text); background: color-mix(in srgb, var(--orange, #e8822a) 10%, transparent); }
+
+/* FR-CALC-05: the minimum cash for the chosen year, level and loan, right above the cash box. */
+.minimum-cash { margin: 0 0 6px; padding: 6px 10px; border-left: 4px solid var(--blue); border-radius: 6px; background: var(--surface-blue); color: var(--text); font-size: .9rem; font-weight: 600; }
+.low-cash { margin: 4px 0 10px; }

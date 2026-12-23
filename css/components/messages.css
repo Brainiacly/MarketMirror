@@ -125,3 +125,9 @@
 
 /* A rate typed for one loan term and still used for another. */
 .carry-note { color: var(--text); background: var(--surface-warn); border-left: 4px solid var(--line-warn); padding: 6px 10px; border-radius: 6px; }
+
+/* Scheduled maintenance: the first thing on every public page until dismissed. */
+.maintenance-banner { margin: 0 0 8px; }
+.maintenance-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
+.maintenance-item p { margin: 0; }
+.maintenance-item + .maintenance-item { padding-top: 8px; border-top: 1px solid var(--line-warn); }
