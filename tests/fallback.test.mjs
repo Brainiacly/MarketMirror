@@ -97,3 +97,26 @@ test("a failed request says whether the device is offline or the server is down"
   assert.doesNotMatch(connectionMessage({ onLine: true }), /142\.44|basic/);
   assert.match(connectionMessage(undefined), /server is not answering/);
 });
+
+test("one failed request is not an outage: the health check decides, and any answer clears the banner", async () => {
+  const { HttpApi } = await import("../js/core/HttpApi.mjs");
+  const events = [];
+  const saved = globalThis.document;
+  globalThis.document = { dispatchEvent: (e) => events.push(e.type) };
+  try {
+    const ok = { ok: true, json: async () => ({ fine: true }) };
+    const busyThenHealthy = new HttpApi(async (url) => { if (url.endsWith("/api/compare")) throw new TypeError("Failed to fetch"); return ok; });
+    await assert.rejects(busyThenHealthy.request("/api/compare", {}), (error) => error.connection === false && /did not finish/.test(error.message));
+    assert.deepEqual(events, ["mm-connection-ok"]);
+    events.length = 0;
+    const down = new HttpApi(async () => { throw new TypeError("Failed to fetch"); });
+    await assert.rejects(down.request("/api/data"), (error) => error.connection === true && /not answering/.test(error.message));
+    assert.deepEqual(events, ["mm-connection"]);
+    events.length = 0;
+    const back = new HttpApi(async () => ok);
+    assert.deepEqual(await back.request("/api/data"), { fine: true });
+    assert.deepEqual(events, ["mm-connection-ok"]);
+  } finally {
+    globalThis.document = saved;
+  }
+});

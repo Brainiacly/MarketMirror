@@ -40,7 +40,10 @@ export class PublicPage {
         box.setAttribute("role", "alert");
         const main = doc.getElementById("main");
         if (!main) return null;
-        main.insertBefore(box, main.firstChild);
+        // Below the educational notice, never on top of it, so both stay readable.
+        const notice = doc.getElementById("estimatesNotice");
+        if (notice && notice.parentNode === main) notice.after(box);
+        else main.insertBefore(box, main.firstChild);
       }
       const status = /status\.html$/.test(win?.location?.pathname || "") ? "" : ' <a href="status.html">Check Status</a>';
       box.innerHTML = offline
@@ -53,6 +56,7 @@ export class PublicPage {
       return box;
     };
     doc.addEventListener?.("mm-connection", (event) => show(Boolean(event.detail?.offline)));
+    doc.addEventListener?.("mm-connection-ok", () => { const box = doc.getElementById("connectionBanner"); if (box) box.remove(); });
     win?.addEventListener?.("online", () => { const box = doc.getElementById("connectionBanner"); if (box) win.location.reload(); });
     return show;
   }

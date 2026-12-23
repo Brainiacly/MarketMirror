@@ -91,9 +91,9 @@
 /* Server not answering or device offline: one banner at the top of the page that stays in view. */
 .connection-banner {
   position: sticky;
-  top: 0;
+  top: 8px;
   z-index: 15;
-  margin: 10px auto 0;
+  margin: 12px auto 4px;
   width: min(100% - 32px, 1148px);
   grid-template-columns: 1fr auto;
   align-items: center;
