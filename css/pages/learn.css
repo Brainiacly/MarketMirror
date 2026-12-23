@@ -117,3 +117,13 @@
 .demo-strip img { display: block; width: 100%; height: auto; border-radius: 12px; box-shadow: 0 0 0 1px var(--line); }
 @media (min-width: 1000px) { .demo-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 640px) { .demo-strip { grid-template-columns: minmax(0, 1fr); } }
+
+/* The question-mark coin beside "See it in action": spins like a coin on its upright axis, then stops after about five seconds
+   (moving content must be able to stop, WCAG 2.2.2). It stays still for anyone who asks for less motion. */
+.qcoin { display: inline-grid; place-items: center; width: 34px; height: 34px; margin-right: 10px; vertical-align: middle; perspective: 200px; }
+.qcoin svg { display: block; transform-style: preserve-3d; backface-visibility: visible; animation: qcoin-spin 1.25s linear 4; }
+details[open] > summary .qcoin svg, summary:hover .qcoin svg, summary:focus-visible .qcoin svg { animation: qcoin-spin 1.25s linear 1; }
+@keyframes qcoin-spin { from { transform: rotateY(0deg); } to { transform: rotateY(360deg); } }
+@media (prefers-reduced-motion: reduce) { .qcoin svg, details[open] > summary .qcoin svg, summary:hover .qcoin svg, summary:focus-visible .qcoin svg { animation: none; } }
+.demo summary:has(.qcoin) { grid-template-columns: auto 1fr; column-gap: 12px; align-items: center; }
+.demo summary .qcoin { grid-row: span 2; margin-right: 0; }

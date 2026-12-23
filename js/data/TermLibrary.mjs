@@ -6,7 +6,7 @@ const TERMS = Object.freeze([
       {id: 'how-it-works', topic: 0, stage: 0, title: 'Same money, two paths',
         text: 'You start with the same cash on both paths. On the buying path, the cash pays closing costs and the down payment. On the renting path, all of it is invested. Each month, both paths spend the same amount. Whichever path costs less that month invests the difference. At the end, Market Mirror compares what each path is worth.'},
       {id: 'steps', topic: 0, stage: 0, title: 'How to use the comparison',
-        text: 'From the home page, select Start comparison. Enter a city, a starting year, your total available cash and an investment period, and choose a loan type and term. Market Mirror fills in the assumptions on the same page. Select Run comparison, or first open Change assumptions to adjust any value you know. Results opens when the comparison is done, and the Results link in the header brings you back to it.'},
+        text: 'From the home page, select Start comparison. San Diego is filled in (it is the only city for now). Enter a starting year, your total available cash and an investment period, and choose a loan type and term. Market Mirror fills in the assumptions on the same page. Select Run comparison, or first open Change assumptions to adjust any value you know. Results opens when the comparison is done, and the Results link in the header brings you back to it.'},
       {id: 'cash', topic: 0, stage: 1, title: 'Total available cash',
         text: 'All the money you have at the start, including what you would spend on closing costs and the down payment. On the renting path, all of it is invested.'},
       {id: 'period', topic: 0, stage: 1, title: 'Starting year and investment period',

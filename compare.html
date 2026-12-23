@@ -8,10 +8,12 @@
 <link rel="alternate icon" type="image/png" href="assets/brand.png">
 <link rel="stylesheet" href="css/main.css">
 <script src="js/core/theme.js"></script>
+<script src="js/core/fallback.js"></script>
 <script type="module" src="js/pages/AssumptionsPage.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="https://142.44.240.172/api/basic/compare">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page=compare" alt="" width="1" height="1" class="beacon"></noscript>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
@@ -224,7 +226,7 @@
 <a href="#about" data-about>About</a>
 <a href="credits.html">Credits and licenses</a>
 <a href="problem.html">Report a problem</a>
-<a href="https://142.44.240.172/admin/login" data-keep-theme>Admin sign in</a>
+<a href="https://142.44.240.172/admin/login" data-keep-theme target="_blank" rel="noopener">Admin sign in (opens a new tab)</a>
 </nav>
 </footer>
 </body>

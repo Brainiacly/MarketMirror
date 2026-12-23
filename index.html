@@ -8,10 +8,12 @@
 <link rel="alternate icon" type="image/png" href="assets/brand.png">
 <link rel="stylesheet" href="css/main.css">
 <script src="js/core/theme.js"></script>
+<script src="js/core/fallback.js"></script>
 <script type="module" src="js/pages/HomePage.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="https://142.44.240.172/api/basic/compare">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page=home" alt="" width="1" height="1" class="beacon"></noscript>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
@@ -37,7 +39,7 @@
 <p class="hero-eyebrow">Two futures, one mirror</p>
 <div class="hero-panel">
 <p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
-<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
+<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Results use past data, and future months are forecasts: estimates based on that data, not guarantees. The further ahead, the less certain.</p>
 <ol class="how">
 <li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
 <li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
@@ -72,7 +74,7 @@
 <a href="#about" data-about>About</a>
 <a href="credits.html">Credits and licenses</a>
 <a href="problem.html">Report a problem</a>
-<a href="https://142.44.240.172/admin/login" data-keep-theme>Admin sign in</a>
+<a href="https://142.44.240.172/admin/login" data-keep-theme target="_blank" rel="noopener">Admin sign in (opens a new tab)</a>
 </nav>
 </footer>
 </body>

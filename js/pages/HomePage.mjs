@@ -16,7 +16,7 @@ export class HomePage extends PublicPage {
       const data = await this.api.request("/api/data");
       const upcoming = data.maintenance || [];
       this.byId("maintenanceNotice").hidden = !upcoming.length;
-      this.byId("maintenanceNotice").innerHTML = upcoming.map((n) => `<p><strong>${n.active ? "Maintenance in progress" : "Scheduled maintenance"}:</strong> ${Html.escape(Format.displayDates(n.starts_at))} to ${Html.escape(Format.displayDates(n.ends_at))} (UTC). ${Html.escape(n.message)}</p>`).join("");
+      this.byId("maintenanceNotice").innerHTML = upcoming.map((n) => `<p><strong>${n.active ? "Maintenance in progress" : "Scheduled maintenance"}:</strong> ${Html.escape(Format.localTime(n.starts_at))} to ${Html.escape(Format.localTime(n.ends_at))}. ${Html.escape(n.message)}</p>`).join("");
     } catch {
       this.byId("maintenanceNotice").hidden = true;
     }

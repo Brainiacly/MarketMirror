@@ -31,6 +31,6 @@ export class Overview {
 
   static maintenanceList(notices) {
     if (!notices?.length) return "<p>No maintenance is scheduled.</p>";
-    return notices.map((n) => `<p><strong>${n.active ? "In progress" : "Planned"}:</strong> ${Html.escape(Format.displayDates(n.starts_at))} to ${Html.escape(Format.displayDates(n.ends_at))} (UTC). ${Html.escape(n.message)}</p>`).join("");
+    return notices.map((n) => `<p><strong>${n.active ? "In progress" : "Planned"}:</strong> ${Html.escape(Format.localTime(n.starts_at))} to ${Html.escape(Format.localTime(n.ends_at))}. ${Html.escape(n.message)}</p>`).join("");
   }
 }

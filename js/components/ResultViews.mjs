@@ -29,6 +29,7 @@ export class ResultViews {
     rent: "Zillow Observed Rent Index",
     rate30: "Freddie Mac 30-year mortgage rate (FRED)",
     rate15: "Freddie Mac 15-year mortgage rate (FRED)",
+    treasury_long: "Long-term Treasury rate (Shiller data)",
     cpi: "Consumer Price Index, U.S. Bureau of Labor Statistics (FRED)",
     stock: "Stock market total returns, Robert Shiller (Yale)",
     fhfa: "FHFA House Price Index (earlier home values)"

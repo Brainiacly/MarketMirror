@@ -82,3 +82,8 @@
 .banner.dismissible { grid-template-columns: 1fr auto; align-items: center; }
 .banner-close { width: 36px; height: 36px; border: 0; border-radius: 50%; background: transparent; color: var(--text); font-size: 1.5rem; line-height: 1; cursor: pointer; }
 .banner-close:hover, .banner-close:focus-visible { background: color-mix(in srgb, var(--text) 12%, transparent); }
+
+/* Shown when a page's scripts cannot run: a plain way to still run a comparison. */
+.fallback-banner { margin: 10px auto; max-width: 70rem; }
+.fallback-banner a { font-weight: 700; }
+.beacon { position: absolute; width: 1px; height: 1px; opacity: 0; }

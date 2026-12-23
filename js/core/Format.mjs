@@ -42,6 +42,15 @@ export class Format {
     return `${count} ${word}${count === 1 ? "" : "s"}`;
   }
 
+  /** A stored time in the visitor's own time zone, labeled, with the UTC time after it: "December 27, 2026 at 12:00 AM PST (8:00 AM UTC)". */
+  static localTime(value, zone) {
+    const when = new Date(String(value ?? ""));
+    if (Number.isNaN(when.getTime())) return Format.displayDates(value);
+    const local = when.toLocaleString("en-US", { year: "numeric", month: "long", day: "numeric", hour: "numeric", minute: "2-digit", timeZoneName: "short", ...(zone ? { timeZone: zone } : {}) });
+    const utc = when.toLocaleString("en-US", { hour: "numeric", minute: "2-digit", timeZone: "UTC" });
+    return `${local.replace(/, (\d{1,2}:\d{2})/, " at $1")} (${utc} UTC)`;
+  }
+
   static displayDates(value) {
     return String(value ?? "Not recorded").replace(ISO_DATE, (_, year, month, day, hour, minute, second, zone) => {
       const date = MONTHS[Number(month) - 1] + (day ? ` ${Number(day)},` : "") + ` ${year}`;

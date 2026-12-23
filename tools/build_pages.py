@@ -9,11 +9,11 @@ LAYOUTS = {
     "diagram": {
         # Header: where visitors go. Footer: the occasional links (About, Report a problem, Admin sign in).
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status")),
-        "footer": (("#about", "About"), ("credits.html", "Credits and licenses"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
+        "footer": (("#about", "About"), ("credits.html", "Credits and licenses"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in (opens a new tab)")),
     },
     "v2": {
         "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
-        "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in")),
+        "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in (opens a new tab)")),
     },
 }
 NAV = LAYOUTS[ACTIVE_LAYOUT]["header"]
@@ -56,7 +56,7 @@ def message_box(ident, title, body, action):
 def page(name, title, header_title, script, body, current=None):
     # Home is on every page except the Home screen itself. Results appears once this browser tab has a result (data-needs-results; PublicPage shows it).
     links = "\n".join(f'<a href="{href}"{" data-needs-results hidden" if href == "results.html" else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in NAV if href != name and href != current)
-    footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" data-keep-theme" if href == ADMIN_SIGN_IN else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
+    footer = "\n".join(f'<a href="{href}"{" data-about" if href == "#about" else ""}{" data-keep-theme target=\"_blank\" rel=\"noopener\"" if href == ADMIN_SIGN_IN else ""}{" aria-current=\"page\"" if href == current else ""}>{label}</a>' for href, label in FOOTER)
     html = f"""<!doctype html>
 <html lang="en">
 <head>
@@ -67,10 +67,12 @@ def page(name, title, header_title, script, body, current=None):
 <link rel="alternate icon" type="image/png" href="assets/brand.png">
 <link rel="stylesheet" href="css/main.css">
 <script src="js/core/theme.js"></script>
+<script src="js/core/fallback.js"></script>
 <script type="module" src="js/pages/{script}.mjs"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
+<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="https://142.44.240.172/api/basic/compare">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page={'home' if name == 'index.html' else name[:-5]}" alt="" width="1" height="1" class="beacon"></noscript>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
@@ -136,7 +138,7 @@ HOME = """
 <p class="hero-eyebrow">Two futures, one mirror</p>
 <div class="hero-panel">
 <p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
-<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Based on historical data, not a prediction; uncertainty grows with time.</p>
+<p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Results use past data, and future months are forecasts: estimates based on that data, not guarantees. The further ahead, the less certain.</p>
 <ol class="how">
 <li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
 <li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
@@ -352,7 +354,7 @@ LEARN = """
 <p id="learnCount" class="note" role="status" aria-live="polite"></p>
 </section>
 <details class="card demo" id="demo">
-<summary><span class="demo-title">See it in action</span> <span class="demo-sub">A six-picture story: one question, two time periods, two different answers.</span></summary>
+<summary><span class="qcoin" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" focusable="false"><circle cx="20" cy="20" r="18" fill="#f2b705" stroke="#b7791f" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff3c4" stroke-width="1.5"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" font-family="system-ui, sans-serif" fill="#17344d">?</text></svg></span><span class="demo-title">See it in action</span> <span class="demo-sub">A six-picture story: one question, two time periods, two different answers.</span></summary>
 <ol class="demo-strip" aria-label="Picture story: how a couple uses Market Mirror">
 <li><img src="assets/help-demo-1.webp" alt="A couple at home in the evening. He asks: Should we buy a home or invest $50,000? She pictures a house or a stack of coins." width="510" height="424" loading="lazy" decoding="async"></li>
 <li><img src="assets/help-demo-2.webp" alt="He points at a laptop showing Market Mirror, Buy Home vs. Invest Simulator, with $50,000 entered and a Compare Scenarios button, and says: Let's check with Market Mirror." width="508" height="424" loading="lazy" decoding="async"></li>
@@ -405,7 +407,7 @@ PROBLEM = """
 <select id="problemCategory" name="category"><option value="general">General</option><option value="calculation">A result looks wrong</option><option value="data">Data or dates</option><option value="accessibility">Accessibility</option></select></div>
 <div class="field"><label class="field-label" for="problemMessage">What happened?</label>
 <textarea id="problemMessage" name="message" maxlength="2000" required aria-describedby="problemStatus"></textarea></div>
-<div class="actions"><button class="btn btn-primary" type="submit" id="submitProblem">Submit</button></div>
+<div class="actions"><button class="btn btn-primary" type="submit" id="submitProblem">Send report</button></div>
 <p id="problemStatus" class="status" role="status" aria-live="polite"></p>
 </form>
 </section>

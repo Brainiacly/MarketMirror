@@ -1,6 +1,12 @@
 import { Config } from "./Config.mjs";
 
-const OFFLINE = "Could not reach Market Mirror. Check your internet connection and try again.";
+const NO_INTERNET = "Your device seems to be offline. Check your internet connection and try again.";
+const SERVER_DOWN = "Your internet works, but Market Mirror's server could not be reached just now. Try again in a minute, or use the basic version of the comparison at https://142.44.240.172/api/basic/compare.";
+
+/** Which problem stopped the request: no internet on this device, or Market Mirror's server not answering. */
+export function connectionMessage(nav = globalThis.navigator) {
+  return nav && nav.onLine === false ? NO_INTERNET : SERVER_DOWN;
+}
 
 export class HttpApi {
   #fetcher;
@@ -20,7 +26,7 @@ export class HttpApi {
     try {
       response = await this.#fetcher(Config.apiUrl(path), options);
     } catch {
-      throw new Error(OFFLINE);
+      throw new Error(connectionMessage());
     }
     if (!response.ok) {
       const data = await response.json().catch(() => ({ detail: `The request did not complete (HTTP ${response.status}).` }));
@@ -36,7 +42,7 @@ export class HttpApi {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     }).catch(() => {
-      throw new Error(OFFLINE);
+      throw new Error(connectionMessage());
     });
     if (!response.ok) throw new Error("The report could not be created. Please try again.");
     return response.blob();

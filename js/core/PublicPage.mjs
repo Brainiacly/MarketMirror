@@ -16,6 +16,7 @@ export class PublicPage {
 
   static boot() {
     if (typeof document === "undefined") return null;
+    document.documentElement.setAttribute("data-mm-ready", "yes");
     const page = new this(document, window);
     page.shell.start();
     PublicPage.showPictures(document);
