@@ -6,6 +6,7 @@ import { ResultViews } from "../components/ResultViews.mjs";
 import { PrototypeApi } from "../core/PrototypeApi.mjs";
 import { Roadmap } from "../data/Roadmap.mjs";
 import { RunHistory } from "../core/RunHistory.mjs";
+import { Dialog } from "../components/Dialog.mjs";
 
 // Chart colors are theme names (css/base/variables.css); LineChart looks up their current values when it draws.
 const BLUE = "var(--chart-buy)";
@@ -249,6 +250,14 @@ export class ResultsPage extends PublicPage {
       plain.hidden = !story.length;
       this.byId("plainStory").innerHTML = story.map((s) => `<section class="plain-part"><h3>${Html.escape(s.title)}</h3><p>${Html.escape(s.text)}</p></section>`).join("");
     }
+    const easy = this.byId("easyBody");
+    if (easy) easy.innerHTML = story.length ? this.byId("plainStory").innerHTML : `<p>${Html.escape(result.summary || "")}</p>`;
+    const forecast = this.byId("forecastNote");
+    if (forecast) {
+      const months = Number((result.coverage_counts || {}).Forecast) || 0;
+      forecast.hidden = !months;
+      forecast.textContent = months ? `Includes ${months} month${months === 1 ? "" : "s"} of forecasts. Forecasts are estimates based on past data, not guarantees.` : "";
+    }
     this.byId("metrics").innerHTML = ResultViews.metrics(result);
     this.byId("notices").innerHTML = ResultViews.notices(result);
     const picture = this.byId("picture");
@@ -453,6 +462,16 @@ export class ResultsPage extends PublicPage {
     // Charts draw with the theme's colors, so redraw them when Day, Night or Eye comfort is chosen.
     this.document.addEventListener?.("themechange", () => { if (this.#run) this.#renderTab(); });
     this.byId("exportYearly").addEventListener("click", () => this.#exportYearly());
+    const dialog = this.byId("easyDialog");
+    this.byId("easyReport")?.addEventListener("click", () => { if (dialog) Dialog.open(dialog); });
+    this.byId("easyClose")?.addEventListener("click", () => { if (dialog) Dialog.close(dialog); this.byId("easyReport")?.focus?.(); });
+    this.byId("jumpMonthly")?.addEventListener("click", () => { this.#rows = "month"; this.#renderTab(); });
+    for (const [id, target, why] of [["jumpCompare", "compareWith", "Run the comparison again with a change to have two runs to compare."], ["jumpSaved", "savedRuns", "Saved runs appear here after your first run."]]) {
+      this.byId(id)?.addEventListener("click", (event) => {
+        const box = this.byId(target);
+        if (box && (box.hidden || box.closest?.("[hidden]"))) { event.preventDefault(); this.byId("actionStatus").textContent = why; }
+      });
+    }
   }
 }
 

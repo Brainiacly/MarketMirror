@@ -252,7 +252,7 @@ RESULTS = """
 <a class="btn btn-secondary" href="compare.html#assumptionDetails" id="editAssumptions">Change details or assumptions and run again</a>
 <button class="btn btn-secondary" type="button" id="exportYearly">Download yearly table (CSV)</button>
 <a class="btn btn-secondary" href="data-used.html" id="viewDataUsed">See the data used</a>
-<a class="btn btn-primary" href="report.html" id="downloadReport">Download PDF report</a>
+<a class="btn btn-primary" href="report.html" id="downloadReport">Preview PDF report</a>
 </div>
 <div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
 <ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
@@ -312,8 +312,11 @@ REPORT = """
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
 <section class="card report-page" id="reportCard" aria-labelledby="reportHeading" hidden>
-<div class="card-head"><h2 id="reportHeading">PDF report</h2><p>Your inputs, assumptions, results, yearly values, data sources and limits.</p></div>
+<div class="card-head"><h2 id="reportHeading">PDF report</h2><p>A preview of your PDF: the result first, then your inputs, assumptions, yearly values, data sources and limits. Save it when you are ready.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
+<div class="actions report-actions-top">
+<button class="btn btn-primary" type="button" id="savePdfTop">Save PDF</button>
+</div>
 <div class="report-preview" id="reportBody" tabindex="0"></div>
 <div class="actions">
 <button class="btn btn-primary" type="button" id="savePdf">Save PDF</button>

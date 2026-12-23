@@ -17,7 +17,7 @@ export class ReportPage extends PublicPage {
     this.byId("reportCard").hidden = false;
     this.byId("reportBody").innerHTML = ResultViews.reportPreview(this.#run);
     this.session.store({ reportViewed: true });
-    this.byId("savePdf").addEventListener("click", () => this.#savePdf());
+    for (const id of ["savePdfTop", "savePdf"]) this.byId(id)?.addEventListener("click", () => this.#savePdf());
     this.byId("doneReport").addEventListener("click", () => this.go(this.session.load().surveyDone ? "results.html" : "survey.html"));
   }
 

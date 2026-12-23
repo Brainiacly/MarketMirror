@@ -164,3 +164,13 @@
 .source-files li { display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: baseline; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-grey); }
 .source-files .fingerprint { color: var(--muted); font-size: .85rem; font-variant-numeric: tabular-nums; }
 @media (min-width: 900px) { .series-meta { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
+
+/* Results first screen: the answer, its forecast note and the next steps together; other actions grouped by purpose. */
+.forecast-note { font-weight: 650; }
+.rounding-note { font-size: .85rem; }
+.quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
+.action-groups { display: grid; gap: 8px; }
+.action-groups .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.group-label { font-weight: 700; min-width: 9rem; }
+.easy-dialog { width: min(44rem, 94vw); max-height: 90dvh; }
+.easy-dialog .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
