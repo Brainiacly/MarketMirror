@@ -39,7 +39,7 @@ export class AssumptionsPage extends PublicPage {
   /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
   #enhanceControls() {
     try {
-      Controls.choices(this.#primary.term, (o) => o.value);
+      Controls.choices(this.#primary.term, (o) => `${o.value} yr`);
       Controls.choices(this.#primary.loan, (o) => ({ conventional: "Conv." })[o.value] || o.textContent);
       Controls.choices(this.#fields.price_tier);
       const slide = { rate_override: [0, 15, 0.05], closing: [0, 10, 0.1], tax: [0, 5, 0.05], maintenance: [0, 5, 0.1], selling: [0, 12, 0.1] };
@@ -83,6 +83,12 @@ export class AssumptionsPage extends PublicPage {
     try {
       const data = await this.api.request("/api/data");
       fill(this.#primary.year, InputRules.years(data), String);
+      const terms = Array.isArray(data.loan_terms) ? data.loan_terms.map(Number).filter((t) => Number.isInteger(t) && t >= 5 && t <= 50) : [];
+      if (terms.length) {
+        const keep = this.#primary.term.value;
+        fill(this.#primary.term, terms.map(String), (v) => `${v}-year fixed`);
+        this.#primary.term.value = terms.includes(Number(keep)) ? keep : String(terms.includes(30) ? 30 : terms[terms.length - 1]);
+      }
       const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
       this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(from)} to ${Format.monthName(to)}. `
         + "Earlier months are estimated from the trend of the data and later months are forecast. The further a month is from the data, the less reliable it is.";
@@ -93,7 +99,7 @@ export class AssumptionsPage extends PublicPage {
     }
     fill(this.#primary.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
     const inputs = { ...this.#draft.inputs, ...this.#typed() };
-    for (const name of ["year", "years"]) {
+    for (const name of ["year", "years", "term"]) {
       const field = this.#primary[name];
       if ([...(field.options || [{ value: inputs[name] }])].some((o) => o.value === String(inputs[name]))) field.value = inputs[name];
     }
