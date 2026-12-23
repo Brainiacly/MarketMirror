@@ -78,40 +78,116 @@ export class StatusPage extends PublicPage {
     return text;
   }
 
-  static svg(kind, chart, width = 520, height = 200) {
-    const h = chart.history, f = chart.forecast;
-    if (!h.length) return '<p class="note">The server answered, but it has no published values for this series.</p>';
-    const points = [...h.map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...f.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+  /* Each chart reads without pointing at it: a title, dates along the bottom, numbered values and units along the side, and a key below. */
+  static UNITS = Object.freeze({ money: "US dollars", rate: "Percent a year", return: "Percent per month" });
+  static GEOMETRY = Object.freeze({ width: 560, height: 230, left: 64, right: 12, top: 22, bottom: 30 });
+
+  static points(chart) {
+    return [...(chart.history || []).map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...(chart.forecast || []).map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+  }
+
+  /** About four round values spanning lo to hi, for the side scale. */
+  static ticks(lo, hi, count = 4) {
+    const span = hi - lo || Math.abs(hi) || 1;
+    const raw = span / count, power = Math.pow(10, Math.floor(Math.log10(raw)));
+    const step = [1, 2, 2.5, 5, 10].map((m) => m * power).find((m) => m >= raw) || 10 * power;
+    const out = [];
+    for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Number(v.toPrecision(12)));
+    return out;
+  }
+
+  /** A side-scale label with just enough decimals that neighbouring ticks never read the same (step is the gap between ticks). */
+  static axisValue(kind, v, step = 0) {
+    const places = (unit) => (step && step < unit ? Math.min(2, Math.ceil(-Math.log10(step / unit) - 1e-9)) : 0);
+    if (kind === "money") {
+      if (Math.abs(v) >= 1e6) return `$${(v / 1e6).toFixed(places(1e6))}M`;
+      if (Math.abs(v) >= 1e3) return `$${(v / 1e3).toFixed(places(1e3))}K`;
+      return `$${Math.round(v)}`;
+    }
+    if (kind === "rate") return `${v.toFixed(Math.max(1, places(1)))}%`;
+    return `${(v * 100).toFixed(Math.max(1, places(0.01)))}%`;
+  }
+
+  /** January of every year, or of every second or fifth year, so no more than six dates sit along the bottom. */
+  static yearTicks(points) {
+    const jans = points.map((p, i) => ({ i, y: Number(String(p.m).slice(0, 4)), jan: String(p.m).endsWith("-01") })).filter((p) => p.jan);
+    if (!jans.length) return [];
+    const every = [1, 2, 5, 10, 20].find((k) => Math.ceil(jans.length / k) <= 6) || 25;
+    return jans.filter((p) => p.y % every === 0 || every === 1);
+  }
+
+  static svg(kind, chart) {
+    const points = StatusPage.points(chart);
+    if (!points.length) return '<p class="note">The server answered, but it has no published values for this series.</p>';
+    const { width, height, left, right, top, bottom } = StatusPage.GEOMETRY;
     const all = points.flatMap((p) => [p.v, p.lo, p.hi]).filter(Number.isFinite);
     let lo = Math.min(...all), hi = Math.max(...all);
     if (kind === "return") { lo = Math.min(lo, -0.01); hi = Math.max(hi, 0.01); }
-    const pad = { l: 8, r: 8, t: 10, b: 22 }, W = width - pad.l - pad.r, H = height - pad.t - pad.b;
-    const X = (i) => pad.l + (i / Math.max(1, points.length - 1)) * W;
-    const Y = (v) => pad.t + H - ((v - lo) / (hi - lo || 1)) * H;
+    const ticks = StatusPage.ticks(lo, hi);
+    lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks.at(-1));
+    const W = width - left - right, H = height - top - bottom;
+    const X = (i) => left + (i / Math.max(1, points.length - 1)) * W;
+    const Y = (v) => top + H - ((v - lo) / (hi - lo || 1)) * H;
     const path = (rows, key) => rows.map((p, i) => `${i ? "L" : "M"}${X(p.i).toFixed(1)},${Y(p[key]).toFixed(1)}`).join("");
     const indexed = points.map((p, i) => ({ ...p, i }));
     const past = indexed.filter((p) => !p.f), future = indexed.filter((p) => p.f);
     const band = future.filter((p) => Number.isFinite(p.lo) && Number.isFinite(p.hi));
     const area = band.length ? `M${band.map((p) => `${X(p.i).toFixed(1)},${Y(p.hi).toFixed(1)}`).join("L")}L${band.slice().reverse().map((p) => `${X(p.i).toFixed(1)},${Y(p.lo).toFixed(1)}`).join("L")}Z` : "";
     const join = future.length ? [past.at(-1), ...future] : [];
-    const bars = kind === "return" ? past.map((p) => `<rect x="${(X(p.i) - W / points.length / 2).toFixed(1)}" y="${Math.min(Y(p.v), Y(0)).toFixed(1)}" width="${Math.max(1, W / points.length - 1).toFixed(1)}" height="${Math.abs(Y(p.v) - Y(0)).toFixed(1)}" class="${p.v >= 0 ? "up" : "down"}"/>`).join("") : "";
-    const zero = kind === "return" ? `<line x1="${pad.l}" x2="${pad.l + W}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/>` : "";
-    const today = future.length ? `<line x1="${X(past.at(-1).i)}" x2="${X(past.at(-1).i)}" y1="${pad.t}" y2="${pad.t + H}" class="today"/><text x="${X(past.at(-1).i) + 4}" y="${pad.t + 10}" class="tag">forecast →</text>` : "";
-    return `<svg viewBox="0 0 ${width} ${height}" width="100%" height="${height}" preserveAspectRatio="none" data-count="${points.length}">`
+    const barW = Math.max(1, W / points.length - 1);
+    const bars = kind === "return" ? past.map((p) => `<rect x="${(X(p.i) - barW / 2).toFixed(1)}" y="${Math.min(Y(p.v), Y(0)).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(Y(p.v) - Y(0)).toFixed(1)}" class="${p.v >= 0 ? "up" : "down"}"/>`).join("") : "";
+    const grid = ticks.map((v) => `<line x1="${left}" x2="${left + W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="grid"/><text x="${left - 6}" y="${(Y(v) + 4).toFixed(1)}" class="tick y">${Html.escape(StatusPage.axisValue(kind, v, ticks[1] - ticks[0]))}</text>`).join("");
+    const years = StatusPage.yearTicks(points).map((t) => `<line x1="${X(t.i).toFixed(1)}" x2="${X(t.i).toFixed(1)}" y1="${top + H}" y2="${top + H + 4}" class="axis"/><text x="${X(t.i).toFixed(1)}" y="${height - 10}" class="tick x">${t.y}</text>`).join("");
+    const zero = kind === "return" ? `<line x1="${left}" x2="${left + W}" y1="${Y(0)}" y2="${Y(0)}" class="zero"/>` : "";
+    const today = future.length ? `<line x1="${X(past.at(-1).i)}" x2="${X(past.at(-1).i)}" y1="${top}" y2="${top + H}" class="today"/><text x="${X(past.at(-1).i) + 4}" y="${top + 10}" class="tag">forecast →</text>` : "";
+    const est = past.filter((p) => p.e);
+    const shade = est.length ? (() => {
+      const a = X(est[0].i), b = X(est.at(-1).i + 1 < points.length ? est.at(-1).i + 1 : est.at(-1).i);
+      return `<rect x="${a.toFixed(1)}" y="${top}" width="${Math.max(2, b - a).toFixed(1)}" height="${H}" class="estimated-range"/><text x="${(a + 4).toFixed(1)}" y="${top + 10}" class="tag">estimated</text>`;
+    })() : "";
+    return `<svg viewBox="0 0 ${width} ${height}" width="100%" preserveAspectRatio="xMidYMid meet" data-count="${points.length}" tabindex="0" focusable="true">`
+      + `<text x="${left}" y="12" class="unit">${Html.escape(StatusPage.UNITS[kind] || "")}</text>`
+      + grid + `<line x1="${left}" x2="${left}" y1="${top}" y2="${top + H}" class="axis"/><line x1="${left}" x2="${left + W}" y1="${top + H}" y2="${top + H}" class="axis"/>`
       + `<defs><linearGradient id="g-${chart.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`
-      + zero + bars + (area ? `<path d="${area}" class="band"/>` : "")
-      + (kind === "return" ? "" : `<path d="${path(past, "v")}L${X(past.at(-1).i)},${pad.t + H}L${X(0)},${pad.t + H}Z" fill="url(#g-${chart.key})"/><path d="${path(past, "v")}" class="line"/>`)
-      + (join.length ? `<path d="${path(join, "v")}" class="line forecast"/>` : "") + today
-      + (() => {
-        // Shade the stretch of estimated months and label it, the same way as the results charts.
-        const est = past.filter((p) => p.e);
-        if (!est.length) return "";
-        const a = X(est[0].i), b = X(est.at(-1).i + 1 < points.length ? est.at(-1).i + 1 : est.at(-1).i);
-        return `<rect x="${a.toFixed(1)}" y="${pad.t}" width="${Math.max(2, b - a).toFixed(1)}" height="${H}" class="estimated-range"/><text x="${(a + 4).toFixed(1)}" y="${pad.t + 10}" class="tag">estimated</text>`;
-      })()
-      + `<text x="${pad.l}" y="${height - 6}" class="tag">${Html.escape(Format.monthName(points[0].m))}</text>`
-      + `<text x="${pad.l + W}" y="${height - 6}" class="tag end">${Html.escape(Format.monthName(points.at(-1).m))}</text>`
-      + `<line class="cursor" x1="0" x2="0" y1="${pad.t}" y2="${pad.t + H}" hidden/></svg>`;
+      + zero + bars + shade + (area ? `<path d="${area}" class="band"/>` : "")
+      + (kind === "return" ? "" : `<path d="${path(past, "v")}L${X(past.at(-1).i)},${top + H}L${X(0)},${top + H}Z" fill="url(#g-${chart.key})"/><path d="${path(past, "v")}" class="line"/>`)
+      + (join.length ? `<path d="${path(join, "v")}" class="line forecast"/>` : "") + today + years
+      + `<line class="cursor" x1="0" x2="0" y1="${top}" y2="${top + H}" hidden/><circle class="dot" r="4" cx="0" cy="0" hidden/></svg>`;
+  }
+
+  /** The key under each chart: only the marks that chart uses. */
+  static legend(kind, chart) {
+    const points = StatusPage.points(chart);
+    const items = [];
+    if (kind === "return") items.push(["up", "Month with a gain"], ["down", "Month with a loss"]);
+    else items.push(["line", "Published data"]);
+    if (points.some((p) => p.e)) items.push(["estimated", "Estimated months (filled in, not published)"]);
+    if (points.some((p) => p.f)) items.push(["forecast", "Forecast"]);
+    if (points.some((p) => p.f && Number.isFinite(p.lo))) items.push(["band", "Likely forecast range"]);
+    return items.length ? `<ul class="chart-key" aria-label="Chart key">${items.map(([k, t]) => `<li><span class="key-mark ${k}" aria-hidden="true"></span><span class="key-text">${Html.escape(t)}</span></li>`).join("")}</ul>` : "";
+  }
+
+  /** The same values as a table: the end of each year (the year's total for stock returns), forecasts with their likely range. */
+  static table(kind, chart, name) {
+    const points = StatusPage.points(chart);
+    if (!points.length) return "";
+    const years = new Map();
+    for (const p of points) {
+      const y = String(p.m).slice(0, 4);
+      const row = years.get(y) || { y, months: [], f: false, e: false };
+      row.months.push(p); row.f = row.f || p.f; row.e = row.e || p.e;
+      years.set(y, row);
+    }
+    const rows = [...years.values()].map((r) => {
+      const last = r.months.at(-1);
+      const value = kind === "return" ? StatusPage.value("return", r.months.reduce((acc, p) => acc * (1 + p.v), 1) - 1) : StatusPage.value(kind, last.v);
+      const type = r.f ? (r.months.every((p) => p.f) ? "Forecast" : "Published and forecast") : r.e ? "Includes estimated months" : "Published";
+      const range = last.f && Number.isFinite(last.lo) ? `${StatusPage.value(kind, last.lo)} to ${StatusPage.value(kind, last.hi)}` : "—";
+      return `<tr><th scope="row">${Html.escape(r.y)}</th><td>${Html.escape(Format.monthName(last.m))}</td><td class="num">${Html.escape(value)}</td><td>${Html.escape(type)}</td><td class="num">${Html.escape(range)}</td></tr>`;
+    }).join("");
+    const what = kind === "return" ? "Total return for the year" : "Value at the last month shown";
+    return `<details class="chart-values"><summary>Values by year</summary><div class="table-wrap" tabindex="0" role="region" aria-label="${Html.escape(name)} values by year">`
+      + `<table><caption>${Html.escape(name)}: ${what}</caption><thead><tr><th scope="col">Year</th><th scope="col">Month</th><th scope="col" class="num">Value</th><th scope="col">Type</th><th scope="col" class="num">Likely range</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
   }
 
   #light(key, state, detail) {
@@ -121,22 +197,39 @@ export class StatusPage extends PublicPage {
     item.querySelector(".light-detail").textContent = detail;
   }
 
+  /* Read a month by pointing, tapping, or with the keyboard: focus the chart, then the left and right arrow keys, Home and End. */
   #bindChart(element, kind, chart) {
     const svg = element.querySelector("svg"); if (!svg) return;
-    const points = [...chart.history.map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...chart.forecast.map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+    const points = StatusPage.points(chart);
+    const { width, left, right } = StatusPage.GEOMETRY;
+    const W = width - left - right;
     const readout = this.byId(`${element.id}Readout`), cursor = svg.querySelector(".cursor");
-    const show = (clientX) => {
-      const box = svg.getBoundingClientRect();
-      const i = Math.max(0, Math.min(points.length - 1, Math.round(((clientX - box.left) / box.width) * (points.length - 1))));
-      const p = points[i];
-      const x = 8 + (i / Math.max(1, points.length - 1)) * (520 - 16);
+    let at = points.length - 1;
+    const show = (i) => {
+      at = Math.max(0, Math.min(points.length - 1, i));
+      const p = points[at];
+      const x = left + (at / Math.max(1, points.length - 1)) * W;
       cursor.setAttribute("x1", x); cursor.setAttribute("x2", x); cursor.removeAttribute("hidden");
       readout.textContent = `${Format.monthName(p.m)}: ${StatusPage.value(kind, p.v)} ${p.f ? `(forecast${Number.isFinite(p.lo) ? `, likely ${StatusPage.value(kind, p.lo)} to ${StatusPage.value(kind, p.hi)}` : ""})` : p.e ? "(estimated: filled in, not published)" : "(published data)"}`;
     };
-    svg.addEventListener("pointermove", (e) => show(e.clientX));
-    svg.addEventListener("pointerdown", (e) => show(e.clientX));
-    svg.addEventListener("pointerleave", () => cursor.setAttribute("hidden", ""));
+    const fromPointer = (clientX) => {
+      const box = svg.getBoundingClientRect();
+      const scale = box.width / width;
+      show(Math.round((((clientX - box.left) / scale) - left) / W * (points.length - 1)));
+    };
+    svg.setAttribute("aria-label", `${element.getAttribute("aria-label") || "Chart"}. Use the left and right arrow keys to read each month, Home and End for the first and last.`);
+    svg.addEventListener("pointermove", (e) => fromPointer(e.clientX));
+    svg.addEventListener("pointerdown", (e) => fromPointer(e.clientX));
+    svg.addEventListener("focus", () => show(at));
+    svg.addEventListener("keydown", (e) => {
+      const step = e.shiftKey ? 12 : 1;
+      const next = { ArrowLeft: at - step, ArrowRight: at + step, Home: 0, End: points.length - 1 }[e.key];
+      if (next === undefined) return;
+      e.preventDefault();
+      show(next);
+    });
   }
+
 
   #freshness(sources) {
     return sources.map((s) => {
@@ -236,7 +329,8 @@ export class StatusPage extends PublicPage {
       const element = this.byId(c.id);
       element.dataset.kind = c.kind;
       // Say why a chart is missing: unreachable is not the same as having no data.
-      element.innerHTML = data.older ? "" : StatusPage.svg(c.kind, chart);
+      const name = element.getAttribute("aria-label") || c.key;
+      element.innerHTML = data.older ? "" : StatusPage.svg(c.kind, chart) + StatusPage.legend(c.kind, chart) + StatusPage.table(c.kind, chart, name);
       this.byId(`${c.id}Takeaway`).textContent = data.older
         ? "This chart could not be shown: the server's chart data did not reach this page (the request was blocked or failed). The data itself is current; see How current the data is below."
         : StatusPage.takeaway(c.kind, chart);

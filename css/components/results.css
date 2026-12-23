@@ -263,7 +263,20 @@
 .run-box-empty { border-style: dashed; color: var(--muted); }
 .run-vs { align-self: center; font-size: 1.5rem; font-weight: 800; color: var(--blue); }
 .runs-detail-heading { margin: 18px 0 8px; }
-@media (max-width: 760px) { .run-versus { grid-template-columns: minmax(0, 1fr); } .run-vs { justify-self: center; } }
+.pair-views { margin: 18px 0 8px; display: grid; gap: 8px; }
+.pair-views-heading { margin: 0; }
+.pair-views > .note { margin: 0; }
+.run-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: stretch; }
+.run-pair[hidden] { display: none; }
+.run-pair-col { min-width: 0; padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); display: grid; gap: 8px; align-content: start; }
+.run-pair-col > h3 { margin: 0; font-size: 1.15rem; }
+.run-pair-col h4 { margin: 6px 0 0; font-size: 1rem; }
+.run-pair-col .plain-part p { margin: 4px 0 0; }
+.run-pair-col .pair-chart svg { width: 100%; height: auto; display: block; }
+.run-pair-col .picture-grid { grid-template-columns: minmax(0, 1fr); }
+.run-pair-col .report-preview { max-height: 70vh; overflow: auto; }
+.run-pair-empty { border-style: dashed; color: var(--muted); }
+@media (max-width: 760px) { .run-versus, .run-pair { grid-template-columns: minmax(0, 1fr); } .run-vs { justify-self: center; } }
 
 /* Each chart's own Lower, Middle and Upper chips: small, beside the chart type buttons. */
 .chart-levels { margin: 0 0 8px; }

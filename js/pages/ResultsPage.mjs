@@ -117,6 +117,27 @@ export class ResultsPage extends PublicPage {
       if (this.#rows !== rows) { this.#rows = rows; if (this.#run) this.#renderTab(); }
     }
   }
+  /** A view tab chosen by the visitor. Graphs and Monthly breakdown live in the card further down, so bring it into view;
+   *  coming from In plain words, start on the main Overview graph. */
+  #openView(name) {
+    const from = this.#view;
+    if (name !== "plain" && from === "plain" && this.#tab !== "overview") {
+      this.#tab = "overview";
+      if (this.#run) this.#renderTab();
+    }
+    this.#showView(name);
+    if (name === "plain") return;
+    const details = this.byId("details");
+    if (!details || details.hidden) return;
+    const still = this.window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+    details.scrollIntoView?.({ behavior: still ? "auto" : "smooth", block: "start" });
+    const heading = this.byId("detailsHeading");
+    if (heading) {
+      if (!heading.hasAttribute?.("tabindex")) heading.setAttribute("tabindex", "-1");
+      heading.focus?.({ preventScroll: true });
+    }
+  }
+
   #history = null;
   #tab = "overview";
   #rows = "year";
@@ -699,7 +720,7 @@ export class ResultsPage extends PublicPage {
     const dialog = this.byId("easyDialog");
     this.byId("easyReport")?.addEventListener("click", () => { if (dialog) Dialog.open(dialog); });
     this.byId("easyClose")?.addEventListener("click", () => { if (dialog) Dialog.close(dialog); this.byId("easyReport")?.focus?.(); });
-    for (const key of ["plain", "graphs", "monthly"]) this.byId(`view-${key}`)?.addEventListener("click", () => this.#showView(key));
+    for (const key of ["plain", "graphs", "monthly"]) this.byId(`view-${key}`)?.addEventListener("click", () => this.#openView(key));
     for (const [id, target, why] of [["jumpSaved", "savedRuns", "Saved runs appear here after your first run."]]) {
       this.byId(id)?.addEventListener("click", (event) => {
         const box = this.byId(target);

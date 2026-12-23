@@ -324,6 +324,41 @@ test("Side by side shows Run 1 vs. Run 2 and explains an empty second slot", () 
   assert.equal(SideBySidePage.pair([1, 2, 3]).length, 2);
 });
 
+test("Side by side has one view row that switches both runs together", async () => {
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../runs.html", import.meta.url), "utf8");
+  const tabs = [...page.matchAll(/role="tab" id="pair-tab-(\w+)" aria-controls="(\w+)"/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(tabs, SideBySidePage.VIEWS.map((v) => [v.key, v.panel]));
+  for (const view of SideBySidePage.VIEWS) assert.match(page, new RegExp(`id="${view.panel}" role="tabpanel"`));
+  const run = (n, buy, rent) => ({ ...PrototypeApi.emptyResult(PrototypeApi.defaultBody()), number: n, summary: `Run ${n} summary`,
+    plain_story: [{ title: "The short answer", text: `Buying ended ahead in run ${n}.` }],
+    monthly: [{ month: "2020-01", buy: buy - 10, rent: rent - 10, month_data_type: "Historical" }, { month: "2020-02", buy, rent, month_data_type: "Forecast" }],
+    yearly: [{ year: 1, month: "2020-02", buy, rent, label: "Forecast" }] });
+  const runs = [run(1, 500000, 400000), run(2, 300000, 350000)];
+  const plain = SideBySidePage.pairView("plain", runs);
+  assert.match(plain, /Run 1[\s\S]*Buying ended ahead in run 1[\s\S]*Run 2[\s\S]*Buying ended ahead in run 2/);
+  const graphs = SideBySidePage.pairView("graphs", runs);
+  assert.equal((graphs.match(/<svg viewBox/g) || []).length >= 2, true);
+  assert.match(graphs, /Run 1: value of each path/);
+  assert.match(graphs, /Run 2: value of each path by year/);
+  assert.match(graphs, /Forecast \(dashed/);
+  const report = SideBySidePage.pairView("report", runs);
+  assert.equal((report.match(/Market Mirror comparison report/g) || []).length, 2);
+  const lonely = SideBySidePage.pairView("plain", runs.slice(0, 1));
+  assert.match(lonely, /run-pair-empty[\s\S]*Not saved yet/);
+  const old = SideBySidePage.plain({ summary: "Renting ended ahead." });
+  assert.match(old, /Renting ended ahead\.[\s\S]*Run the comparison again/);
+});
+
+test("two monthly breakdowns on one page get their own heading ids", () => {
+  const p = { average_owner_cost: 1, average_rent_cost: 1, first_owner_cost: 1, last_owner_cost: 1, first_rent_cost: 1, last_rent_cost: 1,
+    average_owner_invested: 1, average_renter_invested: 1, buyer_start: 1, buyer_added: 1, buyer_growth: 1, renter_start: 1, renter_added: 1, renter_growth: 1 };
+  assert.match(ResultViews.picture({ monthly_picture: p }), /id="pictureHeading"/);
+  const second = ResultViews.picture({ monthly_picture: p }, "pairPicture2");
+  assert.match(second, /aria-labelledby="pairPicture2"><h3 id="pairPicture2"/);
+  assert.ok(!second.includes('id="pictureHeading"'));
+});
+
 test("Results shows one combined notice, not the site-wide educational notice as well", async () => {
   const { readFileSync } = await import("node:fs");
   const page = readFileSync(new URL("../results.html", import.meta.url), "utf8");

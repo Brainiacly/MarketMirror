@@ -300,6 +300,15 @@ RUNS = """
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <div class="run-versus" id="runVersus"></div>
 <p class="note" id="runsNote"></p>
+<div class="pair-views">
+<h3 class="pair-views-heading" id="pairHeading">See both runs as</h3>
+<div class="segmented view-tabs" role="tablist" aria-labelledby="pairHeading" id="pairTabs"><button type="button" role="tab" id="pair-tab-plain" aria-controls="pairPlain" aria-selected="true">In plain words</button><button type="button" role="tab" id="pair-tab-graphs" aria-controls="pairGraphs" aria-selected="false" tabindex="-1">Graphs and tables</button><button type="button" role="tab" id="pair-tab-monthly" aria-controls="pairMonthly" aria-selected="false" tabindex="-1">Monthly breakdown</button><button type="button" role="tab" id="pair-tab-report" aria-controls="pairReport" aria-selected="false" tabindex="-1">Report</button></div>
+<p class="note">One choice switches Run 1 and Run 2 together.</p>
+<div class="run-pair" id="pairPlain" role="tabpanel" aria-labelledby="pair-tab-plain"></div>
+<div class="run-pair" id="pairGraphs" role="tabpanel" aria-labelledby="pair-tab-graphs" hidden></div>
+<div class="run-pair" id="pairMonthly" role="tabpanel" aria-labelledby="pair-tab-monthly" hidden></div>
+<div class="run-pair" id="pairReport" role="tabpanel" aria-labelledby="pair-tab-report" hidden></div>
+</div>
 <h3 class="runs-detail-heading">Every detail, side by side</h3>
 <div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
 <div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>
@@ -353,6 +362,26 @@ LEARN = """
 </section>
 <details class="card demo" id="demo">
 <summary><span class="qcoin" aria-hidden="true"><svg viewBox="0 0 40 40" width="34" height="34" focusable="false"><circle cx="20" cy="20" r="18" fill="#f2b705" stroke="#b7791f" stroke-width="2"/><circle cx="20" cy="20" r="14" fill="none" stroke="#fff3c4" stroke-width="1.5"/><text x="20" y="27" text-anchor="middle" font-size="20" font-weight="800" font-family="system-ui, sans-serif" fill="#17344d">?</text></svg></span><span class="demo-title">See it in action</span> <span class="demo-sub">One question, two time periods, two different answers.</span></summary>
+<div class="demo-body">
+<figure class="demo-visual" aria-labelledby="demoVisualCaption">
+<svg viewBox="0 0 460 260" role="img" aria-labelledby="demoVisualTitle demoVisualDesc" focusable="false">
+<title id="demoVisualTitle">Where the $50,000 goes</title>
+<desc id="demoVisualDesc">The same $50,000 flows into two paths. Buying a home: about $392,000 from 2005 to 2025, and about $618,000 forecast for 2026 to 2036. Renting and investing: about $451,000 from 2005 to 2025, and about $588,000 forecast for 2026 to 2036.</desc>
+<defs><marker id="demoArrowBuy" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="dv-head buy"/></marker><marker id="demoArrowRent" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" class="dv-head rent"/></marker></defs>
+<g class="dv-start"><circle cx="58" cy="130" r="46"/><text x="58" y="126" class="dv-big">$50,000</text><text x="58" y="144" class="dv-small">same cash</text></g>
+<path d="M104,116 C140,84 150,62 184,62" class="dv-flow buy" marker-end="url(#demoArrowBuy)"/>
+<path d="M104,144 C140,176 150,198 184,198" class="dv-flow rent" marker-end="url(#demoArrowRent)"/>
+<g class="dv-path buy"><rect x="190" y="20" width="262" height="84" rx="12"/>
+<path d="M206,58 L220,46 L234,58 M210,56 V72 H230 V56" class="dv-icon"/>
+<text x="246" y="44" class="dv-label">Buy a home</text>
+<text x="246" y="66" class="dv-value">2005–2025: $392K</text><text x="246" y="86" class="dv-value win">2026–2036: $618K ★</text></g>
+<g class="dv-path rent"><rect x="190" y="156" width="262" height="84" rx="12"/>
+<path d="M206,212 V200 M214,212 V192 M222,212 V196 M230,212 V186 M202,212 H234" class="dv-icon"/>
+<text x="246" y="180" class="dv-label">Rent and invest</text>
+<text x="246" y="202" class="dv-value win">2005–2025: $451K ★</text><text x="246" y="222" class="dv-value">2026–2036: $588K</text></g>
+</svg>
+<figcaption id="demoVisualCaption">★ marks the path that ended ahead in each period. Example numbers only.</figcaption>
+</figure>
 <div class="demo-story">
 <p>A couple has $50,000 and one question: should they buy a home or rent and invest the money?</p>
 <ul class="plain">
@@ -360,6 +389,7 @@ LEARN = """
 <li><strong>Looking ahead, 2026 to 2036 (forecast):</strong> buying could end near $618,000 and investing near $588,000, so buying could do about 5% better.</li>
 </ul>
 <p>Same money, same question, different answers depending on the years. That is what Market Mirror lets you see before you decide.</p>
+</div>
 </div>
 <p class="note">These numbers are made up to show how results read. A real comparison uses market data for your city and years, so its numbers will differ. <a href="compare.html">Try your own comparison</a>.</p>
 </details>

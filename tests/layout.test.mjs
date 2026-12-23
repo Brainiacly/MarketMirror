@@ -99,3 +99,39 @@ test("signed in as admin, the public header corner shows Admin site and Sign out
   assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test"));
   assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store, "https://s.test"), null);
 });
+
+
+test("Status charts read without hovering: units, numbered side scale, years along the bottom, a key, a values table and arrow keys", async () => {
+  const { StatusPage } = await import("../js/pages/StatusPage.mjs");
+  const months = Array.from({ length: 48 }, (_, i) => `${2020 + Math.floor(i / 12)}-${String(i % 12 + 1).padStart(2, "0")}`);
+  const chart = { key: "home", history: months.map((m, i) => [m, 500000 + i * 3000, i < 3 ? "estimated" : null]), forecast: [["2024-01", 650000, 600000, 700000], ["2024-02", 655000, 601000, 709000]] };
+  const svg = StatusPage.svg("money", chart);
+  assert.match(svg, /class="unit">US dollars</);
+  assert.match(svg, /class="tick y">\$\d+K</);
+  assert.match(svg, /class="tick x">2020</);
+  assert.match(svg, /tabindex="0"/);
+  const key = StatusPage.legend("money", chart);
+  for (const text of ["Published data", "Estimated months", "Forecast", "Likely forecast range"]) assert.ok(key.includes(text), text);
+  const table = StatusPage.table("money", chart, "Home values");
+  assert.match(table, /<summary>Values by year<\/summary>/);
+  assert.match(table, /<th scope="row">2024<\/th>.*Forecast.*\$601,000 to \$709,000/s);
+  assert.deepEqual(StatusPage.ticks(0, 100), [0, 25, 50, 75, 100]);
+  const rent = StatusPage.ticks(2500, 4000);
+  const labels = rent.map((v) => StatusPage.axisValue("money", v, rent[1] - rent[0]));
+  assert.equal(new Set(labels).size, labels.length, labels.join(" "));
+  const page = readFileSync(new URL("../status.html", import.meta.url), "utf8");
+  assert.ok(!/class="spark"[^>]*role="img"/.test(page), "the charts are not hidden inside a picture role");
+});
+
+test("the four Status model cards share one size on wide screens and stack naturally on phones", () => {
+  const css = readFileSync(new URL("../css/pages/status.css", import.meta.url), "utf8");
+  assert.match(css, /\.model-grid \{[^}]*grid-auto-rows: 1fr/);
+  assert.match(css, /\.model-grid \.board-panel \{[^}]*height: 100%/);
+  assert.match(css, /@media \(max-width: 520px\) \{ \.model-grid \{[^}]*grid-auto-rows: auto/);
+});
+
+test("choosing Graphs or Monthly breakdown on Results brings the graph card into view", () => {
+  const source = readFileSync(new URL("../js/pages/ResultsPage.mjs", import.meta.url), "utf8");
+  assert.match(source, /#openView\(name\)[\s\S]*prefers-reduced-motion[\s\S]*scrollIntoView/);
+  assert.match(source, /view-\$\{key\}`\)\?\.addEventListener\("click", \(\) => this\.#openView\(key\)\)/);
+});

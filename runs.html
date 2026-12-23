@@ -42,6 +42,15 @@
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <div class="run-versus" id="runVersus"></div>
 <p class="note" id="runsNote"></p>
+<div class="pair-views">
+<h3 class="pair-views-heading" id="pairHeading">See both runs as</h3>
+<div class="segmented view-tabs" role="tablist" aria-labelledby="pairHeading" id="pairTabs"><button type="button" role="tab" id="pair-tab-plain" aria-controls="pairPlain" aria-selected="true">In plain words</button><button type="button" role="tab" id="pair-tab-graphs" aria-controls="pairGraphs" aria-selected="false" tabindex="-1">Graphs and tables</button><button type="button" role="tab" id="pair-tab-monthly" aria-controls="pairMonthly" aria-selected="false" tabindex="-1">Monthly breakdown</button><button type="button" role="tab" id="pair-tab-report" aria-controls="pairReport" aria-selected="false" tabindex="-1">Report</button></div>
+<p class="note">One choice switches Run 1 and Run 2 together.</p>
+<div class="run-pair" id="pairPlain" role="tabpanel" aria-labelledby="pair-tab-plain"></div>
+<div class="run-pair" id="pairGraphs" role="tabpanel" aria-labelledby="pair-tab-graphs" hidden></div>
+<div class="run-pair" id="pairMonthly" role="tabpanel" aria-labelledby="pair-tab-monthly" hidden></div>
+<div class="run-pair" id="pairReport" role="tabpanel" aria-labelledby="pair-tab-report" hidden></div>
+</div>
 <h3 class="runs-detail-heading">Every detail, side by side</h3>
 <div id="runsTable" class="table-wrap" tabindex="0" role="region" aria-label="Runs side by side"></div>
 <div class="actions"><a class="btn btn-primary" href="results.html">Back to results</a></div>

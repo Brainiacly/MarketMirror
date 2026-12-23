@@ -129,9 +129,10 @@ export class ResultViews {
   }
 
   /** The monthly picture: what each path cost per month, what was invested, and money put in versus growth. */
-  static picture(result) {
+  static picture(result, headingId = "pictureHeading") {
     const p = result.monthly_picture;
     if (!p) return "";
+    const hid = Html.escape(headingId);
     const m = Format.money;
     const yearly = p.budget_growth === null || p.budget_growth === undefined ? "increasing with inflation" : p.budget_growth === 0 ? "fixed" : `increasing ${p.budget_growth}% a year`;
     const lead = p.budget
@@ -146,7 +147,7 @@ export class ResultViews {
         + `<span class="ms-start" style="width:${pct(start)}"></span><span class="ms-added" style="width:${pct(added)}"></span><span class="ms-growth" style="width:${pct(growth)}"></span></div>`
         + `<p class="note">Starting ${m(start)} · Added ${m(added)} · Growth ${m(growth)}</p>`;
     };
-    return `<section class="picture" aria-labelledby="pictureHeading"><h3 id="pictureHeading">Monthly breakdown <button type="button" class="icon-btn" data-term="monthly-breakdown" aria-label="About the monthly breakdown">i</button></h3><p class="note">${Html.escape(lead + short)}</p>`
+    return `<section class="picture" aria-labelledby="${hid}"><h3 id="${hid}">Monthly breakdown <button type="button" class="icon-btn" data-term="monthly-breakdown" aria-label="About the monthly breakdown">i</button></h3><p class="note">${Html.escape(lead + short)}</p>`
       + '<div class="picture-grid">'
       + `<div class="pic buy"><span class="label">Buying</span><span class="row"><span>Average housing cost</span><strong>${m(p.average_owner_cost)}/mo</strong></span>`
       + `<span class="row"><span>First → final month</span><strong>${m(p.first_owner_cost)} → ${m(p.last_owner_cost)}</strong></span>`

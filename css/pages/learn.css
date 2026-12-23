@@ -113,7 +113,30 @@
 .demo summary { display: grid; gap: 2px; cursor: pointer; }
 .demo-title { font-size: 1.35rem; font-weight: 800; color: var(--text); }
 .demo-sub { color: var(--muted); }
-.demo-story { margin: 12px 0 6px; display: grid; gap: 8px; }
+.demo summary { padding-bottom: 2px; }
+/* The example in words beside a small picture of where the money goes; one column on narrow screens. */
+.demo-body { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; align-items: center; margin: 8px 0 6px; }
+.demo-body .demo-visual { order: 2; }
+.demo-story { margin: 0; display: grid; gap: 8px; }
+.demo-visual { margin: 0; color: var(--text); }
+.demo-visual svg { width: 100%; height: auto; display: block; }
+.demo-visual figcaption { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+.dv-start circle { fill: color-mix(in srgb, #f2b705 22%, transparent); stroke: #b7791f; stroke-width: 2; }
+.dv-big { text-anchor: middle; font-weight: 800; font-size: 15px; fill: var(--text); }
+.dv-small { text-anchor: middle; font-size: 11px; fill: var(--muted); }
+.dv-flow { fill: none; stroke-width: 3; stroke-linecap: round; }
+.dv-flow.buy, .dv-path.buy .dv-icon { stroke: var(--blue); }
+.dv-head.buy { fill: var(--blue); }
+.dv-head.rent { fill: var(--green, #1f8a5b); }
+.dv-flow.rent, .dv-path.rent .dv-icon { stroke: var(--green, #1f8a5b); }
+.dv-path rect { fill: var(--surface); stroke: var(--line); stroke-width: 1.5; }
+.dv-path.buy rect { stroke: var(--blue); }
+.dv-path.rent rect { stroke: var(--green, #1f8a5b); }
+.dv-icon { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.dv-label { font-weight: 800; font-size: 14px; fill: var(--text); }
+.dv-value { font-size: 12.5px; fill: var(--muted); }
+.dv-value.win { fill: var(--text); font-weight: 700; }
+@media (max-width: 760px) { .demo-body { grid-template-columns: minmax(0, 1fr); } .demo-body .demo-visual { order: 0; max-width: 460px; } }
 .demo-story p, .demo-story ul { margin: 0; }
 
 /* The question-mark coin beside "See it in action": spins like a coin on its upright axis, then stops after about five seconds

@@ -15,8 +15,8 @@
 #pageStatus.bad { color: var(--board-bad); }
 .board .icon-btn { background: transparent; color: var(--board-accent); border-color: var(--board-accent-line); }
 
-.lights { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
-.light { display: flex; gap: 12px; align-items: center; padding: 14px; border-radius: 12px; background: var(--board-light-bg); box-shadow: var(--board-light-shadow); }
+.lights { list-style: none; margin: 18px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 12px; }
+.light { display: flex; gap: 12px; align-items: center; min-height: 92px; height: 100%; box-sizing: border-box; padding: 14px; border-radius: 12px; background: var(--board-light-bg); box-shadow: var(--board-light-shadow); }
 .light-text { display: grid; gap: 2px; min-width: 0; }
 .light-text strong { color: var(--board-heading); }
 .light-detail { color: var(--board-muted); font-size: .85rem; overflow-wrap: anywhere; }
@@ -37,7 +37,8 @@
 .panel-head h3 { margin: 0; color: var(--board-heading); font-size: 1rem; letter-spacing: .04em; text-transform: uppercase; }
 .board-panel .icon-btn { background: transparent; color: var(--board-accent); border-color: var(--board-accent-line); }
 .takeaway { margin: 8px 0; color: var(--board-soft); font-size: .92rem; min-height: 3em; }
-.spark svg { width: 100%; height: 190px; max-height: 190px; display: block; cursor: crosshair; touch-action: pan-y; }
+.spark svg { width: 100%; height: auto; display: block; cursor: crosshair; touch-action: pan-y; border-radius: 6px; }
+.spark svg:focus-visible { outline: 3px solid var(--board-accent); outline-offset: 2px; }
 .spark { color: var(--spark-home); }
 #chartRent { color: var(--spark-rent); }
 #chartRate { color: var(--spark-rate); }
@@ -50,10 +51,37 @@
 .spark rect.down { fill: var(--spark-down); }
 .spark .tag { fill: var(--board-faint); font-size: 11px; }
 .spark .tag.end { text-anchor: end; }
+/* Axes: numbered values and units along the side, years along the bottom. */
+.spark .grid { stroke: var(--board-zero); stroke-width: 1; opacity: .35; vector-effect: non-scaling-stroke; }
+.spark .axis { stroke: var(--board-faint); stroke-width: 1; vector-effect: non-scaling-stroke; }
+.spark .tick { fill: var(--board-soft); font-size: 11px; font-variant-numeric: tabular-nums; }
+.spark .tick.y { text-anchor: end; }
+.spark .tick.x { text-anchor: middle; }
+.spark .unit { fill: var(--board-muted); font-size: 11px; font-weight: 600; }
+.spark .estimated-range { fill: var(--board-faint); opacity: .14; }
+/* The key under each chart. */
+.chart-key { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 6px 0 0; padding: 0; font-size: .82rem; }
+.chart-key .key-text { color: var(--board-soft); }
+.chart-key li { display: inline-flex; align-items: center; gap: 6px; }
+.key-mark { display: inline-block; width: 18px; height: 0; border-top: 2.5px solid currentColor; }
+.key-mark.forecast { border-top-style: dashed; }
+.key-mark.band { height: 10px; border: 0; background: currentColor; opacity: .25; border-radius: 2px; }
+.key-mark.estimated { height: 10px; border: 0; background: var(--board-faint); opacity: .35; border-radius: 2px; }
+.key-mark.up { width: 8px; height: 10px; border: 0; background: var(--spark-up); }
+.key-mark.down { width: 8px; height: 10px; border: 0; background: var(--spark-down); }
+/* Values by year, under each chart. */
+.chart-values { margin-top: 8px; color: var(--board-text); font-size: .86rem; }
+.chart-values table, .chart-values summary { color: var(--board-text); }
+.chart-values summary { cursor: pointer; font-weight: 600; color: var(--board-accent); }
+.chart-values .table-wrap { max-height: 220px; overflow: auto; margin-top: 6px; }
+.chart-values table { width: 100%; border-collapse: collapse; }
+.chart-values caption { text-align: left; color: var(--board-muted); padding-bottom: 4px; }
+.chart-values th, .chart-values td { padding: 3px 6px; border-bottom: 1px solid var(--board-accent-line); text-align: left; }
+.chart-values .num { text-align: right; font-variant-numeric: tabular-nums; }
 .spark .cursor { stroke: var(--board-cursor); stroke-width: 1; vector-effect: non-scaling-stroke; }
 .board-panel .readout { margin: 6px 0 0; color: var(--board-readout); font-size: .88rem; min-height: 1.3em; font-variant-numeric: tabular-nums; }
 
-.freshness { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.freshness { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: 1fr; gap: 10px; }
 .fresh { display: flex; gap: 10px; align-items: flex-start; padding: 12px; border-radius: 10px; background: var(--surface-grey); box-shadow: inset 0 0 0 1px var(--line); }
 .fresh .lamp { margin-top: 4px; }
 .fresh div { display: grid; gap: 2px; min-width: 0; }
@@ -85,8 +113,8 @@
 }
 
 /* How the forecast model was made */
-.model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 16px; margin: 10px 0 14px; }
-.model-grid .board-panel { padding: 14px 16px; border-radius: 12px; }
+.model-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); grid-auto-rows: 1fr; gap: 16px; margin: 10px 0 14px; }
+.model-grid .board-panel { padding: 14px 16px; border-radius: 12px; display: flex; flex-direction: column; height: 100%; box-sizing: border-box; }
 .model-grid h3 { margin: 0 0 6px; }
 .model-arch, .model-chart { width: 100%; height: auto; max-height: 230px; display: block; margin: 6px 0 10px; }
 .model-arch rect { stroke-width: 1.5; }
@@ -111,7 +139,7 @@
 .mb-val { font-size: .82rem; opacity: .8; }
 .used { font-size: .72rem; font-weight: 800; padding: 1px 8px; border-radius: 999px; }
 .used.lstm { background: #10b98126; color: var(--used-lstm); } .used.statistical { background: #a78bfa26; color: var(--used-statistical); } .used.none { background: #ef444426; color: var(--used-none); }
-@media (max-width: 520px) { .model-grid { grid-template-columns: 1fr; } .model-facts > div { grid-template-columns: 1fr; gap: 2px; } }
+@media (max-width: 520px) { .model-grid { grid-template-columns: 1fr; grid-auto-rows: auto; } .model-facts > div { grid-template-columns: 1fr; gap: 2px; } }
 
 /* Estimated (filled-in) months on the market charts */
 .spark .estimated-range { fill: currentColor; fill-opacity: .1; }
