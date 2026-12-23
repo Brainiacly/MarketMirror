@@ -30,7 +30,6 @@
 </div>
 </header>
 <main id="main" class="frame" tabindex="-1">
-<div class="banner info dismissible" id="estimatesNotice" role="note"><p>For educational purposes only. Figures are estimates and forecasts, not financial advice.</p><button type="button" class="banner-close" id="closeEstimates" aria-label="Dismiss this message" hidden>×</button></div>
 <div class="content">
 <section class="card" id="noResults" hidden>
 <div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. Its results appear here.</p></div>
@@ -38,7 +37,7 @@
 </section>
 <div id="report" class="content-stack" hidden>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
-<div class="banner warn results-estimates" id="resultsEstimates" role="note"><p><strong>These results are estimates.</strong> They show what the numbers come to under the assumptions you selected, not a prediction or financial advice.</p></div>
+<div class="banner warn results-estimates" id="resultsEstimates" role="note"><div class="estimates-head"><p><strong>Educational estimates, not financial advice.</strong></p></div><p id="estimatesDetails">These results show what the numbers come to under the assumptions you selected; they are not a prediction.</p></div>
 <section class="card" aria-labelledby="summaryHeading">
 <div class="level-filter" id="levelFilter" hidden></div>
 <div class="card-head"><h2 id="summaryHeading">Results summary <span class="badge optional" id="runBadge"></span></h2><p id="scenarioContext"></p></div>

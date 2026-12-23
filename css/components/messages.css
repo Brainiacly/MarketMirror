@@ -131,3 +131,8 @@
 .maintenance-item { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; }
 .maintenance-item p { margin: 0; }
 .maintenance-item + .maintenance-item { padding-top: 8px; border-top: 1px solid var(--line-warn); }
+
+/* The educational notice at the top of the public pages: one slim line, the same width as before. */
+#estimatesNotice { padding: 6px 12px; gap: 8px; }
+#estimatesNotice p { margin: 0; line-height: 1.35; }
+#estimatesNotice .banner-close { width: 28px; height: 28px; font-size: 1.25rem; }

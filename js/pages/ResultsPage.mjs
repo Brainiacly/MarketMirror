@@ -95,6 +95,7 @@ export class ResultsPage extends PublicPage {
   #views = [];
   #chartTiers = {};
   #view = "plain";
+  #estimatesRuns = [];
   #hasStory = false;
 
   /** The tabs under the outcome: In plain words, Graphs and tables (end of each year) and Monthly breakdown (every month). */
@@ -374,7 +375,22 @@ export class ResultsPage extends PublicPage {
         : many ? stories.filter((x) => x.story.length).map((x) => `<h3 class="easy-level">${Html.escape(x.v.name)} price level</h3>${x.story.map(part).join("")}`).join("") : storyHtml;
     }
     const banner = this.byId("resultsEstimates");
-    if (banner) banner.innerHTML = ResultsPage.estimatesBanner(views.map((v) => v.run));
+    if (banner) {
+      this.#estimatesRuns = views.map((v) => v.run);
+      banner.innerHTML = ResultsPage.estimatesBanner(this.#estimatesRuns, this.#estimatesOpen());
+      banner.classList.toggle("minimized", !this.#estimatesOpen());
+      if (!banner.dataset.wired) {
+        banner.dataset.wired = "1";
+        banner.addEventListener("click", (event) => {
+          if (!event.target.closest?.("[data-estimates-toggle]")) return;
+          const open = !this.#estimatesOpen();
+          try { globalThis.sessionStorage?.setItem(ResultsPage.ESTIMATES_KEY, open ? "open" : "min"); } catch { /* storage unavailable */ }
+          banner.innerHTML = ResultsPage.estimatesBanner(this.#estimatesRuns, open);
+          banner.classList.toggle("minimized", !open);
+          banner.querySelector("[data-estimates-toggle]")?.focus?.();
+        });
+      }
+    }
     this.byId("metrics").innerHTML = many ? ResultViews.levelMetrics(views) : ResultViews.metrics(result);
     this.byId("metrics").classList.toggle("metrics-many", many);
     this.byId("notices").innerHTML = many ? ResultViews.levelNotices(views, false) : ResultViews.notices(result, false);
@@ -515,7 +531,7 @@ export class ResultsPage extends PublicPage {
 
 
   /** The notice above the Results summary: always says the figures are estimates under the chosen assumptions, and names estimated history and forecasts when the run used them. */
-  static estimatesBanner(runs) {
+  static estimatesBanner(runs, open = true) {
     const most = (kind) => Math.max(0, ...runs.map((r) => Number((r?.coverage_counts || {})[kind]) || 0));
     const months = (n) => `${n} month${n === 1 ? "" : "s"}`;
     const est = most("Estimated"), fc = most("Forecast");
@@ -525,7 +541,19 @@ export class ResultsPage extends PublicPage {
     const extra = used.length
       ? ` This run includes ${used.join(", and ")}. Those months are labeled in the graphs and tables, and the further a month is from the market data, the less reliable it is. <a href="learn.html#labels">What do the labels mean?</a>`
       : " This run uses published historical data only.";
-    return `<p><strong>These results are estimates.</strong> They show what the numbers come to under the assumptions you selected, not a prediction or financial advice.${extra}</p>`;
+    // The one notice at the top of Results: the site-wide educational notice and the estimates notice, combined.
+    // It can be minimized to its heading line, never dismissed; the three-dot button opens the details again.
+    const toggle = open
+      ? '<button type="button" class="estimates-toggle" data-estimates-toggle aria-expanded="true" aria-controls="estimatesDetails" aria-label="Minimize this notice" title="Minimize">–</button>'
+      : '<button type="button" class="estimates-toggle" data-estimates-toggle aria-expanded="false" aria-controls="estimatesDetails" aria-label="Show the full notice" title="Show the details">⋯</button>';
+    return `<div class="estimates-head"><p><strong>Educational estimates, not financial advice.</strong></p>${toggle}</div>`
+      + `<p id="estimatesDetails"${open ? "" : " hidden"}>These results show what the numbers come to under the assumptions you selected; they are not a prediction.${extra}</p>`;
+  }
+
+  static ESTIMATES_KEY = "mm-results-notice";
+
+  #estimatesOpen() {
+    try { return globalThis.sessionStorage?.getItem(ResultsPage.ESTIMATES_KEY) !== "min"; } catch { return true; }
   }
 
   #renderPath(spec, monthly, months, shownRows) {

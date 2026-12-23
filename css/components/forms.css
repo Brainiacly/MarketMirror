@@ -208,9 +208,10 @@ select[aria-invalid=true] {
 .budget-growth { display: grid; gap: 6px; max-width: 200px; }
 .budget-box .check { font-weight: 600; margin-top: 4px; }
 
-/* San Diego scope: an orange outline so it is noticed before the details are filled in. */
-.scope-note { padding: 6px 10px; border: 2px solid var(--orange, #e8822a); border-radius: 8px; color: var(--text); background: color-mix(in srgb, var(--orange, #e8822a) 10%, transparent); }
+/* San Diego scope: an orange tag beside the City label and an orange outline on the box, so the limit is clear without a separate note below. */
+.scope-tag { margin-left: 8px; padding: 1px 9px; border: 2px solid var(--orange, #e8822a); border-radius: 999px; color: var(--text); background: color-mix(in srgb, var(--orange, #e8822a) 12%, transparent); font-size: .8rem; font-weight: 700; white-space: nowrap; }
+.scope-select { border: 2px solid var(--orange, #e8822a); }
 
 /* FR-CALC-05: the minimum cash for the chosen year, level and loan, right above the cash box. */
-.minimum-cash { margin: 0 0 6px; padding: 6px 10px; border-left: 4px solid var(--blue); border-radius: 6px; background: var(--surface-blue); color: var(--text); font-size: .9rem; font-weight: 600; }
+.minimum-cash { margin: 0 0 6px; padding: 4px 8px; border-left: 4px solid var(--blue); border-radius: 6px; background: var(--surface-blue); color: var(--text); font-size: .84rem; font-weight: 600; line-height: 1.35; }
 .low-cash { margin: 4px 0 10px; }

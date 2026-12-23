@@ -51,7 +51,7 @@ export class InputRules {
   static minimumText(year, m, allLevels) {
     if (!m) return "";
     const money = (v) => `$${Math.round(v).toLocaleString("en-US")}`;
-    const which = allLevels ? ` Shown for the ${m.tier} level, the highest of the three that run.` : "";
+    const which = allLevels ? ` Upper of the three levels that run.`.replace("Upper", m.tier[0].toUpperCase() + m.tier.slice(1)) : "";
     const kind = m.kind && m.kind !== "Historical" ? ` Uses ${m.kind === "Forecast" ? "a forecast" : "an estimated"} home price for ${year}.` : "";
     return `Minimum cash for ${year}: ${money(m.total)} (${money(m.down)} down payment + ${money(m.closing)} closing costs).${which}${kind}${m.typed ? " Uses your own home price or closing cost." : ""}`;
   }

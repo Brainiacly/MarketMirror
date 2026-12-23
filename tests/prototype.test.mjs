@@ -300,7 +300,7 @@ test("Compare shows the saved minimum cash for the year, level and loan, and the
   assert.equal(all.tier, "upper");
   assert.equal(Math.round(all.total), 54000);
   assert.equal(InputRules.minimumText(2016, lower, false), "Minimum cash for 2016: $26,000 ($14,000 down payment + $12,000 closing costs).");
-  assert.match(InputRules.minimumText(2016, all, true), /upper level, the highest of the three.*forecast home price/);
+  assert.match(InputRules.minimumText(2016, all, true), /Upper of the three levels that run.*forecast home price/);
   const typed = InputRules.minimumFor(table, 2016, "lower", "conventional", { price: 500000, closingRate: 0.02 });
   assert.equal(Math.round(typed.total), 25000);
   assert.equal(InputRules.minimumFor(table, 1990, "lower", "fha"), null);
@@ -309,7 +309,7 @@ test("Compare shows the saved minimum cash for the year, level and loan, and the
 });
 
 test("the Results estimates banner always says estimates and names estimated history and forecasts when used", () => {
-  assert.match(ResultsPage.estimatesBanner([{ coverage_counts: { Historical: 121, Estimated: 0, Forecast: 0 } }]), /These results are estimates.*assumptions you selected.*published historical data only/);
+  assert.match(ResultsPage.estimatesBanner([{ coverage_counts: { Historical: 121, Estimated: 0, Forecast: 0 } }]), /Educational estimates, not financial advice.*assumptions you selected.*published historical data only/);
   const both = ResultsPage.estimatesBanner([{ coverage_counts: { Estimated: 3, Forecast: 0 } }, { coverage_counts: { Estimated: 1, Forecast: 14 } }]);
   assert.match(both, /3 months of estimated historical data/);
   assert.match(both, /14 months of forecasts/);
@@ -322,4 +322,22 @@ test("Side by side shows Run 1 vs. Run 2 and explains an empty second slot", () 
   const one = SideBySidePage.versus(examples.slice(0, 1));
   assert.match(one, /run-box-empty/);
   assert.equal(SideBySidePage.pair([1, 2, 3]).length, 2);
+});
+
+test("Results shows one combined notice, not the site-wide educational notice as well", async () => {
+  const { readFileSync } = await import("node:fs");
+  const page = readFileSync(new URL("../results.html", import.meta.url), "utf8");
+  assert.ok(!page.includes('id="estimatesNotice"'));
+  assert.match(page, /id="resultsEstimates"[^>]*><div class="estimates-head"><p><strong>Educational estimates, not financial advice\.<\/strong>/);
+});
+
+test("the Results notice minimizes to its heading with a three-dot button and opens again; it is never dismissed", () => {
+  const open = ResultsPage.estimatesBanner([{ coverage_counts: { Forecast: 5 } }], true);
+  assert.match(open, /aria-expanded="true"[^>]*aria-label="Minimize this notice"/);
+  assert.match(open, /<p id="estimatesDetails">These results/);
+  const closed = ResultsPage.estimatesBanner([{ coverage_counts: { Forecast: 5 } }], false);
+  assert.match(closed, /Educational estimates, not financial advice\./);
+  assert.match(closed, /aria-expanded="false"[^>]*aria-label="Show the full notice"[^>]*>⋯</);
+  assert.match(closed, /id="estimatesDetails" hidden/);
+  assert.ok(!/Dismiss|banner-close/.test(open + closed));
 });

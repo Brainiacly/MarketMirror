@@ -166,8 +166,13 @@
 @media (min-width: 900px) { .series-meta { grid-template-columns: auto minmax(0, 1fr); align-items: start; } }
 
 /* Results first screen: the answer, its forecast note and the next steps together; other actions grouped by purpose. */
-.results-estimates { margin: 0; }
+.results-estimates { margin: 0; gap: 4px; }
 .results-estimates p { margin: 0; }
+.estimates-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.estimates-toggle { flex: none; width: 30px; height: 30px; border: 1px solid var(--line-warn); border-radius: 50%; background: transparent; color: var(--text); font-size: 1.1rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.estimates-toggle:hover, .estimates-toggle:focus-visible { background: color-mix(in srgb, var(--text) 10%, transparent); }
+/* Minimized: one slim heading line with the three-dot button at the far right. */
+.results-estimates.minimized { padding-top: 4px; padding-bottom: 4px; }
 .rounding-note { font-size: .85rem; }
 .quick-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0 4px; }
 .action-groups { display: grid; gap: 8px; }

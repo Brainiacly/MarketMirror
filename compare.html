@@ -40,9 +40,9 @@
 <p>Enter the four required values, then choose a loan type and term. The assumptions below fill in for them.</p></div>
 <div class="fields three">
 <div class="field">
-<div class="field-label"><label for="f-p_city">City</label><span class="grow"></span><button type="button" class="icon-btn" data-term="how-it-works" aria-label="About city">i</button></div>
-<select id="f-p_city" aria-describedby="msg-p_city" disabled><option value="San Diego, CA">San Diego only, for now…</option></select><input type="hidden" name="city" value="San Diego, CA">
-<p class="field-msg scope-note" id="msg-p_city"><strong>San Diego only for now.</strong> Comparisons use San Diego home values and rents.</p>
+<div class="field-label"><label for="f-p_city">City</label><span class="scope-tag" aria-hidden="true">San Diego only for now</span><span class="grow"></span><button type="button" class="icon-btn" data-term="how-it-works" aria-label="About city">i</button></div>
+<select id="f-p_city" class="scope-select" aria-describedby="msg-p_city" disabled><option value="San Diego, CA">San Diego, CA</option></select><input type="hidden" name="city" value="San Diego, CA">
+<p class="visually-hidden" id="msg-p_city">San Diego only for now: comparisons use San Diego home values and rents.</p>
 </div>
 <div class="field">
 <div class="field-label"><label for="f-p_year">Starting year</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About starting year">i</button></div>
