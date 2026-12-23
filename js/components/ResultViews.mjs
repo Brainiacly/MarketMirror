@@ -46,10 +46,66 @@ export class ResultViews {
     return (result.monthly?.length ? result.monthly : result.yearly).at(-1);
   }
 
-  static context(result) {
+  static context(result, tiers = []) {
     const s = result.scenario;
+    const level = tiers.length > 1 ? `${ResultViews.listWords(tiers)} price levels` : ResultViews.levelName(tiers[0] || s.price_tier);
     return `${s.city} · ${Format.monthName(result.comparison_start)} to ${Format.monthName(result.data_through)} · ${Format.money(s.cash)} available cash · `
-      + `${LOANS[s.loan] ?? s.loan} ${s.term}-year loan · ${ResultViews.levelName(s.price_tier)}`;
+      + `${LOANS[s.loan] ?? s.loan} ${s.term}-year loan · ${level}`;
+  }
+
+  static listWords(words) {
+    return words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`;
+  }
+
+  /** Who ended ahead at one price level, and by how much. */
+  static ahead(result) {
+    const { buy, rent } = result.final || {};
+    if (!Number.isFinite(buy) || !Number.isFinite(rent)) return { who: "", gap: NaN, text: "Not available" };
+    const gap = Math.abs(buy - rent);
+    if (gap < 0.5) return { who: "even", gap: 0, text: "Even" };
+    return { who: buy > rent ? "buy" : "rent", gap, text: `${buy > rent ? "Buying" : "Renting and investing"} ahead by ${Format.money(gap)}` };
+  }
+
+  /** One sentence over every price level shown: the same winner everywhere, or which path won at which level. */
+  static levelsHeadline(views) {
+    const results = views.map((v) => ({ name: v.name.toLowerCase(), ...ResultViews.ahead(v.run) }));
+    const winners = new Set(results.map((r) => r.who));
+    if (winners.size === 1) {
+      const who = results[0].who;
+      const count = views.length === 3 ? "all three" : "both";
+      if (who === "even") return `Both paths finished even at ${count} price levels under these assumptions.`;
+      return `${who === "buy" ? "Buying" : "Renting and investing"} finished ahead at ${count} price levels under these assumptions.`;
+    }
+    const group = (who) => results.filter((r) => r.who === who).map((r) => r.name);
+    const parts = [["buy", "buying ends ahead"], ["rent", "renting and investing ends ahead"], ["even", "the two paths finish even"]]
+      .filter(([who]) => group(who).length).map(([who, label]) => `${label} at the ${ResultViews.listWords(group(who))} level${group(who).length > 1 ? "s" : ""}`);
+    return `The answer depends on the price level under these assumptions: ${parts.join("; ")}.`;
+  }
+
+  /** Ending wealth for each price level shown, one compact row each. */
+  static levelMetrics(views) {
+    const rows = views.map((v) => {
+      const a = ResultViews.ahead(v.run);
+      return [Html.escape(v.name), Format.money(v.run.final.buy), Format.money(v.run.final.rent), `<span class="ahead ${a.who}">${Html.escape(a.text)}</span>`];
+    });
+    return `<div class="table-wrap level-table" tabindex="0" role="region" aria-label="Ending wealth by price level">`
+      + Html.table("Ending wealth by price level", [{ title: "Price level" }, { title: "Buying: ending wealth", num: true }, { title: "Renting and investing: ending wealth", num: true }, { title: "Who ended ahead" }], rows, { raw: true })
+      + "</div>";
+  }
+
+  /** The monthly breakdown for several price levels: average costs and amounts invested, one row each. */
+  static levelPicture(views) {
+    const m = Format.money;
+    const rows = views.filter((v) => v.run.monthly_picture).map((v) => {
+      const p = v.run.monthly_picture;
+      return [Html.escape(v.name), `${m(p.average_owner_cost)}/mo`, `${m(p.average_rent_cost)}/mo`, `${m(p.average_owner_invested)}/mo`, `${m(p.average_renter_invested)}/mo`, Format.money(v.run.mortgage_payment)];
+    });
+    if (!rows.length) return "";
+    return '<section class="picture" aria-labelledby="pictureHeading"><h3 id="pictureHeading">Monthly breakdown <button type="button" class="icon-btn" data-term="monthly-breakdown" aria-label="About the monthly breakdown">i</button></h3>'
+      + '<p class="note">Averages over the whole period at each price level. Narrow the price levels to one for the full breakdown with money put in and growth.</p>'
+      + `<div class="table-wrap level-table" tabindex="0" role="region" aria-label="Monthly breakdown by price level">`
+      + Html.table("Monthly breakdown by price level", [{ title: "Price level" }, { title: "Owning cost", num: true }, { title: "Rent", num: true }, { title: "Buyer invested", num: true }, { title: "Renter invested", num: true }, { title: "Mortgage payment", num: true }], rows, { raw: true })
+      + "</div></section>";
   }
 
   static outcome(result) {
@@ -102,6 +158,15 @@ export class ResultViews {
   }
 
   static notices(result) {
+    return ResultViews.noticeList(result).join("");
+  }
+
+  /** Warnings for several price levels, each said once. */
+  static levelNotices(views) {
+    return [...new Set(views.flatMap((v) => ResultViews.noticeList(v.run)))].join("");
+  }
+
+  static noticeList(result) {
     const counts = result.coverage_counts || {};
     const out = (result.warnings || []).map((warning) => `<div class="message warn" role="note">${Html.escape(warning)}</div>`);
     if (counts.Estimated || counts.Forecast) {
@@ -110,7 +175,12 @@ export class ResultViews {
       if (counts.Forecast) parts.push(`${counts.Forecast} month${counts.Forecast === 1 ? "" : "s"} use forecasts`);
       out.push(`<div class="message warn" role="note">This comparison includes estimates or forecasts: ${Html.escape(parts.join(" and "))}. They are labeled in the graphs and tables, and the further a month is from the market data, the less reliable it is. <a href="learn.html#labels">What do the labels mean?</a></div>`);
     }
-    return out.join("");
+    const rate = result.monthly?.[0]?.market_provenance?.rate;
+    const term = Number(result.scenario?.term);
+    if (rate?.classification === "User-entered" && Number(result.rate_typed_for) && Number(result.rate_typed_for) !== term) {
+      out.push(`<div class="message warn" role="note">The mortgage rate of ${Html.escape(Number(rate.value).toFixed(2))}% was typed for the ${Html.escape(result.rate_typed_for)}-year loan and is also used for this ${Html.escape(term)}-year loan. <a href="data-used.html">See the data used</a></div>`);
+    }
+    return out;
   }
 
   static sideBySide(first, second, names = ["First run", "Second run"]) {

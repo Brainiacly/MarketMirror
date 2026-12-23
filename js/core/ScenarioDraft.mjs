@@ -4,7 +4,7 @@ const CITY = "San Diego, CA";
 const LONGEST_PERIOD = 30;
 const INPUTS = Object.freeze({ city: CITY, year: "2016", cash: "80,000", years: "10", loan: "conventional", term: "30" });
 const ASSUMPTIONS = Object.freeze({
-  price_tier: "", years_in_home: "", price_override: "", rate_override: "", closing: "", tax: "",
+  price_tier: "", years_in_home: "", price_override: "", rate_override: "", rate_term: "", closing: "", tax: "",
   insurance: "", maintenance: "", rent_override: "", renter_insurance: "", selling: "",
   use_budget: "", monthly_budget: "", budget_inflation: "on", budget_growth: ""
 });
@@ -62,6 +62,27 @@ export class ScenarioDraft {
 
   static round(value, digits = 2) {
     return Math.round(value * 10 ** digits) / 10 ** digits;
+  }
+
+  /** True only when the box holds a value the visitor typed: a system value shown rounded (3.155% shown as 3.16) is still the system value. */
+  static typed(name, raw, system) {
+    const text = String(raw ?? "").trim();
+    if (text === "") return false;
+    if (system === undefined || system === null || system === "") return true;
+    const value = ScenarioDraft.numberOf(name, text);
+    if (!Number.isFinite(value)) return true;
+    const same = (a, b) => Math.abs(a - b) <= 1e-9 * Math.max(1, Math.abs(a), Math.abs(b));
+    const exact = PERCENT.includes(name) ? value / 100 : value;
+    if (same(exact, Number(system))) return false;
+    const shown = ScenarioDraft.numberOf(name, ScenarioDraft.display(name, Number(system)));
+    return !same(MONEY.includes(name) ? Math.round(value) : value, shown);
+  }
+
+  /** A typed mortgage rate keeps the loan term it was typed for, so a later change of term can say the rate came along. */
+  static rateCarried(assumptions, term) {
+    const rate = String(assumptions?.rate_override ?? "").trim();
+    const from = String(assumptions?.rate_term ?? "").trim();
+    return rate && from && from !== String(term) ? { rate, from: Number(from), to: Number(term) } : null;
   }
 
   static numberOf(name, raw) {

@@ -39,7 +39,7 @@ export class AssumptionsPage extends PublicPage {
   /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
   #enhanceControls() {
     try {
-      Controls.choices(this.#primary.term, (o) => `${o.value} yr`);
+      if (this.#primary.term.options.length <= 4) Controls.choices(this.#primary.term, (o) => `${o.value} yr`);
       Controls.choices(this.#primary.loan, (o) => ({ conventional: "Conv." })[o.value] || o.textContent);
       Controls.choices(this.#fields.price_tier);
       const slide = { rate_override: [0, 15, 0.05], closing: [0, 10, 0.1], tax: [0, 5, 0.05], maintenance: [0, 5, 0.1], selling: [0, 12, 0.1] };
@@ -64,6 +64,7 @@ export class AssumptionsPage extends PublicPage {
     await this.#loadDefaults();
     this.#restore();
     this.#restoreBudget();
+    this.#explainRate();
     this.#budgetLabel();
     this.#enhanceControls();
     this.#bindEvents();
@@ -86,7 +87,7 @@ export class AssumptionsPage extends PublicPage {
       const terms = Array.isArray(data.loan_terms) ? data.loan_terms.map(Number).filter((t) => Number.isInteger(t) && t >= 5 && t <= 50) : [];
       if (terms.length) {
         const keep = this.#primary.term.value;
-        fill(this.#primary.term, terms.map(String), (v) => `${v}-year fixed`);
+        fill(this.#primary.term, terms.map(String), (v) => InputRules.termLabel(v));
         this.#primary.term.value = terms.includes(Number(keep)) ? keep : String(terms.includes(30) ? 30 : terms[terms.length - 1]);
       }
       const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
@@ -94,8 +95,8 @@ export class AssumptionsPage extends PublicPage {
         + "Earlier months are estimated from the trend of the data and later months are forecast. The further a month is from the data, the less reliable it is.";
     } catch (error) {
       fill(this.#primary.year, [String(this.#draft.inputs.year)], String);
-      this.byId("dataRange").textContent = "Dates could not be loaded. Refresh the page to try again.";
-      this.say("primaryStatus", error.message, "error");
+      this.byId("dataRange").textContent = error.connection ? "Dates could not be loaded. Select Try again at the top of the page." : "Dates could not be loaded. Refresh the page to try again.";
+      if (!error.connection) this.say("primaryStatus", error.message, "error");
     }
     fill(this.#primary.years, Array.from({ length: ScenarioDraft.LONGEST_PERIOD }, (_, i) => String(i + 1)), (v) => Format.plural(Number(v), "year"));
     const inputs = { ...this.#draft.inputs, ...this.#typed() };
@@ -135,7 +136,10 @@ export class AssumptionsPage extends PublicPage {
     this.#fillYearsInHome();
     this.#save();
     await this.#refreshSystemValues();
-    this.say("primaryStatus", "Assumptions updated for your details.");
+    const carried = this.#explainRate();
+    this.say("primaryStatus", carried
+      ? `Assumptions updated for your details. Your own mortgage rate of ${carried.rate}% is still used; see the note under Mortgage rate.`
+      : "Assumptions updated for your details.");
   }
 
   async #refreshSystemValues() {
@@ -173,7 +177,7 @@ export class AssumptionsPage extends PublicPage {
       this.#draft.saveFilled(this.#filled);
     } catch (error) {
       this.#filled = this.#draft.filled;
-      this.say("status", error.message, "error");
+      if (!error.connection) this.say("status", error.message, "error");
     }
   }
 
@@ -192,14 +196,7 @@ export class AssumptionsPage extends PublicPage {
   }
 
   #isUser(name) {
-    const raw = String(this.#fields[name].value).trim();
-    const system = this.#filled[FILLED[name]];
-    if (raw === "") return false;
-    if (system === undefined || system === null) return true;
-    let value = ScenarioDraft.numberOf(name, raw);
-    if (PERCENT.includes(name)) value /= 100;
-    const tolerance = MONEY.includes(name) ? 0.5 : name === "rate_override" ? 0.005 : 1e-7;
-    return !(Math.abs(value - system) <= tolerance);
+    return ScenarioDraft.typed(name, this.#fields[name].value, this.#filled[FILLED[name]]);
   }
 
   #markSources() {
@@ -278,7 +275,31 @@ export class AssumptionsPage extends PublicPage {
     this.#saveBudget();
     const values = { price_tier: this.#fields.price_tier.value, years_in_home: this.#fields.years_in_home.value };
     for (const name of OVERRIDES) values[name] = this.#isUser(name) ? this.#fields[name].value : "";
+    const before = this.#draft.assumptions;
+    const term = String(this.#draft.inputs.term);
+    values.rate_term = !values.rate_override ? "" : before.rate_override === values.rate_override && before.rate_term ? before.rate_term : term;
     this.#draft.saveAssumptions(values);
+    this.#explainRate();
+  }
+
+  /** Under the mortgage rate: say plainly when a rate typed for one loan term is still being used for another. */
+  #explainRate() {
+    const field = this.#fields.rate_override;
+    if (!field) return null;
+    let note = this.byId("carry-rate_override");
+    if (!note) {
+      note = this.document.createElement("p");
+      note.id = "carry-rate_override";
+      note.className = "field-msg carry-note";
+      note.setAttribute("role", "status");
+      (this.byId("msg-rate_override") || field).after(note);
+    }
+    const carried = ScenarioDraft.rateCarried(this.#draft.assumptions, this.#draft.inputs.term);
+    note.textContent = carried
+      ? `You typed ${carried.rate}% for the ${carried.from}-year loan. It is still used for this ${carried.to}-year loan. Select Reset to default to use the ${InputRules.published(carried.to) ? "published" : "calculated"} ${carried.to}-year rate.`
+      : "";
+    note.hidden = !carried;
+    return carried;
   }
 
   #validate(name) {
@@ -353,7 +374,11 @@ export class AssumptionsPage extends PublicPage {
     try {
       const levels = this.#draft.levels();
       const results = [];
-      for (const tier of levels) results.push(await this.api.request("/api/compare", { ...this.#draft.payload(), price_tier: tier }));
+      const typedFor = this.#draft.assumptions.rate_override ? Number(this.#draft.assumptions.rate_term || this.#draft.inputs.term) : null;
+      for (const tier of levels) {
+        const one = await this.api.request("/api/compare", { ...this.#draft.payload(), price_tier: tier });
+        results.push(typedFor ? { ...one, rate_typed_for: typedFor } : one);
+      }
       const result = levels.length > 1 ? AssumptionsPage.allLevels(levels, results) : results[0];
       if (result.coverage_limited) {
         this.say("status", "");
@@ -365,7 +390,7 @@ export class AssumptionsPage extends PublicPage {
       new RunHistory(this.session).add(result);
       this.go("results.html");
     } catch (error) {
-      this.say("status", `${error.message} Your values are still here.`, "error");
+      this.say("status", error.connection ? "Not run: the server is not answering. Your values are still here; see the message at the top of the page." : `${error.message} Your values are still here.`, "error");
     } finally {
       this.#setBusy(false);
     }

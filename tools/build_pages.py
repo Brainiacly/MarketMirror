@@ -72,7 +72,7 @@ def page(name, title, header_title, script, body, current=None):
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="https://142.44.240.172/api/basic/compare">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page={'home' if name == 'index.html' else name[:-5]}" alt="" width="1" height="1" class="beacon"></noscript>
+<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="basic.html">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page={'home' if name == 'index.html' else name[:-5]}" alt="" width="1" height="1" class="beacon"></noscript>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">

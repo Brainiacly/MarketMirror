@@ -87,3 +87,41 @@
 .fallback-banner { margin: 10px auto; max-width: 70rem; }
 .fallback-banner a { font-weight: 700; }
 .beacon { position: absolute; width: 1px; height: 1px; opacity: 0; }
+
+/* Server not answering or device offline: one banner at the top of the page that stays in view. */
+.connection-banner {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  margin: 10px auto 0;
+  width: min(100% - 32px, 1148px);
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  box-shadow: 0 6px 18px #0003;
+}
+.connection-banner p { margin: 0; }
+.banner-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; }
+.banner-actions a { font-weight: 700; }
+@media (max-width: 640px) {
+  .connection-banner { grid-template-columns: 1fr; width: calc(100% - 20px); }
+}
+
+/* Back to results: the first thing on each detail page. */
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  justify-self: start;
+  margin: -4px 0 4px;
+  padding: 6px 14px 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  font-weight: 700;
+  text-decoration: none;
+  color: var(--link, var(--blue));
+  background: var(--surface-blue);
+}
+.back-link:hover, .back-link:focus-visible { border-color: var(--blue); text-decoration: underline; }
+
+/* A rate typed for one loan term and still used for another. */
+.carry-note { color: var(--text); background: var(--surface-warn); border-left: 4px solid var(--line-warn); padding: 6px 10px; border-radius: 6px; }

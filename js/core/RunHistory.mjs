@@ -39,18 +39,35 @@ export class RunHistory {
     return run;
   }
 
-  /** A run made for every price level, seen as the level chosen on Results (the middle level until one is chosen). Other runs are returned as they are. */
-  static shown(run) {
-    if (!run?.levels) return run;
-    const tier = run.levels[run.level] ? run.level : "middle";
-    const chosen = run.levels[tier];
-    if (!chosen) return run;
-    return { ...chosen, id: run.id, number: run.number, levels: run.levels, level: tier, scenario: { ...chosen.scenario, price_tier: tier } };
+  static TIERS = Object.freeze(["lower", "middle", "upper"]);
+  static TIER_NAMES = Object.freeze({ lower: "Lower", middle: "Middle", upper: "Upper" });
+
+  /** The price levels Results shows for a run made for every level: all of them until the visitor narrows the filter. Other runs give an empty list. */
+  static tiers(run) {
+    if (!run?.levels) return [];
+    const have = RunHistory.TIERS.filter((tier) => run.levels[tier]);
+    const kept = Array.isArray(run.tiers) ? have.filter((tier) => run.tiers.includes(tier)) : [];
+    return kept.length ? kept : have;
   }
 
-  /** Remember which price level Results shows, so the report and the data pages use the same one. */
-  setLevel(id, tier) {
-    const runs = this.runs.map((run) => (run.id === id && run.levels?.[tier] ? { ...run, level: tier } : run));
+  /** One price level of a run, seen as an ordinary run (the first level in the filter unless one is named). Other runs are returned as they are. */
+  static shown(run, tier) {
+    if (!run?.levels) return run;
+    const pick = tier && run.levels[tier] ? tier : RunHistory.tiers(run)[0] || "middle";
+    const chosen = run.levels[pick];
+    if (!chosen) return run;
+    return { ...chosen, id: run.id, number: run.number, levels: run.levels, tiers: run.tiers, level: pick, scenario: { ...chosen.scenario, price_tier: pick } };
+  }
+
+  /** Every level the filter shows, each seen as an ordinary run with its tier name. */
+  static views(run) {
+    const tiers = RunHistory.tiers(run);
+    return tiers.length ? tiers.map((tier) => ({ tier, name: RunHistory.TIER_NAMES[tier], run: RunHistory.shown(run, tier) })) : run ? [{ tier: run.scenario?.price_tier || "middle", name: null, run }] : [];
+  }
+
+  /** Remember which price levels Results shows, so the report and the data pages show the same ones. */
+  setTiers(id, tiers) {
+    const runs = this.runs.map((run) => (run.id === id && run.levels ? { ...run, tiers: RunHistory.TIERS.filter((t) => tiers.includes(t) && run.levels[t]) } : run));
     this.#session.store({ runs });
   }
 

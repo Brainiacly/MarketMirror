@@ -13,7 +13,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="https://142.44.240.172/api/basic/compare">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page=report" alt="" width="1" height="1" class="beacon"></noscript>
+<noscript><div class="banner warn fallback-banner" role="alert"><p><strong>Scripts are turned off in this browser.</strong> This page needs them, but you can still run a comparison with the <a href="basic.html">basic version</a>, which gives the same answer without the interactive charts.</p></div><img src="https://142.44.240.172/api/basic/seen?reason=noscript&amp;page=report" alt="" width="1" height="1" class="beacon"></noscript>
 <header class="site-header">
 <div class="header-top">
 <div class="header-bar">
@@ -37,9 +37,11 @@
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
 <section class="card report-page" id="reportCard" aria-labelledby="reportHeading" hidden>
+<a class="back-link" href="results.html" data-back-results><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>Back to results</a>
 <div class="card-head"><h2 id="reportHeading">PDF report</h2><p>A preview of your PDF: the result first, then your inputs, assumptions, yearly values, data sources and limits. Save it when you are ready.</p></div>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <div class="actions report-actions-top">
+<div class="field pdf-level" id="pdfLevelBox" hidden><label class="field-label" for="pdfLevel">Price level for the PDF</label><select id="pdfLevel"></select></div>
 <button class="btn btn-primary" type="button" id="savePdfTop">Save PDF</button>
 </div>
 <div class="report-preview" id="reportBody" tabindex="0"></div>

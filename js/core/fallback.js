@@ -21,7 +21,7 @@
     box.className = "banner warn fallback-banner";
     box.setAttribute("role", "alert");
     box.innerHTML = "<p><strong>Part of this page did not load.</strong> You can still run a comparison with the "
-      + "<a href=\"" + API + "/api/basic/compare\">basic version</a>, which gives the same answer without the interactive charts.</p>";
+      + "<a href=\"basic.html\">basic version</a>, which gives the same answer without the interactive charts.</p>";
     var main = doc.getElementById("main") || doc.body;
     if (main && main.insertBefore) main.insertBefore(box, main.firstChild);
     return true;
@@ -33,9 +33,15 @@
 
   root.addEventListener("error", function (event) {
     var target = event && event.target;
-    show(target && target.tagName === "SCRIPT" ? "load-failed" : "script-error");
+    if (target && target.tagName === "SCRIPT") { show("load-failed"); return; }
+    if (target && target !== root && target.tagName) return;
+    show("script-error");
   }, true);
-  root.addEventListener("unhandledrejection", function () { show("script-error"); });
+  root.addEventListener("unhandledrejection", function (event) {
+    var reason = event && event.reason;
+    if (reason && reason.connection) return;
+    show("script-error");
+  });
   root.addEventListener("load", function () {
     root.setTimeout(function () { if (!ready()) show("load-failed"); }, 6000);
   });

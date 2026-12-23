@@ -174,3 +174,76 @@
 .group-label { font-weight: 700; min-width: 9rem; }
 .easy-dialog { width: min(44rem, 94vw); max-height: 90dvh; }
 .easy-dialog .dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+
+/* Price levels on Results: one slim row of chips, all on at first. */
+.level-filter {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: -6px 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+.level-filter .group-label { min-width: 0; font-size: .92rem; }
+.level-filter .hint { font-size: .85rem; color: var(--muted); }
+.level-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.level-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 4px 14px 4px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: .92rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.level-chip::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border: 2px solid currentColor;
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+.level-chip[aria-pressed="true"] { color: var(--text); border-color: var(--blue); background: var(--surface-blue); }
+.level-chip[aria-pressed="true"]::before {
+  border-color: var(--blue);
+  background: var(--blue) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath d='M2.5 6.2l2.3 2.3 4.7-4.9' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 10px no-repeat;
+}
+.level-chip:focus-visible { outline: 3px solid var(--focus, var(--blue)); outline-offset: 2px; }
+
+/* Several price levels: compact tables in place of the three big tiles. */
+.metrics.metrics-many { display: block; }
+.level-table table { min-width: 0; }
+.level-table th[scope="row"] { white-space: nowrap; }
+.ahead { font-weight: 700; }
+.ahead.buy { color: var(--chart-buy-dark); }
+.ahead.rent { color: var(--green, var(--chart-rent)); }
+.plain-level { border: 1px solid var(--line); border-radius: 8px; padding: 6px 12px; }
+.plain-level + .plain-level { margin-top: 8px; }
+.plain-level > summary { cursor: pointer; font-weight: 700; padding: 4px 0; }
+.easy-level { margin: 18px 0 4px; border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+
+/* Data used: the price level choice, and chips for calculated and typed values. */
+.level-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.level-picker .group-label { min-width: 0; }
+.count-chip.Calculated { background: var(--surface-green); border-color: var(--line-green); }
+.count-chip.User { background: var(--surface-blue); border-color: var(--blue); }
+
+/* Report preview with several price levels. */
+.report-level + .report-level { margin-top: 28px; padding-top: 18px; border-top: 2px solid var(--line); }
+.report-level-title { margin: 0 0 6px; font-size: 1.25rem; }
+.pdf-level { margin: 0; min-width: 12rem; }
+.report-actions-top { align-items: end; }
+
+/* Basic comparison page (no scripts needed). */
+.basic-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 14px 18px; }
+.basic-form .actions { margin-top: 18px; }
+.level-chips.single .level-chip { padding: 4px 16px; }
+.level-chips.single .level-chip::before { display: none; }

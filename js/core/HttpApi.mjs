@@ -1,11 +1,24 @@
 import { Config } from "./Config.mjs";
 
 const NO_INTERNET = "Your device seems to be offline. Check your internet connection and try again.";
-const SERVER_DOWN = "Your internet works, but Market Mirror's server could not be reached just now. Try again in a minute, or use the basic version of the comparison at https://142.44.240.172/api/basic/compare.";
+const SERVER_DOWN = "Market Mirror's server is not answering right now. Your details are kept; try again in a minute.";
 
 /** Which problem stopped the request: no internet on this device, or Market Mirror's server not answering. */
 export function connectionMessage(nav = globalThis.navigator) {
   return nav && nav.onLine === false ? NO_INTERNET : SERVER_DOWN;
+}
+
+/** A request that never reached the server: the page shows one banner at the top instead of a note inside a form. */
+export function connectionError(nav = globalThis.navigator, doc = globalThis.document) {
+  const error = new Error(connectionMessage(nav));
+  error.connection = true;
+  error.offline = Boolean(nav && nav.onLine === false);
+  try {
+    doc?.dispatchEvent?.(new CustomEvent("mm-connection", { detail: { offline: error.offline, message: error.message } }));
+  } catch {
+    return error;
+  }
+  return error;
 }
 
 export class HttpApi {
@@ -26,7 +39,7 @@ export class HttpApi {
     try {
       response = await this.#fetcher(Config.apiUrl(path), options);
     } catch {
-      throw new Error(connectionMessage());
+      throw connectionError();
     }
     if (!response.ok) {
       const data = await response.json().catch(() => ({ detail: `The request did not complete (HTTP ${response.status}).` }));
@@ -42,7 +55,7 @@ export class HttpApi {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body)
     }).catch(() => {
-      throw new Error(connectionMessage());
+      throw connectionError();
     });
     if (!response.ok) throw new Error("The report could not be created. Please try again.");
     return response.blob();

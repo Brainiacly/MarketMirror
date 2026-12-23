@@ -21,10 +21,68 @@ export class PublicPage {
     page.shell.start();
     PublicPage.showPictures(document);
     PublicPage.estimatesNotice(document);
+    PublicPage.connectionBanner(document, window);
+    PublicPage.keepPageInPlace(document, window);
     page.showResultsLink();
     page.loadView();
     page.start();
     return page;
+  }
+
+  /* When the server cannot be reached, one banner at the very top says so, stays in view while scrolling, and offers Try again. */
+  static connectionBanner(doc, win) {
+    const show = (offline) => {
+      let box = doc.getElementById("connectionBanner");
+      if (!box) {
+        box = doc.createElement("div");
+        box.id = "connectionBanner";
+        box.className = "banner warn connection-banner";
+        box.setAttribute("role", "alert");
+        const main = doc.getElementById("main");
+        if (!main) return null;
+        main.insertBefore(box, main.firstChild);
+      }
+      const status = /status\.html$/.test(win?.location?.pathname || "") ? "" : ' <a href="status.html">Check Status</a>';
+      box.innerHTML = offline
+        ? "<p><strong>Your device is offline.</strong> Check your internet connection, then try again. Your details are kept.</p>"
+          + '<div class="banner-actions"><button type="button" class="btn btn-primary btn-small" data-retry>Try again</button></div>'
+        : "<p><strong>Market Mirror's server is not answering right now.</strong> Your details are kept. It is usually back within a few minutes.</p>"
+          + `<div class="banner-actions"><button type="button" class="btn btn-primary btn-small" data-retry>Try again</button>${status}</div>`;
+      box.querySelector("[data-retry]").addEventListener("click", () => win.location.reload());
+      box.hidden = false;
+      return box;
+    };
+    doc.addEventListener?.("mm-connection", (event) => show(Boolean(event.detail?.offline)));
+    win?.addEventListener?.("online", () => { const box = doc.getElementById("connectionBanner"); if (box) win.location.reload(); });
+    return show;
+  }
+
+  /* On wide screens only the middle of the page scrolls. A jump to a section scrolls that middle part alone, so the header and footer never slide out of place. */
+  static keepPageInPlace(doc, win) {
+    const frame = doc.getElementById("main");
+    if (!frame || !win?.matchMedia) return false;
+    const wide = () => !win.matchMedia("(max-width: 640px)").matches;
+    const settle = () => { if (wide()) { const el = doc.scrollingElement || doc.documentElement; if (el && el.scrollTop) el.scrollTop = 0; if (doc.body && doc.body.scrollTop) doc.body.scrollTop = 0; } };
+    const jump = (id, smooth) => {
+      const target = id && doc.getElementById(id);
+      if (!target || !frame.contains(target) || !wide()) return false;
+      const top = target.getBoundingClientRect().top - frame.getBoundingClientRect().top + frame.scrollTop - 12;
+      frame.scrollTo({ top: Math.max(0, top), behavior: smooth ? "smooth" : "auto" });
+      if (!target.hasAttribute("tabindex")) target.setAttribute("tabindex", "-1");
+      target.focus?.({ preventScroll: true });
+      settle();
+      return true;
+    };
+    doc.addEventListener("click", (event) => {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (!link || link.hasAttribute("data-about") || event.defaultPrevented) return;
+      const id = decodeURIComponent(link.getAttribute("href").slice(1));
+      if (id && jump(id, true)) { event.preventDefault(); win.history?.replaceState?.(null, "", `#${id}`); }
+    });
+    win.addEventListener("scroll", settle, { passive: true });
+    win.addEventListener("resize", settle);
+    win.addEventListener("load", () => { settle(); const id = decodeURIComponent((win.location.hash || "").slice(1)); if (id && id !== "about") jump(id, false); });
+    return true;
   }
 
   /* The estimates reminder shows on every comparison page until the visitor closes it for this browser session. */

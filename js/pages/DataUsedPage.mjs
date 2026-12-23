@@ -27,7 +27,10 @@ export class DataUsed {
     const all = result?.sources || [];
     const pick = (k) => all.find((s) => s.key === k);
     if (key === "home") return [pick(TIERS[result?.scenario?.price_tier] || "home"), pick("fhfa")].filter(Boolean);
-    if (key === "rate") return [pick("rate30"), pick("rate15")].filter(Boolean);
+    if (key === "rate") {
+      const term = Number(result?.scenario?.term);
+      return (term === 15 || term === 30 ? [pick(`rate${term}`)] : [pick("rate15"), pick("rate30")]).filter(Boolean);
+    }
     return [pick(key)].filter(Boolean);
   }
 
@@ -36,8 +39,9 @@ export class DataUsed {
     const monthly = result?.monthly || [];
     if (key === "rate") {
       const p = monthly[0]?.market_provenance?.rate || {};
-      return [{ month: p.as_of || monthly[0]?.month, value: p.value, kind: p.classification || "Historical",
-                how: p.method || (p.classification === "User-entered" ? "Entered by you under Change assumptions" : "Published rate for the starting month") }];
+      const month = p.as_of || monthly[0]?.month;
+      const kind = p.classification || "Historical";
+      return [{ month, value: p.value, kind, how: DataUsed.rateSource(result, p, month) }];
     }
     return monthly.map((m) => {
       const p = m.market_provenance?.[key] || {};
@@ -49,8 +53,26 @@ export class DataUsed {
     });
   }
 
+  /** Where the starting mortgage rate came from, in plain words: the published series, the calculation, an estimate, a forecast, or the visitor's own rate. */
+  static rateSource(result, p, month) {
+    const term = Number(result?.scenario?.term) || 30;
+    const kind = p.classification || "Historical";
+    const when = Format.monthName(month);
+    if (kind === "User-entered") {
+      const from = Number(result?.rate_typed_for);
+      return from && from !== term
+        ? `Typed by you under Change assumptions for the ${from}-year loan, and still used for this ${term}-year loan. The ${term}-year rate for ${when} was not used.`
+        : `Typed by you under Change assumptions for this ${term}-year loan. The ${term === 15 || term === 30 ? "published" : "calculated"} rate for ${when} was not used.`;
+    }
+    if (kind === "Calculated") return `${p.method || `Calculated for a ${term}-year loan from the 15- and 30-year rates`} published by Freddie Mac for ${when}. Only the 15- and 30-year rates are published.`;
+    const from = p.source === "rate" ? `rate${term}` : p.source;
+    if (kind === "Estimated") return `Estimated${p.method ? ` ${METHODS[p.method.toLowerCase()] ?? `(${p.method})`}` : ""}${from ? ` (from the ${ResultViews.SOURCES[from] ?? from})` : ""}. Freddie Mac has no ${term}-year rate for ${when}.`;
+    if (kind === "Forecast") return `Forecast${p.method ? ` (${p.method})` : ""}: ${when} is after the last published rate.`;
+    return `${ResultViews.SOURCES[`rate${term}`] ?? `Freddie Mac ${term}-year mortgage rate`}, published for ${when}.`;
+  }
+
   static counts(rows) {
-    const c = { Historical: 0, Estimated: 0, Forecast: 0, other: 0 };
+    const c = { Historical: 0, Estimated: 0, Forecast: 0, Calculated: 0, "User-entered": 0, other: 0 };
     for (const r of rows) c[r.kind in c ? r.kind : "other"] += 1;
     return c;
   }
@@ -87,12 +109,12 @@ export class DataUsedPage extends PublicPage {
   start() {
     const history = new RunHistory(this.session);
     const wanted = new URLSearchParams(this.window?.location?.search || "").get("run");
-    this.#run = RunHistory.shown((wanted && history.find(wanted)) || history.current);
+    const saved = (wanted && history.find(wanted)) || history.current;
+    this.#run = RunHistory.shown(saved);
     if (!this.#run) { this.byId("noData").hidden = false; return; }
     this.byId("dataUsed").hidden = false;
-    const r = this.#run;
-    this.byId("dataContext").textContent = `Run ${r.number}: ${Format.monthName(r.monthly?.[0]?.month || r.comparison_start)} to ${Format.monthName(r.monthly?.at(-1)?.month || r.data_through)}, `
-      + `${Format.plural(r.monthly?.length || 0, "month")}. ${r.summary || ""}`;
+    this.#levelPicker(saved);
+    this.#context();
     this.byId("seriesTabs").innerHTML = DataUsed.SERIES.map((s) => `<button type="button" role="tab" id="series-${s.key}" aria-selected="${s.key === this.#key}" aria-controls="seriesPanel">${Html.escape(s.name)}</button>`).join("");
     this.byId("seriesTabs").addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) { this.#key = b.id.replace("series-", ""); this.#render(); } });
     this.byId("seriesTabs").addEventListener("keydown", (e) => {
@@ -103,13 +125,38 @@ export class DataUsedPage extends PublicPage {
     });
     for (const f of ["all", "Historical", "Estimated", "Forecast"]) this.byId(`filter-${f}`)?.addEventListener("click", () => { this.#filter = f; this.#render(); });
     this.byId("downloadData").addEventListener("click", () => {
-      const blob = new Blob([DataUsed.csv(r)], { type: "text/csv" });
+      const now = this.#run;
+      const blob = new Blob([DataUsed.csv(now)], { type: "text/csv" });
       const a = this.document.createElement("a");
-      a.href = URL.createObjectURL(blob); a.download = `market-mirror-run-${r.number}-data-used.csv`; a.click();
+      a.href = URL.createObjectURL(blob); a.download = `market-mirror-run-${now.number}${now.levels ? `-${now.level}` : ""}-data-used.csv`; a.click();
       setTimeout(() => URL.revokeObjectURL(a.href), 1000);
     });
     this.document.addEventListener("themechange", () => this.#render());
     this.#render();
+  }
+
+  /** When Results shows more than one price level, the same levels are offered here, one at a time, since each level has its own home values. */
+  #levelPicker(saved) {
+    const views = RunHistory.views(saved);
+    const box = this.byId("levelPicker");
+    if (!box || views.length < 2) return;
+    box.innerHTML = `<span class="group-label" id="levelPickerLabel">Price level</span><div class="level-chips single" role="group" aria-labelledby="levelPickerLabel">`
+      + views.map((v) => `<button type="button" class="level-chip" data-tier="${v.tier}" aria-pressed="${v.tier === this.#run.level}">${Html.escape(v.name)}</button>`).join("") + "</div>";
+    box.hidden = false;
+    box.addEventListener("click", (event) => {
+      const button = event.target.closest?.("[data-tier]");
+      if (!button) return;
+      this.#run = RunHistory.shown(saved, button.dataset.tier);
+      for (const b of box.querySelectorAll("[data-tier]")) b.setAttribute("aria-pressed", String(b === button));
+      this.#context();
+      this.#render();
+    });
+  }
+
+  #context() {
+    const r = this.#run;
+    this.byId("dataContext").textContent = `Run ${r.number}${r.levels ? `, ${r.level} price level` : ""}: ${Format.monthName(r.monthly?.[0]?.month || r.comparison_start)} to ${Format.monthName(r.monthly?.at(-1)?.month || r.data_through)}, `
+      + `${Format.plural(r.monthly?.length || 0, "month")}. ${r.summary || ""}`;
   }
 
   #render() {
@@ -120,8 +167,15 @@ export class DataUsedPage extends PublicPage {
     }
     const rows = DataUsed.rows(r, key), counts = DataUsed.counts(rows);
     this.byId("seriesNote").textContent = series.note;
-    this.byId("seriesCounts").innerHTML = [["Historical", "historical"], ["Estimated", "estimated"], ["Forecast", "forecast"]]
-      .map(([k, label]) => `<span class="count-chip ${k}"><strong>${counts[k]}</strong> ${label}</span>`).join("");
+    const chips = [["Historical", "historical", "Historical"], ["Estimated", "estimated", "Estimated"], ["Forecast", "forecast", "Forecast"], ["Calculated", "calculated", "Calculated"], ["User-entered", "typed by you", "User"]]
+      .filter(([k]) => key !== "rate" ? ["Historical", "Estimated", "Forecast"].includes(k) || counts[k] : counts[k]);
+    this.byId("seriesCounts").innerHTML = chips.map(([k, label, css]) => `<span class="count-chip ${css}"><strong>${counts[k]}</strong> ${label}</span>`).join("");
+    const one = key === "rate";
+    const title = one ? "Starting mortgage rate" : "Every month used";
+    if (this.byId("seriesTableTitle")) this.byId("seriesTableTitle").textContent = title;
+    this.byId("seriesTable")?.setAttribute("aria-label", title);
+    this.byId("monthFilters")?.toggleAttribute("hidden", one);
+    if (one) this.#filter = "all";
     this.byId("seriesSources").innerHTML = DataUsed.sources(r, key).map((s) => `<li><strong>${Html.escape(ResultViews.SOURCES[s.key] ?? s.key)}</strong>`
       + `<span>Downloaded ${Html.escape(Format.displayDates(String(s.retrieved_at || "").slice(0, 10)) || "—")}</span>`
       + (s.url ? `<a href="${Html.escape(s.url)}" target="_blank" rel="noopener">Open the original file</a>` : "")
@@ -137,7 +191,7 @@ export class DataUsedPage extends PublicPage {
       chart.innerHTML = LineChart.render({ months: rows.map((x) => x.month), series: [{ name: series.name, values: rows.map((x) => x.value), color: "var(--chart-buy)" }],
         kinds: rows.map((x) => x.kind), format: (v) => DataUsed.format(key, v), title: `${series.name} by month`, width: 900 });
     }
-    this.byId("seriesTable").innerHTML = Html.table(`${series.name}: every month used`, [{ title: "Month" }, { title: "Value", num: true }, { title: "Type" }, { title: "Where it came from" }],
+    this.byId("seriesTable").innerHTML = Html.table(key === "rate" ? "Starting mortgage rate, fixed for the life of the loan" : `${series.name}: every month used`, [{ title: key === "rate" ? "Starting month" : "Month" }, { title: "Value", num: true }, { title: "Type" }, { title: "Where it came from" }],
       shown.map((x) => [Html.escape(Format.monthName(x.month)), Html.escape(DataUsed.format(key, x.value)), Html.tag(x.kind), Html.escape(x.how)]), { raw: true })
       + (shown.length ? "" : '<p class="note">No months of this type in this comparison.</p>');
   }

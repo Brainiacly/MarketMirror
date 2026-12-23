@@ -56,7 +56,10 @@ test("comparison inputs reject cash outside a reasonable range", () => {
   assert.equal(InputRules.cashProblem("500"), "");
   assert.equal(InputRules.cashProblem("50,000,000"), "");
   assert.match(InputRules.cashProblem("0"), /more than \$0/);
-  assert.match(InputRules.termNote("20"), /estimated from the 15- and 30-year rates/);
+  assert.match(InputRules.termNote("20"), /calculated from Freddie Mac's published 15- and 30-year rates/);
+  assert.equal(InputRules.termLabel(15), "15-year fixed · published rate");
+  assert.equal(InputRules.termLabel(25), "25-year fixed · calculated rate");
+  assert.deepEqual(InputRules.TERMS, ["5", "10", "15", "20", "25", "30", "35", "40", "45", "50"]);
   assert.equal(InputRules.cashProblem("80,000"), "");
 });
 
@@ -180,7 +183,7 @@ test("the admin preview reads its settings from the address and ignores anything
 test("the data-used viewer lists every month with its type, source file and plain method", async () => {
   const { DataUsed } = await import("../js/pages/DataUsedPage.mjs");
   const result = {
-    scenario: { price_tier: "middle" },
+    scenario: { price_tier: "middle", term: 20 },
     sources: [{ key: "home", url: "https://z/home.csv", retrieved_at: "2026-12-01T00:00:00", sha256: "ab" }, { key: "rent", url: "https://z/rent.csv", retrieved_at: "2026-12-01" },
               { key: "rate30", url: "https://f/30" }, { key: "rate15", url: "https://f/15" }, { key: "fhfa", url: "https://h/f" }],
     monthly: [
@@ -193,13 +196,47 @@ test("the data-used viewer lists every month with its type, source file and plai
   assert.match(rows[0].how, /^Estimated from home values, using the usual ratio/);
   assert.equal(rows[1].how, "Published value from the downloaded file");
   assert.equal(rows[2].how, "Forecast (LSTM model)");
-  assert.deepEqual(DataUsed.counts(rows), { Historical: 1, Estimated: 1, Forecast: 1, other: 0 });
+  assert.deepEqual(DataUsed.counts(rows), { Historical: 1, Estimated: 1, Forecast: 1, Calculated: 0, "User-entered": 0, other: 0 });
   assert.deepEqual(DataUsed.sources(result, "home").map((s) => s.key), ["home", "fhfa"]);
-  assert.deepEqual(DataUsed.sources(result, "rate").map((s) => s.key), ["rate30", "rate15"]);
+  assert.deepEqual(DataUsed.sources(result, "rate").map((s) => s.key), ["rate15", "rate30"]);
   assert.equal(DataUsed.rows(result, "rate")[0].value, 4.1);
+  assert.match(DataUsed.rows(result, "rate")[0].how, /^Calculated for a 20-year loan from the 15- and 30-year rates published by Freddie Mac for December 2014\. Only the 15- and 30-year rates are published\./);
+  const published = { scenario: { term: 15 }, sources: result.sources, monthly: [{ month: "2016-01", market_provenance: { rate: { classification: "Historical", value: 3.155, as_of: "2016-01" } } }] };
+  assert.deepEqual(DataUsed.sources(published, "rate").map((s) => s.key), ["rate15"]);
+  assert.equal(DataUsed.rows(published, "rate")[0].how, "Freddie Mac 15-year mortgage rate (FRED), published for January 2016.");
+  const typed = (from) => ({ scenario: { term: 15 }, rate_typed_for: from, monthly: [{ month: "2016-01", market_provenance: { rate: { classification: "User-entered", value: 4, as_of: "2016-01" } } }] });
+  assert.match(DataUsed.rows(typed(30), "rate")[0].how, /^Typed by you under Change assumptions for the 30-year loan, and still used for this 15-year loan\./);
+  assert.match(DataUsed.rows(typed(15), "rate")[0].how, /^Typed by you under Change assumptions for this 15-year loan\. The published rate for January 2016 was not used\./);
+  assert.match(ResultViews.notices(typed(30)), /typed for the 30-year loan and is also used for this 15-year loan/);
+  assert.equal(ResultViews.notices(typed(15)), "");
   assert.equal(DataUsed.format("rent", 1500), "$1,500");
   assert.match(DataUsed.csv(result), /^Month,Home value,Home value type,Rent,Rent type/);
   assert.match(DataUsed.csv(result), /Source rent,https:\/\/z\/rent\.csv,downloaded 2026-12-01/);
+});
+
+test("a published rate shown rounded is never counted as typed, and a typed rate remembers its loan term", () => {
+  assert.equal(ScenarioDraft.typed("rate_override", "3.16", 3.155), false);
+  assert.equal(ScenarioDraft.typed("rate_override", "3.17", 3.165), false);
+  assert.equal(ScenarioDraft.typed("rate_override", "3.155", 3.155), false);
+  assert.equal(ScenarioDraft.typed("rate_override", "3.5", 3.155), true);
+  assert.equal(ScenarioDraft.typed("rate_override", "3.15", 3.155), true);
+  assert.equal(ScenarioDraft.typed("rate_override", "", 3.155), false);
+  assert.equal(ScenarioDraft.typed("rate_override", "4", undefined), true);
+  assert.equal(ScenarioDraft.typed("closing", "2.5", 0.025), false);
+  assert.equal(ScenarioDraft.typed("closing", "3", 0.025), true);
+  assert.equal(ScenarioDraft.typed("price_override", "650,000", 649999.6), false);
+  assert.equal(ScenarioDraft.typed("price_override", "700,000", 649999.6), true);
+  for (let k = 200; k < 1200; k++) {
+    const system = k / 400;
+    assert.equal(ScenarioDraft.typed("rate_override", ScenarioDraft.display("rate_override", system), system), false, String(system));
+  }
+  assert.deepEqual(ScenarioDraft.rateCarried({ rate_override: "4.5", rate_term: "30" }, "15"), { rate: "4.5", from: 30, to: 15 });
+  assert.equal(ScenarioDraft.rateCarried({ rate_override: "4.5", rate_term: "15" }, "15"), null);
+  assert.equal(ScenarioDraft.rateCarried({ rate_override: "", rate_term: "30" }, "15"), null);
+  const draft = new ScenarioDraft(memorySession());
+  draft.saveAssumptions({ rate_override: "4.5", rate_term: "30" });
+  assert.equal(draft.payload().rate_override, 4.5);
+  assert.equal("rate_term" in draft.payload(), false);
 });
 
 test("with no price level chosen every level runs and Results switches between them", () => {
@@ -226,15 +263,26 @@ test("with no price level chosen every level runs and Results switches between t
   assert.match(ResultViews.levelName("all"), /all three/);
 });
 
-test("the price level chosen on Results is remembered for the report and the other pages", () => {
+test("Results shows every price level until the filter narrows it, and the report and data pages follow", () => {
   const history = new RunHistory(memorySession());
-  const one = (tier, buy) => ({ scenario: { year: 2012, price_tier: tier }, final: { buy } });
+  const one = (tier, buy) => ({ scenario: { year: 2012, price_tier: tier }, final: { buy, rent: 2 } });
   const run = history.add(AssumptionsPage.allLevels(["middle", "lower", "upper"], [one("middle", 2), one("lower", 1), one("upper", 3)]));
+  assert.deepEqual(RunHistory.tiers(history.current), ["lower", "middle", "upper"]);
+  assert.deepEqual(RunHistory.views(history.current).map((v) => [v.name, v.run.final.buy]), [["Lower", 1], ["Middle", 2], ["Upper", 3]]);
+  history.setTiers(run.id, ["upper", "middle"]);
+  assert.deepEqual(RunHistory.tiers(history.current), ["middle", "upper"]);
   assert.equal(RunHistory.shown(history.current).scenario.price_tier, "middle");
-  history.setLevel(run.id, "lower");
-  assert.equal(RunHistory.shown(history.current).final.buy, 1);
-  assert.equal(RunHistory.shown(history.current).scenario.price_tier, "lower");
-  history.setLevel(run.id, "missing");
-  assert.equal(RunHistory.shown(history.current).scenario.price_tier, "lower");
+  history.setTiers(run.id, ["missing"]);
+  assert.deepEqual(RunHistory.tiers(history.current), ["lower", "middle", "upper"]);
   assert.equal(RunHistory.shown(null), null);
+  assert.deepEqual(RunHistory.views({ scenario: { price_tier: "upper" }, final: {} }).map((v) => v.name), [null]);
+  const views = RunHistory.views(history.current);
+  assert.match(ResultViews.levelsHeadline(views), /depends on the price level under these assumptions: buying ends ahead at the upper level; renting and investing ends ahead at the lower level; the two paths finish even at the middle level\./);
+  assert.match(ResultViews.levelsHeadline(views.slice(2)), /^Buying finished ahead/);
+  assert.match(ResultViews.levelMetrics(views), /Lower.*Middle.*Upper/s);
+  assert.match(ResultViews.context({ scenario: { city: "San Diego, CA", cash: 1, loan: "va", term: 20 }, comparison_start: "2012-01", data_through: "2014-01" }, ["lower", "upper"]), /lower and upper price levels/);
+  const series = ResultsPage.levelSeries(views, [["Buying", "b", "#2b7de9"], ["Renting", "r", "#14a77b"]], (v, key) => (key === "r" ? [1, 2] : [v.run.final.buy, 0]));
+  assert.deepEqual(series.map((s) => s.name), ["Buying · Lower", "Buying · Middle", "Buying · Upper", "Renting"]);
+  assert.notEqual(series[0].color, series[1].color);
+  assert.equal(ResultsPage.tint("#2b7de9", "middle"), "#2b7de9");
 });

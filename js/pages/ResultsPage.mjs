@@ -20,6 +20,7 @@ const BLUE_DARK = "var(--chart-buy-dark)";
 const BLUE_MID = "var(--chart-buy-mid)";
 const BLUE_PALE = "var(--chart-buy-pale)";
 const STYLES = Object.freeze(["line", "area", "bars", "pie"]);
+const VIEW_KEY = "resultsView";
 const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "Stock market return", cpi: "Consumer Price Index" });
 
 const TABS = Object.freeze({
@@ -89,6 +90,10 @@ export class ResultsPage extends PublicPage {
   static TABS = TABS;
 
   #run = null;
+  #pickRows = (rows) => rows;
+  #saved = null;
+  #views = [];
+  #history = null;
   #tab = "overview";
   #rows = "year";
   #marketKey = "home";
@@ -119,7 +124,12 @@ export class ResultsPage extends PublicPage {
     return row.market_provenance?.[key]?.classification || ResultsPage.kindOf(row);
   }
 
-  static exportCsv(result) {
+  static exportCsv(result, views = null) {
+    if (views && views.length > 1) {
+      const head = ResultsPage.exportCsv(views[0].run).split("\n")[0];
+      const lines = views.flatMap((v) => ResultsPage.exportCsv(v.run).split("\n").slice(1).map((line) => `${v.name},${line}`));
+      return [`Price level,${head}`, ...lines].join("\n");
+    }
     const columns = [["Year", "year"], ["Month ending", "month"], ["Figures", "label"], ["Buying wealth", "buy"], ["Renting wealth", "rent"],
       ["Home value", "home"], ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"],
       ["Owning cost that month", "owner_cost"], ["Rent and insurance that month", "rent_cost"], ["Buyer invested that month", "owner_contribution"],
@@ -136,9 +146,30 @@ export class ResultsPage extends PublicPage {
     return "";
   }
 
+  /** The tint of a color for one price level: deeper for lower-priced homes, lighter for higher-priced homes, so several levels can share one graph. */
+  static tint(color, tier) {
+    const hex = /^#([0-9a-f]{6})$/i.exec(String(LineChart.color(color)).trim());
+    if (!hex || tier === "middle") return color;
+    const n = parseInt(hex[1], 16), mix = tier === "lower" ? [0, 0.32] : [255, 0.42];
+    const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (mix[0] - v) * mix[1]));
+    return `#${c.map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  /** Lines for one graph across the price levels shown. A line that is the same at every level is drawn once. */
+  static levelSeries(views, spec, valueOf) {
+    return spec.flatMap(([name, key, color]) => {
+      const per = views.map((v) => ({ v, values: valueOf(v, key) }));
+      const same = per.every((p) => p.values.length === per[0].values.length && p.values.every((x, i) => x === per[0].values[i] || (!Number.isFinite(x) && !Number.isFinite(per[0].values[i]))));
+      if (views.length < 2 || same) return [{ name, color, values: per[0].values }];
+      return per.map((p) => ({ name: `${name} · ${p.v.name}`, color: ResultsPage.tint(color, p.v.tier), values: p.values }));
+    });
+  }
+
   start() {
     const history = new RunHistory(this.session);
-    this.#run = history.current || (this.isPrototype ? PrototypeApi.preview() : null);
+    this.#history = history;
+    this.#saved = history.current || (this.isPrototype ? PrototypeApi.preview() : null);
+    this.#run = this.#saved;
     if (!this.#run) {
       this.byId("noResults").hidden = false;
       return;
@@ -148,12 +179,46 @@ export class ResultsPage extends PublicPage {
       : "In the working site, Results opens after Run comparison and stays empty until then. The values are calculated starting in Week 2.");
     const survey = new URLSearchParams(this.window.location.search || "").get("survey");
     this.byId("actionStatus").textContent = ResultsPage.surveyMessage(survey, this.isPrototype);
+    const place = this.#restoreView();
     this.#bindEvents();
     this.byId("report").hidden = false;
-    this.#renderLevels(history);
+    this.#renderFilter(history);
     this.#renderSummary();
     this.#savedRuns(history);
     this.#compareWith(history);
+    this.#keepView(place);
+  }
+
+  /** Back to results returns to the same run, price levels, tab, graph type and scroll position. */
+  #restoreView() {
+    const view = this.session.load()[VIEW_KEY];
+    if (!view || view.id !== this.#saved?.id) return null;
+    if (TABS[view.tab]) this.#tab = view.tab;
+    if (view.rows === "year" || view.rows === "month") this.#rows = view.rows;
+    if (STYLES.includes(view.style)) this.#style = view.style;
+    if (SERIES_NAMES[view.marketKey]) this.#marketKey = view.marketKey;
+    return view;
+  }
+
+  #scroller() {
+    const frame = this.byId("main");
+    return frame && frame.scrollHeight > frame.clientHeight + 1 && this.window.getComputedStyle?.(frame).overflowY !== "visible" ? frame : this.document.scrollingElement;
+  }
+
+  #keepView(place) {
+    const save = () => {
+      const scroller = this.#scroller();
+      this.session.store({ [VIEW_KEY]: { id: this.#saved.id, tab: this.#tab, rows: this.#rows, style: this.#style, marketKey: this.#marketKey, top: scroller ? scroller.scrollTop : 0 } });
+    };
+    this.window.addEventListener?.("pagehide", save);
+    this.document.addEventListener?.("click", (event) => {
+      const link = event.target.closest?.("a[href]");
+      if (link && !link.getAttribute("href").startsWith("#")) save();
+    });
+    if (place && Number.isFinite(place.top) && place.top > 0) {
+      const go = () => { const scroller = this.#scroller(); if (scroller) scroller.scrollTop = place.top; };
+      this.window.requestAnimationFrame ? this.window.requestAnimationFrame(() => this.window.requestAnimationFrame(go)) : go();
+    }
   }
 
   // Saved results: how many are kept, which one is showing, and View or Delete for each.
@@ -212,56 +277,89 @@ export class ResultsPage extends PublicPage {
     box.hidden = false;
   }
 
-  /** A run made for every price level shows one level at a time; the switch changes which level every view shows. */
   static LEVELS = [["lower", "Lower"], ["middle", "Middle"], ["upper", "Upper"]];
 
   static showLevel(run, tier) {
-    return RunHistory.shown(run?.levels ? { ...run, level: tier } : run);
+    return RunHistory.shown(run, tier);
   }
 
-  #renderLevels(history) {
-    const box = this.byId("levelSwitch");
+  /** One slim row of price levels at the top. All are shown at first; select a level to hide or show it. At least one stays shown. */
+  #renderFilter(history) {
+    const box = this.byId("levelFilter");
+    const have = ResultsPage.LEVELS.filter(([tier]) => this.#saved.levels?.[tier]);
+    this.#applyTiers();
     if (!box) return;
-    const levels = this.#run.levels;
-    box.hidden = !levels;
-    if (!levels) return;
-    this.#run = RunHistory.shown(this.#run);
-    const choices = ResultsPage.LEVELS.filter(([tier]) => levels[tier]).map(([tier, name]) =>
-      `<label class="check"><input type="radio" name="level" value="${tier}"${tier === this.#run.level ? " checked" : ""}> ${name}</label>`).join("");
-    box.innerHTML = `<legend>Home price level</legend>${choices}<p class="hint">Each level is its own comparison with that level's home price.</p>`;
-    box.addEventListener("change", (event) => {
-      if (event.target?.name !== "level") return;
-      this.#run = ResultsPage.showLevel(this.#run, event.target.value);
-      history?.setLevel(this.#run.id, event.target.value);
+    box.hidden = have.length < 2;
+    if (have.length < 2) return;
+    const draw = () => {
+      const shown = this.#views.map((v) => v.tier);
+      box.innerHTML = '<span class="group-label" id="levelFilterLabel">Price levels</span>'
+        + '<div class="level-chips" role="group" aria-labelledby="levelFilterLabel">'
+        + have.map(([tier, name]) => `<button type="button" class="level-chip" data-tier="${tier}" aria-pressed="${shown.includes(tier)}">${name}</button>`).join("")
+        + '</div><span class="hint">Select a level to hide or show it.</span>';
+    };
+    draw();
+    box.addEventListener("click", (event) => {
+      const button = event.target.closest?.("[data-tier]");
+      if (!button) return;
+      const shown = this.#views.map((v) => v.tier);
+      const tier = button.dataset.tier;
+      const next = shown.includes(tier) ? shown.filter((t) => t !== tier) : [...shown, tier];
+      if (!next.length) { this.byId("actionStatus").textContent = "At least one price level stays shown."; return; }
+      history?.setTiers(this.#saved.id, next);
+      this.#saved = { ...this.#saved, tiers: RunHistory.TIERS.filter((t) => next.includes(t)) };
+      this.#applyTiers();
+      draw();
+      box.querySelector(`[data-tier="${tier}"]`)?.focus?.();
       this.#renderSummary();
-      this.byId("actionStatus").textContent = `Showing the ${event.target.value} price level.`;
+      this.byId("actionStatus").textContent = `Showing the ${ResultViews.listWords(this.#views.map((v) => v.name.toLowerCase()))} price level${this.#views.length > 1 ? "s" : ""}.`;
     });
+  }
+
+  #applyTiers() {
+    this.#views = RunHistory.views(this.#saved);
+    this.#run = this.#views[0]?.run || this.#saved;
+  }
+
+  get #many() {
+    return this.#views.length > 1;
   }
 
   #renderSummary() {
     const result = this.#run;
+    const many = this.#many;
+    const views = this.#views;
     this.byId("runBadge").textContent = `Run ${result.number}`;
-    this.byId("scenarioContext").textContent = ResultViews.context(result);
-    this.byId("headline").textContent = result.summary;
-    // In plain words: the server's explanation of this run (runs saved before this feature have none).
-    const story = Array.isArray(result.plain_story) ? result.plain_story : [];
+    this.byId("scenarioContext").textContent = ResultViews.context(result, this.#saved.levels ? views.map((v) => v.tier) : []);
+    this.byId("headline").textContent = many ? ResultViews.levelsHeadline(views) : result.summary;
+    // In plain words: the server's explanation of each level shown (runs saved before this feature have none).
+    const part = (s) => `<section class="plain-part"><h3>${Html.escape(s.title)}</h3><p>${Html.escape(s.text)}</p></section>`;
+    const stories = views.map((v) => ({ v, story: Array.isArray(v.run.plain_story) ? v.run.plain_story : [] }));
+    const any = stories.some((x) => x.story.length);
     const plain = this.byId("plainWords");
+    const storyHtml = many
+      ? stories.filter((x) => x.story.length).map((x, i) => `<details class="plain-level"${i === 0 ? " open" : ""}><summary>${Html.escape(x.v.name)} price level</summary>${x.story.map(part).join("")}</details>`).join("")
+      : (stories[0]?.story || []).map(part).join("");
     if (plain) {
-      plain.hidden = !story.length;
-      this.byId("plainStory").innerHTML = story.map((s) => `<section class="plain-part"><h3>${Html.escape(s.title)}</h3><p>${Html.escape(s.text)}</p></section>`).join("");
+      plain.hidden = !any;
+      this.byId("plainStory").innerHTML = storyHtml;
     }
     const easy = this.byId("easyBody");
-    if (easy) easy.innerHTML = story.length ? this.byId("plainStory").innerHTML : `<p>${Html.escape(result.summary || "")}</p>`;
+    if (easy) {
+      easy.innerHTML = !any ? `<p>${Html.escape(many ? ResultViews.levelsHeadline(views) : result.summary || "")}</p>`
+        : many ? stories.filter((x) => x.story.length).map((x) => `<h3 class="easy-level">${Html.escape(x.v.name)} price level</h3>${x.story.map(part).join("")}`).join("") : storyHtml;
+    }
     const forecast = this.byId("forecastNote");
     if (forecast) {
-      const months = Number((result.coverage_counts || {}).Forecast) || 0;
+      const months = Math.max(0, ...views.map((v) => Number((v.run.coverage_counts || {}).Forecast) || 0));
       forecast.hidden = !months;
       forecast.textContent = months ? `Includes ${months} month${months === 1 ? "" : "s"} of forecasts. Forecasts are estimates based on past data, not guarantees.` : "";
     }
-    this.byId("metrics").innerHTML = ResultViews.metrics(result);
-    this.byId("notices").innerHTML = ResultViews.notices(result);
+    this.byId("metrics").innerHTML = many ? ResultViews.levelMetrics(views) : ResultViews.metrics(result);
+    this.byId("metrics").classList.toggle("metrics-many", many);
+    this.byId("notices").innerHTML = many ? ResultViews.levelNotices(views) : ResultViews.notices(result);
     const picture = this.byId("picture");
-    if (picture) picture.innerHTML = ResultViews.picture(result);
+    if (picture) picture.innerHTML = many ? ResultViews.levelPicture(views) : ResultViews.picture(result);
     this.byId("explanation").textContent = ResultViews.EXPLANATION;
     this.#renderTab();
   }
@@ -279,8 +377,10 @@ export class ResultsPage extends PublicPage {
     }
     this.byId("panel").setAttribute("aria-labelledby", `tab-${this.#tab}`);
     this.byId("panelTitle").textContent = spec.title;
-    this.byId("panelNote").textContent = spec.note;
-    const pieOk = this.#tab !== "market";
+    this.byId("panelNote").textContent = this.#many && this.#tab !== "market"
+      ? `${spec.note.split(". The shaded")[0].replace(/\.$/, "")}. Each price level has its own lines: deeper colors are lower-priced homes and lighter colors higher-priced homes. Lines that are the same at every level are drawn once.`
+      : spec.note;
+    const pieOk = this.#tab !== "market" && !this.#many;
     if ((this.#style === "pie" && !pieOk) || this.document.documentElement?.dataset.view === "classic") this.#style = "line";
     for (const name of STYLES) {
       const button = this.byId(`style-${name}`);
@@ -292,7 +392,10 @@ export class ResultsPage extends PublicPage {
     const monthly = ResultsPage.withTotals(result.monthly || []);
     const months = monthly.map((m) => m.month);
     const yearlyMonths = new Set((result.yearly || []).map((y) => y.month));
-    const shownRows = this.#rows === "year" ? monthly.filter((m) => yearlyMonths.has(m.month)) : monthly;
+    const pickRows = (rows) => (this.#rows === "year" ? rows.filter((m) => yearlyMonths.has(m.month)) : rows);
+    const shownRows = pickRows(monthly);
+    for (const v of this.#views) v.monthly = ResultsPage.withTotals(v.run.monthly || []);
+    this.#pickRows = pickRows;
     this.byId("rows-year").setAttribute("aria-pressed", String(this.#rows === "year"));
     this.byId("rows-month").setAttribute("aria-pressed", String(this.#rows === "month"));
     this.byId("tableTitle").textContent = `${spec.title}: ${this.#rows === "year" ? "end of each year" : "every month"}`;
@@ -353,8 +456,10 @@ export class ResultsPage extends PublicPage {
 
 
   #renderPath(spec, monthly, months, shownRows) {
-    const series = spec.series.map(([name, key, color]) => ({ name, color, values: monthly.map((m) => m[key]) }));
-    const kinds = monthly.map(ResultsPage.kindOf);
+    const many = this.#many;
+    const series = many ? ResultsPage.levelSeries(this.#views, spec.series, (v, key) => v.monthly.map((m) => m[key]))
+      : spec.series.map(([name, key, color]) => ({ name, color, values: monthly.map((m) => m[key]) }));
+    const kinds = monthly.map((m, i) => (many ? this.#views.map((v) => ResultsPage.kindOf(v.monthly[i] || m)).find((k) => k !== "Historical") || "Historical" : ResultsPage.kindOf(m)));
     if (this.#style === "pie") {
       this.byId("chart").innerHTML = this.#pie(monthly);
       // The pie totals every month, so say how many of them rest on estimated or forecast data.
@@ -363,22 +468,29 @@ export class ResultsPage extends PublicPage {
       const parts = [est && `${est} month${est === 1 ? "" : "s"} with estimated data`, fc && `${fc} forecast month${fc === 1 ? "" : "s"}`].filter(Boolean);
       this.byId("legend").innerHTML = parts.length ? `<p class="note">Includes ${parts.join(" and ")} out of ${monthly.length}. Switch to Line or Bars to see which.</p>` : "";
     } else {
-      const gap = spec.lead ? { a: 0, b: 1, describe: spec.lead, lowerLeads: Boolean(spec.lowerLeads) } : null;
+      const gap = spec.lead && !many ? { a: 0, b: 1, describe: spec.lead, lowerLeads: Boolean(spec.lowerLeads) } : null;
       this.byId("chart").innerHTML = LineChart.render({ months, series, kinds, format: Format.compactMoney, title: spec.title, width: this.#chartWidth(), style: this.#style, gap });
       let legend = LineChart.legend(series, { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
       // The final gap in words, under every chart style, so it never sits on top of the lines or labels.
-      const end = series[0].values.length - 1;
-      if (spec.lead && Number.isFinite(series[0].values[end]) && Number.isFinite(series[1].values[end])) {
-        legend = `<p class="lead-line"><strong>${Html.escape(Format.monthName(months[end]))}:</strong> ${Html.escape(spec.lead(series[0].values[end] - series[1].values[end]))}</p>` + legend;
-      }
+      const end = months.length - 1;
+      const [k0, k1] = spec.series.map(([, key]) => key);
+      const leads = spec.lead ? this.#views.map((v) => {
+        const row = (many ? v.monthly : monthly)[end] || {};
+        return Number.isFinite(row[k0]) && Number.isFinite(row[k1]) ? `${many ? `${v.name}: ` : ""}${spec.lead(row[k0] - row[k1])}` : "";
+      }).filter(Boolean) : [];
+      if (leads.length) legend = `<p class="lead-line"><strong>${Html.escape(Format.monthName(months[end]))}:</strong> ${Html.escape(leads.join("; "))}</p>` + legend;
       this.byId("legend").innerHTML = legend;
     }
     const budgetMode = Boolean(this.#run?.monthly_picture?.budget);
-    const [cols, cells] = ResultsPage.withoutBlankColumns([{ title: "Month" }, ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }],
-      shownRows.map((m) => [Html.escape(Format.monthName(m.month)), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.tag(ResultsPage.kindOf(m))]));
+    const head = [{ title: "Month" }, ...(many ? [{ title: "Price level" }] : []), ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }];
+    const line = (m, v) => [Html.escape(Format.monthName(m.month)), ...(v ? [Html.escape(v.name)] : []), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.tag(ResultsPage.kindOf(m))];
+    const body = many
+      ? this.#pickRows(monthly).flatMap((m) => this.#views.map((v) => line(v.monthly.find((x) => x.month === m.month) || m, v)))
+      : shownRows.map((m) => line(m, null));
+    const [cols, cells] = ResultsPage.withoutBlankColumns(head, body);
     this.byId("table").innerHTML = Html.table(spec.title, cols, cells, { raw: true });
     return (i) => {
-      const lead = spec.lead && Number.isFinite(series[0].values[i]) && Number.isFinite(series[1].values[i]) ? `. ${spec.lead(series[0].values[i] - series[1].values[i])}` : "";
+      const lead = !many && spec.lead && Number.isFinite(series[0].values[i]) && Number.isFinite(series[1].values[i]) ? `. ${spec.lead(series[0].values[i] - series[1].values[i])}` : "";
       return `${Format.monthName(months[i])}: ${series.map((s) => `${s.name} ${Format.money(s.values[i])}`).join(", ")}${lead} (${kinds[i]}).`;
     };
   }
@@ -393,29 +505,39 @@ export class ResultsPage extends PublicPage {
   #renderMarket(result, monthly, months, shownRows) {
     const key = this.#marketKey;
     const name = SERIES_NAMES[key];
+    const many = this.#many;
     const values = monthly.map((m) => ResultsPage.marketValue(m, key));
     const kinds = monthly.map((m) => ResultsPage.marketKind(m, key));
-    const ranges = new Map((result.forecast_ranges || []).filter((x) => x.series === key).map((x) => [x.month, x]));
+    const levelLines = many ? ResultsPage.levelSeries(this.#views, [[name, key, BLUE]], (v, k) => v.monthly.map((m) => ResultsPage.marketValue(m, k))) : null;
+    const split = Boolean(levelLines && levelLines.length > 1);
+    const ranges = split ? new Map() : new Map((result.forecast_ranges || []).filter((x) => x.series === key).map((x) => [x.month, x]));
     const format = key === "stock" ? (v) => Format.percent(v) : key === "cpi" ? (v) => (Number.isFinite(v) ? v.toFixed(1) : "—") : (v) => Format.money(v);
     const axis = key === "home" || key === "rent" ? Format.compactMoney : format;
+    const lines = split ? levelLines : [{ name, values, color: BLUE }];
     this.byId("chart").innerHTML = LineChart.render({
-      months, series: [{ name, values, color: BLUE }], kinds, format: axis, title: `${name} by month`, width: this.#chartWidth(), style: this.#style,
+      months, series: lines, kinds, format: axis, title: `${name} by month`, width: this.#chartWidth(), style: this.#style,
       range: { low: months.map((m) => ranges.get(m)?.low), high: months.map((m) => ranges.get(m)?.high) }
     });
-    this.byId("legend").innerHTML = LineChart.legend([{ name, color: BLUE }], { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style });
+    this.byId("legend").innerHTML = LineChart.legend(lines.map((l) => ({ name: l.name, color: l.color })), { forecast: kinds.includes("Forecast"), estimated: kinds.includes("Estimated"), style: this.#style })
+      + (split ? '<p class="note">Forecast ranges show when one price level is selected.</p>' : "");
     const marketColumns = [{ title: "Month" }, { title: name, num: true }, { title: "Type" }, { title: "Forecast low", num: true }, { title: "Forecast high", num: true }, { title: "Where it comes from" }];
-    const marketRows = shownRows.map((m) => {
+    const marketRow = (m, v) => {
         const range = ranges.get(m.month);
         const value = ResultsPage.marketValue(m, key);
         const info = m.market_provenance?.[key] || {};
         const kind = ResultsPage.marketKind(m, key);
-        return [Html.escape(Format.monthName(m.month)), Number.isFinite(value) ? Html.escape(format(value)) : "—", Html.tag(kind),
+        return [Html.escape(Format.monthName(m.month)), ...(v ? [Html.escape(v.name)] : []), Number.isFinite(value) ? Html.escape(format(value)) : "—", Html.tag(kind),
           range ? Html.escape(format(range.low)) : "—", range ? Html.escape(format(range.high)) : "—",
           Html.escape(info.method || (kind === "Forecast" ? info.method_name || "Forecast" : kind === "Estimated" ? "Estimated" : "Real downloaded value"))];
-      });
-    const [mCols, mCells] = ResultsPage.withoutBlankColumns(marketColumns, marketRows);
+      };
+    const marketRows = split
+      ? this.#pickRows(monthly).flatMap((m) => this.#views.map((v) => marketRow(v.monthly.find((x) => x.month === m.month) || m, v)))
+      : shownRows.map((m) => marketRow(m, null));
+    const columnsShown = split ? [marketColumns[0], { title: "Price level" }, ...marketColumns.slice(1)] : marketColumns;
+    const [mCols, mCells] = ResultsPage.withoutBlankColumns(columnsShown, marketRows);
     this.byId("table").innerHTML = Html.table(`${name} by month`, mCols, mCells, { raw: true });
     return (i) => {
+      if (split) return `${Format.monthName(months[i])}: ${lines.map((l) => `${l.name} ${Number.isFinite(l.values[i]) ? format(l.values[i]) : "not available"}`).join(", ")} (${kinds[i]}).`;
       const info = monthly[i].market_provenance?.[key] || {};
       const how = kinds[i] === "Estimated" ? ` Estimated by ${info.method || "a documented method"}${info.source ? ` from ${ResultViews.SOURCES[info.source] ?? info.source}` : ""}.` : "";
       const range = ranges.get(months[i]);
@@ -429,7 +551,7 @@ export class ResultsPage extends PublicPage {
       this.byId("actionStatus").textContent = Roadmap.notReady("Exporting the yearly values as a spreadsheet", 3);
       return;
     }
-    const url = URL.createObjectURL(new Blob([ResultsPage.exportCsv(result)], { type: "text/csv" }));
+    const url = URL.createObjectURL(new Blob([ResultsPage.exportCsv(result, this.#views)], { type: "text/csv" }));
     const link = this.document.createElement("a");
     link.href = url;
     link.download = "MarketMirror-yearly.csv";

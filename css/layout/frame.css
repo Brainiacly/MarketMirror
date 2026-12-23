@@ -24,7 +24,12 @@
 }
 
 /* Phones: the whole page scrolls, so the header and footer move with it instead of staying fixed. */
+html {
+  overflow: hidden;
+}
+
 @media (max-width: 640px) {
+  html { overflow: visible; }
   html, body, :root[data-layout="beta"] body { height: auto; }
   body { min-height: 100dvh; overflow: visible; }
   .frame { overflow: visible; }

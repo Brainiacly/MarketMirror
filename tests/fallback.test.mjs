@@ -33,7 +33,19 @@ test("a script that fails to load shows the basic version and records it once", 
   assert.equal(b.images.length, 1);
   assert.equal(b.images[0].src, "https://142.44.240.172/api/basic/seen?reason=load-failed&page=compare");
   assert.equal(b.inserted.length, 1);
-  assert.match(b.inserted[0].innerHTML, /api\/basic\/compare/);
+  assert.match(b.inserted[0].innerHTML, /href="basic\.html"/);
+  assert.doesNotMatch(b.inserted[0].innerHTML, /142\.44/);
+});
+
+test("a missing picture or a server that is down is not mistaken for a broken page", () => {
+  const b = browser();
+  b.listeners.error({ target: { tagName: "IMG" } });
+  b.listeners.error({ target: { tagName: "LINK" } });
+  b.listeners.unhandledrejection({ reason: { connection: true, message: "down" } });
+  assert.equal(b.images.length, 0);
+  assert.equal(b.inserted.length, 0);
+  b.listeners.unhandledrejection({ reason: new Error("bug") });
+  assert.equal(b.inserted.length, 1);
 });
 
 test("a script error or a page that never finishes starting falls back too", () => {
@@ -58,7 +70,7 @@ test("a script error or a page that never finishes starting falls back too", () 
 
 test("every public page loads the fallback and has a no-scripts notice that records its page", () => {
   const root = new URL("../", import.meta.url);
-  for (const name of readdirSync(root).filter((f) => f.endsWith(".html") && f !== "assumptions.html")) {
+  for (const name of readdirSync(root).filter((f) => f.endsWith(".html") && !["assumptions.html", "basic.html"].includes(f))) {
     const html = readFileSync(new URL(name, root), "utf8");
     const page = name === "index.html" ? "home" : name.replace(".html", "");
     assert.ok(html.indexOf("js/core/fallback.js") < html.indexOf('type="module"'), name);
@@ -66,9 +78,22 @@ test("every public page loads the fallback and has a no-scripts notice that reco
   }
 });
 
+test("the basic page lives on GitHub Pages, needs no scripts, and every fallback link points to it", () => {
+  const root = new URL("../", import.meta.url);
+  const basic = readFileSync(new URL("basic.html", root), "utf8");
+  assert.doesNotMatch(basic, /type="module"|fallback\.js/);
+  assert.match(basic, /<form class="basic-form" method="post" action="https:\/\/142\.44\.240\.172\/api\/basic\/compare">/);
+  for (const t of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]) assert.match(basic, new RegExp(`<option value="${t}"`));
+  for (const name of readdirSync(root).filter((f) => f.endsWith(".html"))) {
+    const html = readFileSync(new URL(name, root), "utf8");
+    assert.doesNotMatch(html, /href="https:\/\/142\.44\.240\.172\/api\/basic/, name);
+  }
+});
+
 test("a failed request says whether the device is offline or the server is down", async () => {
   const { connectionMessage } = await import("../js/core/HttpApi.mjs");
   assert.match(connectionMessage({ onLine: false }), /device seems to be offline/);
-  assert.match(connectionMessage({ onLine: true }), /server could not be reached.*basic version/);
-  assert.match(connectionMessage(undefined), /server could not be reached/);
+  assert.match(connectionMessage({ onLine: true }), /server is not answering/);
+  assert.doesNotMatch(connectionMessage({ onLine: true }), /142\.44|basic/);
+  assert.match(connectionMessage(undefined), /server is not answering/);
 });
