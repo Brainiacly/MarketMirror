@@ -35,9 +35,9 @@
 <div class="card-head"><h2>No comparison yet</h2><p>Run a comparison first. Its results appear here.</p></div>
 <div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
 </section>
-<div id="report" class="content-stack" hidden>
+<div id="report" class="content-stack" data-items="results" hidden>
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
-<div class="banner warn results-estimates" id="resultsEstimates" role="note"><div class="estimates-head"><p><strong>Educational estimates, not financial advice.</strong></p></div><p id="estimatesDetails">These results show what the numbers come to under the assumptions you selected; they are not a prediction.</p></div>
+<div class="banner warn results-estimates" id="resultsEstimates" role="note"><div class="estimates-head"><p><strong>Educational estimates, not financial advice.</strong></p></div><p id="estimatesDetails">These results show what the numbers come to under the dates and assumptions you selected. Future months are estimates based on past data, not guarantees.</p></div>
 <section class="card" aria-labelledby="summaryHeading">
 <div class="level-filter" id="levelFilter" hidden></div>
 <div class="card-head"><h2 id="summaryHeading">Results summary <span class="badge optional" id="runBadge"></span></h2><p id="scenarioContext"></p></div>
@@ -50,7 +50,7 @@
 <button class="btn btn-secondary" type="button" id="easyReport">Easy-to-read report</button>
 <a class="btn btn-secondary" href="#savedRuns" id="jumpSaved">Manage saved runs</a>
 </div>
-<div id="picture"></div>
+<div id="picture" data-item="picture"></div>
 <div id="notices" class="content-stack"></div>
 <p class="note" id="explanation"></p>
 <div class="action-groups">
@@ -63,10 +63,10 @@
 <a class="btn btn-secondary" href="report.html" id="downloadReport">Preview PDF report</a>
 </div>
 </div>
-<div class="saved-runs" id="savedRuns" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
+<div class="saved-runs" id="savedRuns" data-item="saved" hidden><h3 id="savedHeading">Saved results <span class="badge" id="runCount"></span></h3>
 <ul class="run-list" id="runList" aria-labelledby="savedHeading"></ul>
 <p class="note run-again-note">Each time you change a detail or assumption and run again, the result is saved here for this session (at most two; a third replaces the oldest). Delete a result to remove it from this list and from side-by-side comparison.</p></div>
-<div class="compare-with" id="compareWith"><strong>Compare two runs</strong>
+<div class="compare-with" id="compareWith" data-item="compare"><strong>Compare two runs</strong>
 <label for="compareRunA">First scenario</label><select id="compareRunA"></select>
 <label for="compareWithRun">Second scenario</label><select id="compareWithRun"></select>
 <a class="btn btn-primary" id="compareWithGo" href="runs.html">Compare these two runs</a></div>
@@ -78,11 +78,11 @@
 <p class="note">This run, explained in plain words. Closing it takes you back to the same results.</p>
 <div id="easyBody" class="plain-story"></div>
 </div></dialog>
-<section class="card plain-card" id="plainWords" aria-labelledby="plainHeading" hidden>
+<section class="card plain-card" id="plainWords" data-item="plain" aria-labelledby="plainHeading" hidden>
 <div class="card-head"><h2 id="plainHeading">In plain words</h2><p>What this comparison found, explained without jargon. Every number comes from this run.</p></div>
 <div id="plainStory" class="plain-story"></div>
 </section>
-<section class="card" id="details" aria-labelledby="detailsHeading">
+<section class="card" id="details" data-item="graphs" data-required aria-labelledby="detailsHeading">
 <div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
 <div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
 <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
@@ -106,7 +106,7 @@
 <footer class="site-footer">
 <span class="footer-note"><img class="footer-mark" src="assets/brand.png" alt="" width="28" height="28">Market Mirror is an educational simulator, not financial advice.</span>
 <nav class="footer-links" aria-label="Site information">
-<a href="#about" data-about>About</a>
+<a href="index.html#about" data-about>About</a>
 <a href="credits.html">Credits and licenses</a>
 <a href="problem.html">Report a problem</a>
 <a href="https://142.44.240.172/admin/login" data-keep-theme target="_blank" rel="noopener">Admin sign in (opens a new tab)</a>

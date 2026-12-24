@@ -25,3 +25,6 @@
 .skip:focus {
   left: 8px;
 }
+
+/* Settings > Site layout: an optional part the administrator turned off. */
+[data-items] [data-item-hidden] { display: none !important; }

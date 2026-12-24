@@ -32,7 +32,8 @@
 </header>
 <main id="main" class="frame" tabindex="-1">
 <div class="content">
-<section class="card credits" aria-labelledby="dataHeading">
+<nav class="credits-jump" aria-label="On this page"><a href="#dataCredits">Data</a><a href="#softwareCredits">Software</a><a href="#artCredits">Images and fonts</a></nav>
+<section class="card credits" id="dataCredits" aria-labelledby="dataHeading">
 <div class="card-head"><h2 id="dataHeading">Where the data comes from</h2>
 <p>Market Mirror uses public data from the organizations below. It is not affiliated with, sponsored by or endorsed by any of them.</p></div>
 <dl class="credit-list">
@@ -49,10 +50,10 @@
 </dl>
 <p class="note">Forecasts and estimated months are made by Market Mirror from this data. They are not published by these organizations, and any errors in them are ours.</p>
 </section>
-<section class="card credits" aria-labelledby="softwareHeading">
+<section class="card credits" id="softwareCredits" aria-labelledby="softwareHeading">
 <div class="card-head"><h2 id="softwareHeading">Open-source software</h2>
 <p>The Market Mirror server is built with these open-source projects. Each is used under its own license; the full license texts come with each package. The public website itself uses no third-party code.</p></div>
-<div class="table-wrap" tabindex="0" role="region" aria-label="Open-source software and licenses"><table>
+<div class="table-wrap credits-table" role="region" aria-label="Open-source software and licenses"><table>
 <caption class="visually-hidden">Open-source software and licenses</caption>
 <thead><tr><th scope="col">Software</th><th scope="col">Used for</th><th scope="col">License</th></tr></thead><tbody>
 <tr><td>Python</td><td>The server's programming language</td><td>Python Software Foundation License</td></tr>
@@ -73,7 +74,7 @@
 </tbody></table></div>
 <p class="note">Used only for testing, and not part of the running site: pytest (MIT), httpx (BSD 3-Clause), Playwright (Apache 2.0) and axe-core (Mozilla Public License 2.0).</p>
 </section>
-<section class="card credits" aria-labelledby="artHeading">
+<section class="card credits" id="artCredits" aria-labelledby="artHeading">
 <div class="card-head"><h2 id="artHeading">Images, fonts and this project</h2></div>
 <p>The Market Mirror logos (the mirror scene at the top of each page and the house-and-chart mark in the footer) and the Compare page illustration were made for this project; the pictures on Home and in Help were provided by the Market Mirror team. Text uses the fonts already on your device (such as Segoe UI or your system font); no fonts are downloaded.</p>
 <p>Market Mirror is a CSC 687 capstone project by Jeremy Sherman, Clint Woods and Brian Phillips. © 2026 the Market Mirror team. It is an educational simulator, not financial, legal or tax advice.</p>
@@ -84,7 +85,7 @@
 <footer class="site-footer">
 <span class="footer-note"><img class="footer-mark" src="assets/brand.png" alt="" width="28" height="28">Market Mirror is an educational simulator, not financial advice.</span>
 <nav class="footer-links" aria-label="Site information">
-<a href="#about" data-about>About</a>
+<a href="index.html#about" data-about>About</a>
 <a href="credits.html" aria-current="page">Credits and licenses</a>
 <a href="problem.html">Report a problem</a>
 <a href="https://142.44.240.172/admin/login" data-keep-theme target="_blank" rel="noopener">Admin sign in (opens a new tab)</a>

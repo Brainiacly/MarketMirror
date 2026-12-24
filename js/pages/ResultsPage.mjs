@@ -82,7 +82,7 @@ const TABS = Object.freeze({
   },
   market: {
     title: "Market data used",
-    note: "The market values behind this comparison. Historical values are solid, forecasts are dashed with a shaded range, and estimated values are hollow diamonds."
+    note: "The market values behind this comparison. Published values are solid, forecasts are dashed with a shaded range, and estimated values are hollow diamonds."
   }
 });
 
@@ -100,14 +100,15 @@ export class ResultsPage extends PublicPage {
 
   /** The tabs under the outcome: In plain words, Graphs and tables (end of each year) and Monthly breakdown (every month). */
   #showView(name) {
-    const view = name === "plain" && !this.#hasStory ? "graphs" : name;
+    const story = this.#hasStory && !this.byId("plainWords")?.hasAttribute("data-item-hidden");
+    const view = name === "plain" && !story ? "graphs" : name;
     this.#view = view;
     for (const key of ["plain", "graphs", "monthly"]) {
       const tab = this.byId(`view-${key}`);
       if (!tab) continue;
       tab.setAttribute("aria-selected", String(key === view));
       tab.tabIndex = key === view ? 0 : -1;
-      if (key === "plain") tab.hidden = !this.#hasStory;
+      if (key === "plain") tab.hidden = !story;
     }
     const plain = this.byId("plainWords"), details = this.byId("details");
     if (plain) plain.hidden = view !== "plain";
@@ -175,10 +176,10 @@ export class ResultsPage extends PublicPage {
       const lines = views.flatMap((v) => ResultsPage.exportCsv(v.run).split("\n").slice(1).map((line) => `${v.name},${line}`));
       return [`Price level,${head}`, ...lines].join("\n");
     }
-    const columns = [["Year", "year"], ["Month ending", "month"], ["Figures", "label"], ["Buying wealth", "buy"], ["Renting wealth", "rent"],
-      ["Home value", "home"], ["Loan owed", "loan"], ["Home equity", "home_equity"], ["Buyer's investments", "buyer_investment"],
-      ["Owning cost that month", "owner_cost"], ["Rent and insurance that month", "rent_cost"], ["Buyer invested that month", "owner_contribution"],
-      ["Renter invested that month", "renter_contribution"], ["Monthly spending (both paths)", "shared_spending"]];
+    const columns = [["Year", "year"], ["Month ending", "month"], ["Figures", "label"], ["Buying wealth (after estimated selling costs)", "buy"], ["Renting wealth", "rent"],
+      ["Home value", "home"], ["Loan owed", "loan"], ["Home equity (before selling costs)", "home_equity"], ["Buyer's investments", "buyer_investment"],
+      ["Owning cost in the ending month", "owner_cost"], ["Rent and insurance in the ending month", "rent_cost"], ["Buyer invested in the ending month", "owner_contribution"],
+      ["Renter invested in the ending month", "renter_contribution"], ["Spending in the ending month (both paths)", "shared_spending"]];
     const cell = (value) => {
       const text = typeof value === "number" ? String(Math.round(value * 10000) / 10000) : String(value ?? "");
       return /[",\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
@@ -557,18 +558,18 @@ export class ResultsPage extends PublicPage {
     const months = (n) => `${n} month${n === 1 ? "" : "s"}`;
     const est = most("Estimated"), fc = most("Forecast");
     const used = [];
-    if (est) used.push(`<strong>${months(est)} of estimated historical data</strong>, filled in where published figures were missing`);
+    if (est) used.push(`<strong>${months(est)} of estimated data</strong>, filled in where published figures were missing`);
     if (fc) used.push(`<strong>${months(fc)} of forecasts</strong>, which are projections from past data, not guarantees`);
     const extra = used.length
       ? ` This run includes ${used.join(", and ")}. Those months are labeled in the graphs and tables, and the further a month is from the market data, the less reliable it is. <a href="learn.html#labels">What do the labels mean?</a>`
-      : " This run uses published historical data only.";
+      : " This run uses published data only.";
     // The one notice at the top of Results: the site-wide educational notice and the estimates notice, combined.
     // It can be minimized to its heading line, never dismissed; the three-dot button opens the details again.
     const toggle = open
       ? '<button type="button" class="estimates-toggle" data-estimates-toggle aria-expanded="true" aria-controls="estimatesDetails" aria-label="Minimize this notice" title="Minimize">–</button>'
       : '<button type="button" class="estimates-toggle" data-estimates-toggle aria-expanded="false" aria-controls="estimatesDetails" aria-label="Show the full notice" title="Show the details">⋯</button>';
     return `<div class="estimates-head"><p><strong>Educational estimates, not financial advice.</strong></p>${toggle}</div>`
-      + `<p id="estimatesDetails"${open ? "" : " hidden"}>These results show what the numbers come to under the assumptions you selected; they are not a prediction.${extra}</p>`;
+      + `<p id="estimatesDetails"${open ? "" : " hidden"}>These results show what the numbers come to under the dates and assumptions you selected. Future months are estimates based on past data, not guarantees.${extra}</p>`;
   }
 
   static ESTIMATES_KEY = "mm-results-notice";
@@ -605,7 +606,7 @@ export class ResultsPage extends PublicPage {
     }
     const budgetMode = Boolean(this.#run?.monthly_picture?.budget);
     const head = [{ title: "Month" }, ...(many ? [{ title: "Price level" }] : []), ...spec.columns.map(([title]) => ({ title, num: true })), { title: "Type" }];
-    const line = (m, v) => [Html.escape(ResultsPage.monthLabel(m.month, months)), ...(v ? [Html.escape(v.name)] : []), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.tag(ResultsPage.kindOf(m))];
+    const line = (m, v) => [Html.escape(ResultsPage.monthLabel(m.month, months)), ...(v ? [Html.escape(v.name)] : []), ...spec.columns.map(([, get]) => Html.escape(get({ ...m, budget_mode: budgetMode }))), Html.kind(ResultsPage.kindOf(m))];
     const body = many
       ? this.#pickRows(monthly).flatMap((m) => this.#views.map((v) => line(v.monthly.find((x) => x.month === m.month) || m, v)))
       : shownRows.map((m) => line(m, null));
@@ -648,7 +649,7 @@ export class ResultsPage extends PublicPage {
         const value = ResultsPage.marketValue(m, key);
         const info = m.market_provenance?.[key] || {};
         const kind = ResultsPage.marketKind(m, key);
-        return [Html.escape(Format.monthName(m.month)), ...(v ? [Html.escape(v.name)] : []), Number.isFinite(value) ? Html.escape(format(value)) : "—", Html.tag(kind),
+        return [Html.escape(Format.monthName(m.month)), ...(v ? [Html.escape(v.name)] : []), Number.isFinite(value) ? Html.escape(format(value)) : "—", Html.kind(kind),
           range ? Html.escape(format(range.low)) : "—", range ? Html.escape(format(range.high)) : "—",
           Html.escape(info.method || (kind === "Forecast" ? info.method_name || "Forecast" : kind === "Estimated" ? "Estimated" : "Real downloaded value"))];
       };

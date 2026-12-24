@@ -17,7 +17,8 @@ test("every public page has the site header, without a link to the page it is on
     const header = ["Home", "Compare", "Results", "Help", "Status"].filter((label) => label !== own[name]);
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
     assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Credits and licenses", "Report a problem", "Admin sign in (opens a new tab)"], name);
-    assert.match(html, /<a href="#about" data-about>About<\/a>/, name);
+    assert.match(html, name === "index" ? /<a href="#about" data-about>About<\/a>/ : /<a href="index\.html#about" data-about>About<\/a>/, name);
+    if (name === "index") assert.match(html, /<section class="card about-section" id="about" data-item="about" tabindex="-1" aria-labelledby="aboutHeading">\s*<h2 id="aboutHeading">About Market Mirror<\/h2>/);
     if (!["results", "runs", "report", "survey"].includes(name)) assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
   }
 });
@@ -79,7 +80,7 @@ test("maintenance notices are remembered until they end, and a changed notice co
 test("Status says when each source was downloaded and labels the effective and base limits", async () => {
   const { StatusPage } = await import("../js/pages/StatusPage.mjs");
   assert.match(StatusPage.downloadDate("2026-12-20 01:05:00"), /Dec 20, 2026|Dec 19, 2026/);
-  assert.equal(StatusPage.limitText({ limit: 5, base_limit: 5, months_ahead: 12 }, "%"), "Effective limit 5% at 12 months · base limit 5% (Table 10)");
+  assert.equal(StatusPage.limitText({ limit: 5, base_limit: 5, months_ahead: 12 }, "%"), "Effective limit 5% at 12 months · standard limit 5%");
   assert.equal(StatusPage.limitText({ limit: 4 }, " pts"), "Effective limit 4 pts");
 });
 
@@ -134,4 +135,41 @@ test("choosing Graphs or Monthly breakdown on Results brings the graph card into
   const source = readFileSync(new URL("../js/pages/ResultsPage.mjs", import.meta.url), "utf8");
   assert.match(source, /#openView\(name\)[\s\S]*prefers-reduced-motion[\s\S]*scrollIntoView/);
   assert.match(source, /view-\$\{key\}`\)\?\.addEventListener\("click", \(\) => this\.#openView\(key\)\)/);
+});
+
+test("Site layout sections: hidden parts are marked, required parts stay, the saved order is used and a custom picture replaces the original", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  class El {
+    constructor(attrs = {}, tag = "div") { this.attrs = { ...attrs }; this.children = []; this.parentElement = null; this.tag = tag; this.src = attrs.src || ""; }
+    get dataset() { return { item: this.attrs["data-item"], items: this.attrs["data-items"] }; }
+    hasAttribute(n) { return n in this.attrs; }
+    toggleAttribute(n, on) { if (on) this.attrs[n] = ""; else delete this.attrs[n]; }
+    matches(sel) { return sel === "img" && this.tag === "img"; }
+    append(...kids) { for (const k of kids) { k.parentElement = this; this.children.push(k); } return this; }
+    insertBefore(node, ref) { if (node.parentElement) node.parentElement.children.splice(node.parentElement.children.indexOf(node), 1); node.parentElement = this; this.children.splice(this.children.indexOf(ref), 0, node); }
+    remove() { this.parentElement.children.splice(this.parentElement.children.indexOf(this), 1); this.parentElement = null; }
+    all() { return this.children.flatMap((c) => [c, ...c.all()]); }
+    querySelectorAll(sel) { return this.all().filter((e) => sel === "[data-item]" ? "data-item" in e.attrs : false); }
+    querySelector(sel) { return sel === "img" ? this.all().find((e) => e.tag === "img") : sel === "[data-items]" ? this.all().find((e) => "data-items" in e.attrs) : null; }
+  }
+  const root = new El();
+  const box = new El({ "data-items": "results" });
+  const plain = new El({ "data-item": "plain" }), graphs = new El({ "data-item": "graphs", "data-required": "" }), picture = new El({ "data-item": "picture" });
+  const img = new El({ src: "assets/original.webp" }, "img");
+  picture.append(img);
+  box.append(plain, graphs, picture);
+  root.append(box);
+  const doc = { querySelector: (s) => root.querySelector(s), createElement: () => new El() };
+  const items = { results: [{ item: "picture", shown: true, image: "/api/public/view?image=7" }, { item: "graphs", shown: false, image: null }, { item: "plain", shown: false, image: null }] };
+  assert.equal(PublicPage.applyItems(doc, items, (p) => `https://api.example${p}`), true);
+  assert.ok(plain.hasAttribute("data-item-hidden") && !graphs.hasAttribute("data-item-hidden"));
+  assert.deepEqual(box.children.map((c) => c.attrs["data-item"]), ["picture", "graphs", "plain"]);
+  assert.equal(img.src, "https://api.example/api/public/view?image=7");
+  const keep = new El({ src: "assets/original.webp" }, "img");
+  const other = new El({ "data-item": "image" }); other.append(keep);
+  const home = new El({ "data-items": "home" }); home.append(other);
+  const r2 = new El(); r2.append(home);
+  PublicPage.applyItems({ querySelector: (s) => r2.querySelector(s), createElement: () => new El() }, { home: [{ item: "image", shown: true, image: "javascript:alert(1)" }] });
+  assert.equal(keep.src, "assets/original.webp");
+  assert.equal(PublicPage.applyItems(doc, null), false);
 });

@@ -31,23 +31,23 @@
 </header>
 <main id="main" class="frame" tabindex="-1">
 <div class="banner info dismissible" id="estimatesNotice" role="note"><p>For educational purposes only. Figures are estimates and forecasts, not financial advice.</p><button type="button" class="banner-close" id="closeEstimates" aria-label="Dismiss this message" hidden>×</button></div>
-<div class="content">
+<div class="content" data-items="home">
 <div class="banner info dismissible" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p><button type="button" class="banner-close" id="closeExpired" aria-label="Dismiss this message">×</button></div>
 <section class="card home hero" aria-labelledby="homeHeading">
 <h2 id="homeHeading" class="visually-hidden">How it works</h2>
 <p class="hero-eyebrow">Two futures, one mirror</p>
 <div class="hero-panel">
-<p class="home-lead">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
+<p class="home-lead">Should you buy a home or rent and invest the difference? Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns. Each month, the cheaper path invests what it saves: if renting costs $500 less this month, the renter invests that $500.</p>
 <p class="message warn hero-warning" role="note"><strong>Estimates, not advice.</strong> Results use past data, and future months are forecasts: estimates based on that data, not guarantees. The further ahead, the less certain.</p>
 <ol class="how">
-<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
+<li><strong>Enter your details.</strong> Comparisons cover San Diego for now. Pick a starting year, your total available cash and how many years to compare, with a loan type and term.</li>
 <li><strong>Run it, or change the assumptions first.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs on the same page. Open Change assumptions to adjust any value you know.</li>
 <li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
 </ol>
 </div>
 <div class="actions center"><a class="btn btn-primary btn-large" href="compare.html" id="startComparison">Start comparison</a></div>
 </section>
-<div class="home-points">
+<div class="home-points" data-item="points">
 <section class="card point" aria-labelledby="pointData">
 <h2 id="pointData"><span class="point-icon" aria-hidden="true">▤</span>Real market data</h2>
 <p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the BLS and stock returns from Robert Shiller.</p>
@@ -64,7 +64,12 @@
 <a href="learn.html">Open Help</a>
 </section>
 </div>
-<figure class="page-picture" hidden><img src="assets/home-picture.webp" alt="A man lifts a model house while friends watch; in the mirror beside him, the space under the house is filled with cash and gold coins." decoding="async"></figure>
+<section class="card about-section" id="about" data-item="about" tabindex="-1" aria-labelledby="aboutHeading">
+<h2 id="aboutHeading">About Market Mirror</h2>
+<p>Market Mirror compares buying a home with renting and investing the difference, using real market data for home values, rents, mortgage rates and stock returns. Months before the data are estimated and months after it are forecast, and both are labeled. Results are educational estimates, not financial advice.</p>
+<p>Built by Jeremy Sherman, Clint Woods and Brian Phillips. Created for CSC 687. <a href="credits.html">Credits and licenses</a></p>
+</section>
+<figure class="page-picture" data-item="image" hidden><img src="assets/home-picture.webp" alt="A man lifts a model house while friends watch; in the mirror beside him, the space under the house is filled with cash and gold coins." decoding="async"></figure>
 </div>
 </main>
 <footer class="site-footer">

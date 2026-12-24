@@ -38,14 +38,15 @@
 <div class="field"><label class="field-label" for="problemCategory">Type of problem</label>
 <select id="problemCategory" name="category"><option value="general">General</option><option value="calculation">A result looks wrong</option><option value="data">Data or dates</option><option value="accessibility">Accessibility</option></select></div>
 <div class="field"><label class="field-label" for="problemMessage">What happened?</label>
-<textarea id="problemMessage" name="message" maxlength="2000" required aria-describedby="problemStatus"></textarea></div>
+<textarea id="problemMessage" name="message" maxlength="2000" required aria-describedby="problemHint problemStatus" placeholder="What were you doing, and what went wrong?"></textarea>
+<p class="note" id="problemHint">For example: which page, which run, and which number or button. Reports go to the Market Mirror team only and are never published.</p></div>
 <div class="actions"><button class="btn btn-primary" type="submit" id="submitProblem">Send report</button></div>
 <p id="problemStatus" class="status" role="status" aria-live="polite"></p>
 </form>
 </section>
 <dialog id="reportReceived" aria-labelledby="reportReceivedTitle"><form method="dialog" class="dialog-body">
 <h2 id="reportReceivedTitle">Report received</h2>
-<p>Thank you. Your report was received and will be reviewed by an administrator.</p>
+<p>Thank you. Your report reached the Market Mirror team. An administrator reviews every report. We cannot reply, because the form collects no contact details.</p>
 <p class="note" id="receivedNote" hidden></p>
 <div class="actions"><button class="btn btn-primary" value="close">Close</button></div>
 </form></dialog>
@@ -54,7 +55,7 @@
 <footer class="site-footer">
 <span class="footer-note"><img class="footer-mark" src="assets/brand.png" alt="" width="28" height="28">Market Mirror is an educational simulator, not financial advice.</span>
 <nav class="footer-links" aria-label="Site information">
-<a href="#about" data-about>About</a>
+<a href="index.html#about" data-about>About</a>
 <a href="credits.html">Credits and licenses</a>
 <a href="problem.html" aria-current="page">Report a problem</a>
 <a href="https://142.44.240.172/admin/login" data-keep-theme target="_blank" rel="noopener">Admin sign in (opens a new tab)</a>

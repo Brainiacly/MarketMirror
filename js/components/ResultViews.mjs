@@ -119,13 +119,28 @@ export class ResultViews {
     const end = ResultViews.#last(result);
     const equity = end.equity ?? ResultViews.#difference(result.final.home, result.final.loan);
     const invested = end.buyer_investment ?? Math.max(0, ResultViews.#difference(result.final.buy, equity));
-    const gap = Math.abs(ResultViews.#difference(result.final.buy, result.final.rent));
-    return `<div class="metric buy"><span class="label">Buying: ending wealth</span><span class="value">${Format.money(result.final.buy)}</span>`
+    const known = Number.isFinite(result.final.buy) && Number.isFinite(result.final.rent);
+    const buy = known ? Math.round(result.final.buy) : null, rent = known ? Math.round(result.final.rent) : null;
+    const [high, low] = !known ? [null, null] : buy >= rent ? [buy, rent] : [rent, buy];
+    const forecast = (result.monthly || []).filter((m) => m.month_data_type === "Forecast").length;
+    const note = forecast ? ` Includes ${forecast} month${forecast === 1 ? "" : "s"} of forecasts.` : "";
+    const cards = `<div class="metric buy"><span class="label">Buying: ending wealth</span><span class="value">${Format.money(buy)}</span>`
       + `<span class="detail">Home equity after selling costs ${Format.money(equity)} + investments ${Format.money(invested)}</span></div>`
-      + `<div class="metric rent"><span class="label">Renting and investing: ending wealth</span><span class="value">${Format.money(result.final.rent)}</span>`
+      + `<div class="metric rent"><span class="label">Renting and investing: ending wealth</span><span class="value">${Format.money(rent)}</span>`
       + '<span class="detail">Investment portfolio</span></div>'
-      + `<div class="metric"><span class="label">Difference</span><span class="value">${Format.money(gap)}</span>`
-      + `<span class="detail">${ResultViews.outcome(result)}</span></div>`;
+      + `<div class="metric"><span class="label">Difference in ending wealth</span><span class="value">${Format.money(known ? high - low : null)}</span>`
+      + `<span class="detail">${known ? `${Format.money(high)} − ${Format.money(low)}. ` : ""}${ResultViews.outcome(result)}${Html.escape(note)}</span></div>`;
+    return cards + ResultViews.upfront(result);
+  }
+
+  /** What buying needed on day one and what each path cost a month, kept apart from the ending totals. */
+  static upfront(result) {
+    const p = result.monthly_picture, down = result.down_payment, closing = result.closing_cost;
+    if (!p || !Number.isFinite(down) || !Number.isFinite(closing)) return "";
+    const m = Format.money;
+    return `<div class="metric upfront"><span class="label">Up front, and each month</span><span class="value">${m(down + closing)} up front</span>`
+      + `<span class="detail">Down payment ${m(down)} + closing costs ${m(closing)}. Average housing cost: buying ${m(p.average_owner_cost)}/mo, renting ${m(p.average_rent_cost)}/mo.`
+      + ` The renter invested ${m(p.average_renter_invested)}/mo on average and the buyer ${m(p.average_owner_invested)}/mo.</span></div>`;
   }
 
   /** The monthly picture: what each path cost per month, what was invested, and money put in versus growth. */
@@ -173,7 +188,7 @@ export class ResultViews {
     const out = (result.warnings || []).map((warning) => `<div class="message warn" role="note">${Html.escape(warning)}</div>`);
     if (coverage && (counts.Estimated || counts.Forecast)) {
       const parts = [];
-      if (counts.Estimated) parts.push(`${counts.Estimated} month${counts.Estimated === 1 ? "" : "s"} use estimated historical values`);
+      if (counts.Estimated) parts.push(`${counts.Estimated} month${counts.Estimated === 1 ? "" : "s"} use estimated values`);
       if (counts.Forecast) parts.push(`${counts.Forecast} month${counts.Forecast === 1 ? "" : "s"} use forecasts`);
       out.push(`<div class="message warn" role="note">This comparison includes estimates or forecasts: ${Html.escape(parts.join(" and "))}. They are labeled in the graphs and tables, and the further a month is from the market data, the less reliable it is. <a href="learn.html#labels">What do the labels mean?</a></div>`);
     }

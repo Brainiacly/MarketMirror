@@ -88,7 +88,7 @@ export class PublicPage {
     });
     win.addEventListener("scroll", settle, { passive: true });
     win.addEventListener("resize", settle);
-    win.addEventListener("load", () => { settle(); const id = decodeURIComponent((win.location.hash || "").slice(1)); if (id && id !== "about") jump(id, false); });
+    win.addEventListener("load", () => { settle(); const id = decodeURIComponent((win.location.hash || "").slice(1)); if (id) jump(id, false); });
     return true;
   }
 
@@ -290,10 +290,11 @@ export class PublicPage {
     const preview = PublicPage.previewSettings(this.#window);
     if (preview) { this.#startPreview(preview); this.showResultsLink(); return; }
     try {
-      const { view, layout, maintenance } = await this.#api.request("/api/public/view");
+      const { view, layout, maintenance, items } = await this.#api.request("/api/public/view");
       if (Array.isArray(maintenance)) PublicPage.maintenanceBanner(this.#document, maintenance, globalThis.localStorage, true);
       PublicPage.applyView(this.#document, view);
       PublicPage.applyLayout(this.#document, layout, view);
+      PublicPage.applyItems(this.#document, items, (path) => Config.apiUrl(path));
     } catch {
       try { if (globalThis.localStorage?.getItem("mm-view") === "classic") PublicPage.applyView(this.#document, "classic"); } catch { /* ignore */ }
       try { PublicPage.applyLayout(this.#document, JSON.parse(globalThis.localStorage?.getItem("mm-layout") || "null"), "modern"); } catch { /* ignore */ }
@@ -301,6 +302,41 @@ export class PublicPage {
     // The layout moves the header items around, so put Admin site and Sign out back in the top-right corner, beside the theme button.
     PublicPage.adminCorner(this.#document, this.#window, globalThis.localStorage);
     this.showResultsLink();
+  }
+
+  /** Settings > Site layout: hide optional parts, put them in the chosen order, and use a custom picture where one is chosen. Each part carries
+   *  data-item="name" inside an element with data-items="page"; required parts are never hidden here. The original picture stays when none is chosen. */
+  static applyItems(doc, items, url = (path) => path) {
+    const box = doc.querySelector?.("[data-items]");
+    const list = box && items && Array.isArray(items[box.dataset.items]) ? items[box.dataset.items] : null;
+    if (!list) return false;
+    const parts = new Map([...box.querySelectorAll("[data-item]")].map((el) => [el.dataset.item, el]));
+    for (const entry of list) {
+      const el = parts.get(entry.item);
+      if (!el) continue;
+      if (!el.hasAttribute("data-required")) el.toggleAttribute("data-item-hidden", !entry.shown);
+      if (entry.image && /^\/api\/public\/view\?image=\d+$/.test(entry.image)) {
+        const img = el.matches?.("img") ? el : el.querySelector?.("img");
+        if (img) img.src = url(entry.image);
+      }
+    }
+    // Parts that share a parent are put in the saved order, starting where the first of them stood.
+    const groups = new Map();
+    for (const entry of list) {
+      const el = parts.get(entry.item);
+      if (!el?.parentElement) continue;
+      if (!groups.has(el.parentElement)) groups.set(el.parentElement, []);
+      groups.get(el.parentElement).push(el);
+    }
+    for (const [parent, els] of groups) {
+      if (els.length < 2) continue;
+      const first = [...parent.children].find((child) => els.includes(child));
+      const marker = doc.createElement("span");
+      parent.insertBefore(marker, first);
+      for (const el of els) parent.insertBefore(el, marker);
+      marker.remove();
+    }
+    return true;
   }
 
   static LINKS = Object.freeze({

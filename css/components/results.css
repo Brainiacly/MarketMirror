@@ -287,3 +287,7 @@
 .segmented.view-tabs { margin: 0; display: inline-flex; flex-wrap: wrap; gap: 8px; }
 .segmented.view-tabs button[hidden] { display: none; }
 .segmented.view-tabs button:last-child:nth-child(odd) { grid-column: auto; }
+
+/* Up front and each month: kept apart from the ending totals, on its own full-width row. */
+.metric.upfront { grid-column: 1 / -1; background: var(--surface-grey); }
+.metric.upfront .value { font-size: 1.15rem; }

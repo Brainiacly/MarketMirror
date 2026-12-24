@@ -17,4 +17,12 @@ export class Html {
   static tag(label) {
     return `<span class="tag ${Html.escape(String(label).replace(/\s+/g, "-"))}">${Html.escape(label)}</span>`;
   }
+
+  /** A month's data type with the plain word visitors see everywhere: Published, Estimated or Forecast. */
+  static kind(kind) {
+    const word = Html.KIND_WORDS[kind] || kind;
+    return `<span class="tag ${Html.escape(String(kind).replace(/\s+/g, "-"))}">${Html.escape(word)}</span>`;
+  }
+
+  static KIND_WORDS = Object.freeze({ Historical: "Published", "User-entered": "You entered it" });
 }

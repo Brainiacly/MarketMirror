@@ -309,9 +309,9 @@ test("Compare shows the saved minimum cash for the year, level and loan, and the
 });
 
 test("the Results estimates banner always says estimates and names estimated history and forecasts when used", () => {
-  assert.match(ResultsPage.estimatesBanner([{ coverage_counts: { Historical: 121, Estimated: 0, Forecast: 0 } }]), /Educational estimates, not financial advice.*assumptions you selected.*published historical data only/);
+  assert.match(ResultsPage.estimatesBanner([{ coverage_counts: { Historical: 121, Estimated: 0, Forecast: 0 } }]), /Educational estimates, not financial advice.*assumptions you selected.*not guarantees.*published data only/);
   const both = ResultsPage.estimatesBanner([{ coverage_counts: { Estimated: 3, Forecast: 0 } }, { coverage_counts: { Estimated: 1, Forecast: 14 } }]);
-  assert.match(both, /3 months of estimated historical data/);
+  assert.match(both, /3 months of estimated data/);
   assert.match(both, /14 months of forecasts/);
 });
 

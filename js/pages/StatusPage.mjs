@@ -252,7 +252,7 @@ export class StatusPage extends PublicPage {
     const effective = `${a.limit}${unit}`;
     const base = Number.isFinite(a.base_limit) ? `${a.base_limit}${unit}` : null;
     const ahead = a.months_ahead ? ` at ${a.months_ahead} months` : "";
-    return `Effective limit ${effective}${ahead}` + (base ? ` · base limit ${base} (Table 10)` : "");
+    return `Effective limit ${effective}${ahead}` + (base ? ` · standard limit ${base}` : "");
   }
 
   #accuracy(model) {

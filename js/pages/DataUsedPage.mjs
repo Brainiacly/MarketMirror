@@ -11,7 +11,7 @@ const TIERS = { lower: "home_lower", middle: "home", upper: "home_upper" };
 const METHODS = { "mean rent-to-home-value ratio": "from home values, using the usual ratio of rent to home value in the years that have rent data",
   "estimated backward from the compound growth of the first ten years of data": "by running the growth of the first ten years of data backward",
   "estimated backward from the average of the first ten years of data": "from the average of the first ten years of data" };
-const KIND_NAMES = { Historical: "Historical (published)", Estimated: "Estimated", Forecast: "Forecast", "User-entered": "You entered it", Calculated: "Calculated" };
+const KIND_NAMES = { Historical: "Published", Estimated: "Estimated", Forecast: "Forecast", "User-entered": "You entered it", Calculated: "Calculated" };
 
 export class DataUsed {
   static SERIES = Object.freeze([
@@ -167,19 +167,21 @@ export class DataUsedPage extends PublicPage {
     }
     const rows = DataUsed.rows(r, key), counts = DataUsed.counts(rows);
     this.byId("seriesNote").textContent = series.note;
-    const chips = [["Historical", "historical", "Historical"], ["Estimated", "estimated", "Estimated"], ["Forecast", "forecast", "Forecast"], ["Calculated", "calculated", "Calculated"], ["User-entered", "typed by you", "User"]]
+    const chips = [["Historical", "published", "Historical"], ["Estimated", "estimated", "Estimated"], ["Forecast", "forecast", "Forecast"], ["Calculated", "calculated", "Calculated"], ["User-entered", "typed by you", "User"]]
       .filter(([k]) => key !== "rate" ? ["Historical", "Estimated", "Forecast"].includes(k) || counts[k] : counts[k]);
     this.byId("seriesCounts").innerHTML = chips.map(([k, label, css]) => `<span class="count-chip ${css}"><strong>${counts[k]}</strong> ${label}</span>`).join("");
     const one = key === "rate";
-    const title = one ? "Starting mortgage rate" : "Every month used";
+    const title = one ? "One rate, fixed when the loan starts" : "Every month used";
     if (this.byId("seriesTableTitle")) this.byId("seriesTableTitle").textContent = title;
     this.byId("seriesTable")?.setAttribute("aria-label", title);
     this.byId("monthFilters")?.toggleAttribute("hidden", one);
     if (one) this.#filter = "all";
     this.byId("seriesSources").innerHTML = DataUsed.sources(r, key).map((s) => `<li><strong>${Html.escape(ResultViews.SOURCES[s.key] ?? s.key)}</strong>`
       + `<span>Downloaded ${Html.escape(Format.displayDates(String(s.retrieved_at || "").slice(0, 10)) || "—")}</span>`
-      + (s.url ? `<a href="${Html.escape(s.url)}" target="_blank" rel="noopener">Open the original file</a>` : "")
-      + (s.sha256 ? `<span class="fingerprint" title="SHA-256 fingerprint of the downloaded file">File fingerprint ${Html.escape(s.sha256.slice(0, 12))}…</span>` : "") + "</li>").join("")
+      + (s.url || s.sha256 ? `<details class="source-details"><summary>Source details</summary>`
+        + (s.url ? `<a href="${Html.escape(s.url)}" target="_blank" rel="noopener">Open the original file</a>` : "")
+        + (s.sha256 ? `<span class="fingerprint" title="SHA-256 fingerprint of the downloaded file">File fingerprint ${Html.escape(s.sha256.slice(0, 12))}…</span>` : "")
+        + "</details>" : "") + "</li>").join("")
       || "<li>No source file is recorded for this series in this run.</li>";
     for (const f of ["all", "Historical", "Estimated", "Forecast"]) this.byId(`filter-${f}`)?.setAttribute("aria-pressed", String(f === this.#filter));
     const shown = this.#filter === "all" ? rows : rows.filter((x) => x.kind === this.#filter);
@@ -191,8 +193,8 @@ export class DataUsedPage extends PublicPage {
       chart.innerHTML = LineChart.render({ months: rows.map((x) => x.month), series: [{ name: series.name, values: rows.map((x) => x.value), color: "var(--chart-buy)" }],
         kinds: rows.map((x) => x.kind), format: (v) => DataUsed.format(key, v), title: `${series.name} by month`, width: 900 });
     }
-    this.byId("seriesTable").innerHTML = Html.table(key === "rate" ? "Starting mortgage rate, fixed for the life of the loan" : `${series.name}: every month used`, [{ title: key === "rate" ? "Starting month" : "Month" }, { title: "Value", num: true }, { title: "Type" }, { title: "Where it came from" }],
-      shown.map((x) => [Html.escape(Format.monthName(x.month)), Html.escape(DataUsed.format(key, x.value)), Html.tag(x.kind), Html.escape(x.how)]), { raw: true })
+    this.byId("seriesTable").innerHTML = Html.table(key === "rate" ? "One rate, fixed when the loan starts" : `${series.name}: every month used`, [{ title: key === "rate" ? "Starting month" : "Month" }, { title: "Value", num: true }, { title: "Type" }, { title: "Where it came from" }],
+      shown.map((x) => [Html.escape(Format.monthName(x.month)), Html.escape(DataUsed.format(key, x.value)), Html.kind(x.kind), Html.escape(x.how)]), { raw: true })
       + (shown.length ? "" : '<p class="note">No months of this type in this comparison.</p>');
   }
 }
