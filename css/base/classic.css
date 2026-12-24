@@ -15,7 +15,7 @@
 :root[data-view="classic"] .assumption-group:has(.budget-field) { display: none !important; }
 
 /* Week One view: Classic arranged as the Week 1 prototype. Header: Help, Status, Report a problem. Footer: Admin sign in. */
-:root[data-edition="week1"] #siteNav a:not([href="learn.html"]):not([href="status.html"]):not([data-week1]) { display: none; }
+:root[data-edition="week1"] #siteNav a:not([href="learn.html"]):not([href="status.html"]):not([href="problem.html"]):not([data-week1]) { display: none; }
 :root[data-edition="week1"] .footer-links a:not([data-keep-theme]) { display: none; }
 @media (min-width: 1024px) {
   :root[data-edition="week1"] #primary .fields.three { grid-template-columns: repeat(4, minmax(0, 1fr)); }

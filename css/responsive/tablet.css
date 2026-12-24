@@ -52,16 +52,6 @@
     align-items: end;
   }
 
-  .site-footer .footer-note {
-    display: inline;
-    flex-basis: auto;
-    margin-right: auto;
-  }
-
-  .footer-links {
-    flex: none;
-    justify-content: flex-end;
-  }
 
   .split {
     display: grid;

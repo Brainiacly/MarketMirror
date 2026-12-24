@@ -244,7 +244,7 @@ export class PublicPage {
   static #week1Links(doc, on) {
     const nav = doc.getElementById("siteNav");
     nav?.querySelector("[data-week1]")?.remove();
-    if (!on || !nav) return;
+    if (!on || !nav || nav.querySelector('a[href="problem.html"]')) return;
     const link = doc.createElement("a");
     link.href = "problem.html"; link.textContent = "Report a problem"; link.dataset.week1 = "";
     if ((doc.location?.pathname || "").endsWith("problem.html")) link.setAttribute("aria-current", "page");

@@ -3,7 +3,9 @@ const POSITIVE_AMOUNTS = Object.freeze(["price_override", "rent_override"]);
 
 export class MoneyField {
   static raw(value) {
-    return String(value ?? "").replace(/,/g, "").trim();
+    const text = String(value ?? "").trim();
+    return /^\$?(?:[0-9]+|[0-9]{1,3}(?:,[0-9]{3})+)(?:\.[0-9]{1,2})?$/.test(text)
+      ? text.replace(/^\$/, "").replace(/,/g, "") : text;
   }
 
   static number(value) {
@@ -23,7 +25,7 @@ export class MoneyField {
     const value = MoneyField.raw(input.value);
     const maximum = Number(input.dataset.moneyMax || 100000000);
     const minimum = Number(input.dataset.moneyMin || 0);
-    const amount = MoneyField.number(value);
+    const amount = MoneyField.number(input.value);
     const invalid = !Number.isFinite(amount) || amount < minimum || amount > maximum;
     const message = `Enter an amount from ${minimum.toLocaleString("en-US")} to ${maximum.toLocaleString("en-US")} with up to two decimal places.`;
     input.setCustomValidity(value !== "" && invalid ? message : "");

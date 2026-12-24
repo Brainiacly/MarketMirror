@@ -8,11 +8,11 @@ OUT = pathlib.Path(__file__).resolve().parent.parent
 LAYOUTS = {
     "diagram": {
         # Header: where visitors go. Footer: the occasional links (About, Report a problem, Admin sign in).
-        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status")),
+        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("status.html", "Status"), ("problem.html", "Report a problem")),
         "footer": (("#about", "About"), ("credits.html", "Credits and licenses"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in (opens a new tab)")),
     },
     "v2": {
-        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help")),
+        "header": (("index.html", "Home"), ("compare.html", "Compare"), ("results.html", "Results"), ("learn.html", "Help"), ("problem.html", "Report a problem")),
         "footer": (("status.html", "Status"), ("problem.html", "Report a problem"), (ADMIN_SIGN_IN, "Admin sign in (opens a new tab)")),
     },
 }

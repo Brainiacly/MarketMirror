@@ -11,13 +11,20 @@
 }
 
 .site-footer .footer-note {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 24rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .footer-links {
   display: flex;
-  flex: 1;
-  justify-content: space-between;
+  flex: 1 1 24rem;
+  min-width: 0;
+  flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 4px 18px;
 }
 
@@ -26,6 +33,9 @@
   align-items: center;
   min-height: 32px;
   color: var(--footer-link);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .footer-links a[aria-current=page] {
@@ -68,10 +78,11 @@
 }
 
 /* The original house-and-chart mark, now shown here; the mirror scene is the logo at the top. */
-.site-footer .footer-mark { width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; margin-right: 8px; }
+.site-footer .footer-mark { width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; flex: none; }
 
-/* Phones: the footer links sit in two even columns and never break inside a link. */
+/* Phones: two equal columns; long labels wrap instead of overlapping. */
 @media (max-width: 640px) {
-  .footer-links { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-  .footer-links a { justify-content: center; text-align: center; white-space: nowrap; }
+  .site-footer .footer-note { flex-basis: 100%; }
+  .footer-links { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
+  .footer-links a { justify-content: center; text-align: center; white-space: normal; }
 }

@@ -46,10 +46,10 @@
   padding: 0 8px 4px;
 }
 
-/* Phones: the links share one centered row, like tabs, instead of wrapping to the left. */
+/* Phones: allow the full navigation to wrap, including Report a problem. */
 @media (max-width: 640px) {
-  .site-nav { flex-wrap: nowrap; gap: 4px; padding: 0 8px 6px; }
-  .site-nav a { flex: 1 1 0; justify-content: center; min-width: 0; padding: 0 4px; }
+  .site-nav { flex-wrap: wrap; gap: 4px; padding: 0 8px 6px; }
+  .site-header .site-nav a { flex: 0 1 auto; justify-content: center; min-width: 0; padding: 0 8px; white-space: normal; text-align: center; }
   .page-title { font-size: .85rem; }
 }
 
@@ -61,7 +61,7 @@
   color: var(--header-text);
   font-size: .92rem;
   font-weight: 600;
-  white-space: nowrap;
+  white-space: normal;
   text-decoration: none;
   border-radius: 8px;
 }
