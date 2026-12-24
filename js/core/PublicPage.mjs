@@ -43,10 +43,9 @@ export class PublicPage {
         box.setAttribute("role", "alert");
         const main = doc.getElementById("main");
         if (!main) return null;
-        // Below the educational notice, never on top of it, so both stay readable.
-        const notice = doc.getElementById("estimatesNotice");
-        if (notice && notice.parentNode === main) notice.after(box);
-        else main.insertBefore(box, main.firstChild);
+        // First in the page's content column, so it lines up with the cards and sits below the educational notice.
+        const column = main.querySelector?.(".content") || main;
+        column.insertBefore(box, column.firstChild);
       }
       const status = /status\.html$/.test(win?.location?.pathname || "") ? "" : '<a href="status.html">Check status</a>';
       const [title, detail] = offline
