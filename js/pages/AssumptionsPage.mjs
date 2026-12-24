@@ -442,7 +442,7 @@ export class AssumptionsPage extends PublicPage {
       new RunHistory(this.session).add(result);
       this.go("results.html");
     } catch (error) {
-      this.say("status", error.connection ? "Not run: the server is not answering. Your values are still here; see the message at the top of the page." : `${error.message} Your values are still here.`, "error");
+      this.say("status", error.connection ? "Not run: Market Mirror is temporarily unavailable. Your values are still here; see the message at the top of the page." : `${error.message} Your values are still here.`, "error");
     } finally {
       this.#setBusy(false);
     }

@@ -93,9 +93,9 @@ test("the basic page lives on GitHub Pages, needs no scripts, and every fallback
 test("a failed request says whether the device is offline or the server is down", async () => {
   const { connectionMessage } = await import("../js/core/HttpApi.mjs");
   assert.match(connectionMessage({ onLine: false }), /device seems to be offline/);
-  assert.match(connectionMessage({ onLine: true }), /server is not answering/);
+  assert.match(connectionMessage({ onLine: true }), /temporarily unavailable/);
   assert.doesNotMatch(connectionMessage({ onLine: true }), /142\.44|basic/);
-  assert.match(connectionMessage(undefined), /server is not answering/);
+  assert.match(connectionMessage(undefined), /temporarily unavailable/);
 });
 
 test("one failed request is not an outage: the health check decides, and any answer clears the banner", async () => {
@@ -110,7 +110,7 @@ test("one failed request is not an outage: the health check decides, and any ans
     assert.deepEqual(events, ["mm-connection-ok"]);
     events.length = 0;
     const down = new HttpApi(async () => { throw new TypeError("Failed to fetch"); });
-    await assert.rejects(down.request("/api/data"), (error) => error.connection === true && /not answering/.test(error.message));
+    await assert.rejects(down.request("/api/data"), (error) => error.connection === true && /temporarily unavailable/.test(error.message));
     assert.deepEqual(events, ["mm-connection"]);
     events.length = 0;
     const back = new HttpApi(async () => ok);

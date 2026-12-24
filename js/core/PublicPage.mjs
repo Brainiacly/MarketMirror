@@ -48,12 +48,12 @@ export class PublicPage {
         if (notice && notice.parentNode === main) notice.after(box);
         else main.insertBefore(box, main.firstChild);
       }
-      const status = /status\.html$/.test(win?.location?.pathname || "") ? "" : ' <a href="status.html">Check Status</a>';
-      box.innerHTML = offline
-        ? "<p><strong>Your device is offline.</strong> Check your internet connection, then try again. Your details are kept.</p>"
-          + '<div class="banner-actions"><button type="button" class="btn btn-primary btn-small" data-retry>Try again</button></div>'
-        : "<p><strong>Market Mirror's server is not answering right now.</strong> Your details are kept. It is usually back within a few minutes.</p>"
-          + `<div class="banner-actions"><button type="button" class="btn btn-primary btn-small" data-retry>Try again</button>${status}</div>`;
+      const status = /status\.html$/.test(win?.location?.pathname || "") ? "" : '<a href="status.html">Check status</a>';
+      const [title, detail] = offline
+        ? ["You're offline", "Check your internet connection, then press Try again. Anything you typed stays in this browser tab."]
+        : ["Market Mirror is temporarily unavailable", "It is usually back within a few minutes. Anything you typed stays in this browser tab, so you won't have to start over."];
+      box.innerHTML = `<div class="banner-text"><p class="banner-title">${title}</p><p>${detail}</p></div>`
+        + `<div class="banner-actions"><button type="button" class="btn btn-primary" data-retry>Try again</button>${offline ? "" : status}</div>`;
       box.querySelector("[data-retry]").addEventListener("click", () => win.location.reload());
       box.hidden = false;
       return box;

@@ -1,7 +1,7 @@
 import { Config } from "./Config.mjs";
 
 const NO_INTERNET = "Your device seems to be offline. Check your internet connection and try again.";
-const SERVER_DOWN = "Market Mirror's server is not answering right now. Your details are kept; try again in a minute.";
+const SERVER_DOWN = "Market Mirror is temporarily unavailable. Please try again in a few minutes.";
 
 /** Which problem stopped the request: no internet on this device, or Market Mirror's server not answering. */
 export function connectionMessage(nav = globalThis.navigator) {
