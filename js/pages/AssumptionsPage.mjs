@@ -48,7 +48,7 @@ export class AssumptionsPage extends PublicPage {
   }
 
   async start() {
-    new LivePreview(this.document).start();   // beta layout only; hidden otherwise
+    new LivePreview(this.document).start();   // Sidebar view only; hidden otherwise
     this.#draft = new ScenarioDraft(this.session);
     // One comparison page: your details, then the assumptions (collapsed), then Run comparison.
     if (!this.#draft.started) this.#draft.saveInputs(this.#draft.inputs);

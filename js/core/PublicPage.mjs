@@ -93,7 +93,7 @@ export class PublicPage {
 
   static ADMIN_KEY = "mm-admin-signed-in";
 
-  /* Signed in as an administrator: the header corner shows "Admin site" and "Sign out". The admin's Main site link adds ?admin=1;
+  /* Signed in as an administrator: the footer shows "Admin site" and "Sign out" in place of "Admin sign in". The admin's Main site link adds ?admin=1;
      signing out adds ?admin=0. The public site cannot read the admin sign-in itself, so this only changes the links shown; Admin still checks the sign-in. */
   static adminCorner(doc, win, store, origin = Config.API_ORIGIN) {
     let on = false;
@@ -109,17 +109,17 @@ export class PublicPage {
       on = store?.getItem(PublicPage.ADMIN_KEY) === "1";
     } catch { on = false; }
     doc.getElementById("adminCorner")?.remove();
-    for (const link of doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || []) link.hidden = on;
+    const signIn = [...(doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || [])];
+    for (const link of signIn) link.hidden = on;
     if (!on) return null;
-    const theme = doc.querySelector("[data-theme-toggle]");
-    const bar = theme?.parentElement || doc.querySelector(".header-bar") || doc.querySelector(".header-top");
-    if (!bar) return null;
+    const links = signIn[0]?.parentElement || doc.querySelector(".footer-links");
+    if (!links) return null;
     const corner = doc.createElement("span");
     corner.id = "adminCorner";
     corner.className = "admin-corner";
     corner.innerHTML = `<a class="admin-link" href="${origin}/admin" data-keep-theme>Admin site</a>`
       + `<a class="admin-link admin-signout" href="${origin}/admin/signout" data-keep-theme>Sign out</a>`;
-    bar.insertBefore(corner, theme && theme.parentElement === bar ? theme : null);
+    links.insertBefore(corner, signIn[0] || null);
     return corner;
   }
 
@@ -213,6 +213,7 @@ export class PublicPage {
     if (classic) { root.dataset.view = "classic"; root.dataset.theme = "light"; } else { delete root.dataset.view; }
     if (week1) root.dataset.edition = "week1"; else delete root.dataset.edition;
     PublicPage.#week1Links(doc, week1);
+    PublicPage.week1Words(doc, week1);
     const nav = doc.getElementById("siteNav");
     const here = (doc.location?.pathname || "").split("/").pop() || "index.html";
     const names = { "index.html": "Home", "compare.html": "Compare", "results.html": "Results", "learn.html": "Help", "status.html": "Status" };
@@ -241,6 +242,19 @@ export class PublicPage {
   }
 
   /** Week One header: Help, Status and Report a problem, as in the Week 1 prototype (CSS hides the other links). */
+  /** Week 1 proposal: the wording shown in the report's prototype screens (data-week1-html), and back again for the other views. */
+  static week1Words(doc, on) {
+    for (const el of doc.querySelectorAll?.("[data-week1-html]") || []) {
+      if (on && el.dataset.modernHtml === undefined) { el.dataset.modernHtml = el.innerHTML; el.innerHTML = el.dataset.week1Html; }
+      else if (!on && el.dataset.modernHtml !== undefined) { el.innerHTML = el.dataset.modernHtml; delete el.dataset.modernHtml; }
+    }
+    for (const link of doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || []) {
+      link.dataset.modernText ??= link.textContent;
+      link.textContent = on ? "Admin sign in" : link.dataset.modernText;
+    }
+    return true;
+  }
+
   static #week1Links(doc, on) {
     const nav = doc.getElementById("siteNav");
     nav?.querySelector("[data-week1]")?.remove();
@@ -348,7 +362,7 @@ export class PublicPage {
     rounded: 'ui-rounded, "SF Pro Rounded", Nunito, "Segoe UI", sans-serif', mono: 'ui-monospace, "Cascadia Mono", Consolas, monospace'
   });
 
-  /* Beta layout (Settings > Site layout): the header holds only what the administrator placed in it, the other links go in a left sidebar, with dividers and fonts as set. */
+  /* Sidebar view (Settings > Public site): the header holds only what the administrator placed in it, the other links go in a left sidebar, with dividers and fonts as set. */
   static applyLayout(doc, layout, view, persist = true) {
     const root = doc.documentElement;
     const on = Boolean(layout?.beta) && view !== "classic" && view !== "week1";

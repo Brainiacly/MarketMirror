@@ -25,7 +25,7 @@
   function classic() { var v = stored(); return v === "classic" || v === "week1"; }
   if (classic()) root.dataset.view = "classic";
   if (stored() === "week1") root.dataset.edition = "week1";
-  // Beta layout (an admin setting, also remembered from the last visit) reserves the sidebar before the page paints.
+  // Sidebar view (an admin setting, also remembered from the last visit) reserves the sidebar before the page paints.
   try {
     var lay = JSON.parse(localStorage.getItem("mm-layout") || "null");
     if (lay && lay.beta && !classic()) { root.dataset.layout = "beta"; root.dataset.sidebar = (lay.sidebar || []).length ? "on" : "none"; }

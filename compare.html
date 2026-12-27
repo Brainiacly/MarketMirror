@@ -38,7 +38,7 @@
 <p class="message warn" id="prototypeNote" role="note" hidden></p>
 <form id="primary" class="card" novalidate aria-labelledby="yourInputsHeading">
 <div class="card-head"><h2 id="yourInputsHeading">Your details</h2>
-<p>Enter the four required values, then choose a loan type and term. Total available cash pays the down payment and one-time closing costs; whatever is left is invested. The assumptions below fill in everything else.</p></div>
+<p data-week1-html="Enter the four required values, then choose a loan type and term.">Enter the four required values, then choose a loan type and term. Total available cash pays the down payment and one-time closing costs; whatever is left is invested. The assumptions below fill in everything else.</p></div>
 <div class="fields three">
 <div class="field">
 <div class="field-label"><label for="f-p_city">City</label><span class="scope-tag" aria-hidden="true">San Diego only for now</span><span class="grow"></span><button type="button" class="icon-btn" data-term="how-it-works" aria-label="About city">i</button></div>
@@ -57,9 +57,9 @@
 <p class="field-msg" id="msg-p_cash">Include money for closing costs.</p>
 </div>
 <div class="field">
-<div class="field-label"><label for="f-p_years">Years to compare</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About years to compare">i</button></div>
+<div class="field-label"><label for="f-p_years" data-week1-html="Investment period">Years to compare</label><span class="grow"></span><button type="button" class="icon-btn" data-term="period" aria-label="About years to compare">i</button></div>
 <select id="f-p_years" name="years" aria-describedby="msg-p_years"></select>
-<p class="field-msg" id="msg-p_years">How long the comparison runs.</p>
+<p class="field-msg" id="msg-p_years" data-week1-html="">How long the comparison runs.</p>
 </div>
 <div class="field">
 <div class="field-label"><label for="f-p_loan">Loan type</label><span class="grow"></span><button type="button" class="icon-btn" data-term="loan-types" aria-label="About loan type">i</button></div>
@@ -67,7 +67,7 @@
 <p class="field-msg" id="msg-p_loan"></p>
 </div>
 <div class="field">
-<div class="field-label"><label for="f-p_term">Loan term (years to repay)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="loan-terms" aria-label="About loan term">i</button></div>
+<div class="field-label"><label for="f-p_term" data-week1-html="Loan term">Loan term (years to repay)</label><span class="grow"></span><button type="button" class="icon-btn" data-term="loan-terms" aria-label="About loan term">i</button></div>
 <select id="f-p_term" name="term" aria-describedby="msg-p_term"><option value="5">5-year fixed · calculated rate</option><option value="10">10-year fixed · calculated rate</option><option value="15">15-year fixed · published rate</option><option value="20">20-year fixed · calculated rate</option><option value="25">25-year fixed · calculated rate</option><option value="30" selected>30-year fixed · published rate</option><option value="35">35-year fixed · calculated rate</option><option value="40">40-year fixed · calculated rate</option><option value="45">45-year fixed · calculated rate</option><option value="50">50-year fixed · calculated rate</option></select>
 <p class="field-msg" id="msg-p_term"></p>
 </div>

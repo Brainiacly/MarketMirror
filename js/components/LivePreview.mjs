@@ -1,4 +1,4 @@
-/* /js/components/LivePreview.mjs — beta layout only: a card beside the Compare form that shows, as the fields change, what the comparison will test (home price, rent, rate, loan and cash). */
+/* /js/components/LivePreview.mjs — Sidebar view only: a card beside the Compare form that shows, as the fields change, what the comparison will test (home price, rent, rate, loan and cash). */
 import { Format } from "../core/Format.mjs";
 import { Html } from "../core/Html.mjs";
 

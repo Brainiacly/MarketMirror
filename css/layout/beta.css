@@ -1,4 +1,4 @@
-/* Beta layout (Settings > Site layout). */
+/* Sidebar view (Settings > Public site): links in a left sidebar. */
 .compare-grid { display: contents; }
 
 :root[data-layout="beta"] body {

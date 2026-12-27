@@ -84,21 +84,26 @@ test("Status says when each source was downloaded and labels the effective and b
   assert.equal(StatusPage.limitText({ limit: 4 }, " pts"), "Effective limit 4 pts");
 });
 
-test("signed in as admin, the public header corner shows Admin site and Sign out", async () => {
+test("signed in as admin, the footer swaps Admin sign in for Admin site and Sign out", async () => {
   const { PublicPage } = await import("../js/core/PublicPage.mjs");
   const data = new Map();
   const store = { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => data.set(k, String(v)), removeItem: (k) => data.delete(k) };
   const made = [];
-  const bar = { querySelector: () => null, insertBefore: (el) => made.push(el) };
-  const doc = { getElementById: () => null, querySelectorAll: () => [], querySelector: (sel) => (sel === ".header-bar" ? bar : null),
+  const links = { insertBefore: (el) => made.push(el) };
+  const signIn = { hidden: false, parentElement: links };
+  const doc = { getElementById: () => null, querySelectorAll: () => [signIn], querySelector: () => links,
     createElement: () => ({ set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; } }) };
   const win = (href) => ({ location: { href }, history: { replaceState: () => {} } });
   assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store, "https://s.test"), null);
+  assert.equal(signIn.hidden, false);
   const corner = PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, "https://s.test");
+  assert.equal(signIn.hidden, true, "Admin sign in is replaced while signed in");
+  assert.equal(made.length, 1, "the links go in the footer");
   assert.match(corner.innerHTML, />Admin site</);
   assert.match(corner.innerHTML, /href="https:\/\/s\.test\/admin\/signout"[^>]*>Sign out</);
   assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test"));
   assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store, "https://s.test"), null);
+  assert.equal(signIn.hidden, false);
 });
 
 

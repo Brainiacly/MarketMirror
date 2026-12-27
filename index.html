@@ -34,7 +34,18 @@
 <div class="banner info dismissible" id="estimatesNotice" role="note"><p>For educational purposes only. Figures are estimates and forecasts, not financial advice.</p><button type="button" class="banner-close" id="closeEstimates" aria-label="Dismiss this message" hidden>×</button></div>
 <div class="content" data-items="home">
 <div class="banner info dismissible" id="expiredNotice" role="status" hidden><p>Your session ended after 45 minutes without activity, so your inputs and results were cleared.</p><button type="button" class="banner-close" id="closeExpired" aria-label="Dismiss this message">×</button></div>
-<section class="card home hero" aria-labelledby="homeHeading">
+<section class="card home week1-hero week1-only" aria-labelledby="week1Heading">
+<h2 id="week1Heading">Should you buy a home, or rent and invest the difference?</h2>
+<p class="week1-sub">Market Mirror follows both paths in San Diego with the same starting cash and the same monthly budget, using real market data for home prices, rents, mortgage rates and stock returns.</p>
+<p class="message warn"><strong>Estimates, not advice.</strong> Results are estimates based on historical data. They are not financial advice or a prediction of what will happen to you, and uncertainty grows over longer periods.</p>
+<ol class="how">
+<li><strong>Enter your details.</strong> City, starting year, total available cash and investment period, with a loan type and term.</li>
+<li><strong>Review the assumptions.</strong> Market Mirror fills in the home price, mortgage rate, rent and costs. Change any value you know.</li>
+<li><strong>Read your results.</strong> Both paths side by side, year by year, with charts, a plain-language summary and a report you can download.</li>
+</ol>
+<div class="actions"><a class="btn btn-primary" href="compare.html">Start comparison</a></div>
+</section>
+<section class="card home hero not-week1" aria-labelledby="homeHeading">
 <h2 id="homeHeading" class="visually-hidden">How it works</h2>
 <p class="hero-eyebrow">Two futures, one mirror</p>
 <div class="hero-panel">
@@ -51,17 +62,17 @@
 <div class="home-points" data-item="points">
 <section class="card point" aria-labelledby="pointData">
 <h2 id="pointData"><span class="point-icon" aria-hidden="true">▤</span>Real market data</h2>
-<p>Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the BLS and stock returns from Robert Shiller.</p>
+<p data-week1-html="Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the Bureau of Labor Statistics and stock returns from Robert Shiller, from January 2000 on.">Home values and rents from Zillow, mortgage rates from Freddie Mac, inflation from the BLS and stock returns from Robert Shiller.</p>
 <a href="status.html">See the data sources</a>
 </section>
 <section class="card point" aria-labelledby="pointPrivate">
 <h2 id="pointPrivate"><span class="point-icon" aria-hidden="true">✓</span>Nothing to sign up for</h2>
-<p>No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 idle minutes.</p>
+<p data-week1-html="No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 minutes without activity.">No account is needed. Your inputs and runs stay in this browser tab and are cleared after 45 idle minutes.</p>
 <a href="learn.html#questions">Common questions</a>
 </section>
 <section class="card point" aria-labelledby="pointLearn">
 <h2 id="pointLearn"><span class="point-icon" aria-hidden="true">?</span>Learn as you go</h2>
-<p>Every term has an <strong>i</strong> button with a plain-language meaning, and Help explains each step and how to read results.</p>
+<p data-week1-html="Every term has an &lt;strong&gt;i&lt;/strong&gt; button with a plain-language definition, and Help explains each step and how to read the results.">Every term has an <strong>i</strong> button with a plain-language meaning, and Help explains each step and how to read results.</p>
 <a href="learn.html">Open Help</a>
 </section>
 </div>
