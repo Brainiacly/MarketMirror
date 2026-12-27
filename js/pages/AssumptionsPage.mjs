@@ -36,6 +36,15 @@ export class AssumptionsPage extends PublicPage {
       + `and the data covers ${Format.monthName(limit.data_start)} to ${Format.monthName(limit.data_end)}. Choose an earlier starting year or a shorter investment period.`;
   }
 
+  /** Table 10, Forecast limit: the comparison runs past the published forecast, so its last months only continue the forecast's trend (FR-MISS-02). */
+  static forecastLimitMessage(result) {
+    const months = Number(result.beyond_supported_months) || 0;
+    const years = Number(result.supported_years) || 0;
+    return `The supported forecast ends in ${Format.monthName(result.supported_through)}. The last ${Format.plural(months, "month")} of this comparison `
+      + "only continue the forecast's trend, so treat them as rough estimates. "
+      + (years >= 1 ? `A supported period from your starting year is up to ${Format.plural(years, "year")}.` : "Choose a later starting year for a fully supported period.");
+  }
+
   /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
   #enhanceControls() {
     try {
@@ -375,7 +384,9 @@ export class AssumptionsPage extends PublicPage {
     const byTier = Object.fromEntries(levels.map((tier, i) => [tier, results[i]]));
     const shown = byTier.middle || results[0];
     return { ...shown, scenario: { ...shown.scenario, price_tier: "all" }, levels: byTier, level: "middle",
-      coverage_limited: results.some((r) => r.coverage_limited), coverage_end: shown.coverage_end };
+      coverage_limited: results.some((r) => r.coverage_limited), coverage_end: shown.coverage_end,
+      beyond_supported_months: Math.max(0, ...results.map((r) => Number(r.beyond_supported_months) || 0)),
+      supported_years: Math.min(...results.map((r) => Number(r.supported_years) || 0)) };
   }
 
   #setBusy(busy) {
@@ -438,6 +449,22 @@ export class AssumptionsPage extends PublicPage {
         await MessageBox.show(this.byId("coverageLimit"));
         this.byId("runComparison").focus?.();
         return;
+      }
+      if (Number(result.beyond_supported_months) > 0) {
+        this.say("status", "");
+        this.byId("forecastLimitText").textContent = AssumptionsPage.forecastLimitMessage(result);
+        const years = Number(result.supported_years) || 0;
+        const use = this.byId("useSupported");
+        if (use) use.hidden = years < 1;
+        const choice = await MessageBox.show(this.byId("forecastLimit"));
+        if (choice === "supported" && years >= 1) {
+          // Shorten the investment period to the longest fully supported one and run again.
+          this.#primary.years.value = String(Math.min(years, ScenarioDraft.LONGEST_PERIOD));
+          this.#primary.years.dispatchEvent?.(new Event("change", { bubbles: true }));
+          this.#setBusy(false);
+          return this.#run({ preventDefault() {} });
+        }
+        if (choice !== "continue") { this.byId("runComparison").focus?.(); return; }
       }
       new RunHistory(this.session).add(result);
       this.go("results.html");

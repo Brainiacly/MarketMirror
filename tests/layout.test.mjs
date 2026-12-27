@@ -214,3 +214,17 @@ test("Compare has a picture slot that stays hidden until an administrator picks 
   assert.match(html, /data-items="compare"/);
   assert.match(html, /<figure class="page-picture compare-picture" data-item="image" hidden><img alt=""><\/figure>/);
 });
+
+test("Compare explains where the supported forecast ends and offers a supported period", async () => {
+  const { AssumptionsPage } = await import("../js/pages/AssumptionsPage.mjs");
+  const text = AssumptionsPage.forecastLimitMessage({ supported_through: "2036-09", beyond_supported_months: 168, supported_years: 10 });
+  assert.match(text, /supported forecast ends in September 2036/);
+  assert.match(text, /last 168 months of this comparison only continue the forecast's trend/);
+  assert.match(text, /up to 10 years/);
+  assert.match(AssumptionsPage.forecastLimitMessage({ supported_through: "2036-09", beyond_supported_months: 3, supported_years: 0 }), /Choose a later starting year/);
+  const merged = AssumptionsPage.allLevels(["lower", "middle"], [{ beyond_supported_months: 5, supported_years: 9, scenario: {} }, { beyond_supported_months: 2, supported_years: 10, scenario: {} }]);
+  assert.equal(merged.beyond_supported_months, 5);
+  assert.equal(merged.supported_years, 9);
+  const html = readFileSync(new URL("../compare.html", import.meta.url), "utf8");
+  assert.match(html, /<dialog id="forecastLimit"[\s\S]*value="supported"[\s\S]*value="continue"/);
+});
