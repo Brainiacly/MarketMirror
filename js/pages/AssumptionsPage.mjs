@@ -447,6 +447,7 @@ export class AssumptionsPage extends PublicPage {
         this.say("status", "");
         this.byId("coverageText").textContent = AssumptionsPage.coverageMessage(result);
         await MessageBox.show(this.byId("coverageLimit"));
+        this.#setBusy(false);
         this.byId("runComparison").focus?.();
         return;
       }
@@ -464,7 +465,8 @@ export class AssumptionsPage extends PublicPage {
           this.#setBusy(false);
           return this.#run({ preventDefault() {} });
         }
-        if (choice !== "continue") { this.byId("runComparison").focus?.(); return; }
+        // The button is turned back on first, so focus can return to it (a disabled button cannot take focus).
+        if (choice !== "continue") { this.#setBusy(false); this.byId("runComparison").focus?.(); return; }
       }
       new RunHistory(this.session).add(result);
       this.go("results.html");
