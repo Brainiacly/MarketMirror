@@ -95,18 +95,22 @@ export class PublicPage {
 
   /* Signed in as an administrator: the footer shows "Admin site" and "Sign out" in place of "Admin sign in". The admin's Main site link adds ?admin=1;
      signing out adds ?admin=0. The public site cannot read the admin sign-in itself, so this only changes the links shown; Admin still checks the sign-in. */
-  static adminCorner(doc, win, store, origin = Config.API_ORIGIN) {
+  static ADMIN_IDLE_MS = 2 * 60 * 60 * 1000;   // an Admin sign-in ends after 2 idle hours, so the links stop showing then too
+
+  static adminCorner(doc, win, store, origin = Config.API_ORIGIN, now = Date.now()) {
     let on = false;
     try {
       const url = new URL(win.location.href);
       const flag = url.searchParams.get("admin");
-      if (flag === "1") store?.setItem(PublicPage.ADMIN_KEY, "1");
+      if (flag === "1") store?.setItem(PublicPage.ADMIN_KEY, String(now));
       if (flag === "0") store?.removeItem(PublicPage.ADMIN_KEY);
       if (flag !== null) {
         url.searchParams.delete("admin");
         win.history?.replaceState?.(null, "", url.pathname + url.search + url.hash);
       }
-      on = store?.getItem(PublicPage.ADMIN_KEY) === "1";
+      const since = Number(store?.getItem(PublicPage.ADMIN_KEY));
+      on = Number.isFinite(since) && since > 0 && now - since < PublicPage.ADMIN_IDLE_MS;
+      if (!on) store?.removeItem(PublicPage.ADMIN_KEY);
     } catch { on = false; }
     doc.getElementById("adminCorner")?.remove();
     const signIn = [...(doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || [])];

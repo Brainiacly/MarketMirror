@@ -104,6 +104,13 @@ test("signed in as admin, the footer swaps Admin sign in for Admin site and Sign
   assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test"));
   assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store, "https://s.test"), null);
   assert.equal(signIn.hidden, false);
+  // A sign-in left behind, or older than the 2-hour idle limit, no longer shows Sign out.
+  data.set(PublicPage.ADMIN_KEY, "1");
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store, "https://s.test"), null, "an old flag from before is not trusted");
+  PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, "https://s.test", 1000);
+  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test", 1000 + 60 * 60 * 1000));
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test", 1000 + 2 * 60 * 60 * 1000), null);
+  assert.equal(data.has(PublicPage.ADMIN_KEY), false, "the expired flag is removed");
 });
 
 
