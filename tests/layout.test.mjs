@@ -185,3 +185,32 @@ test("Site layout sections: hidden parts are marked, required parts stay, the sa
   assert.equal(keep.src, "assets/original.webp");
   assert.equal(PublicPage.applyItems(doc, null), false);
 });
+
+test("chart colors chosen in Admin apply in day mode only, and only to the two path colors", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  const head = { children: [], appendChild(el) { this.children.push(el); } };
+  const doc = { documentElement: {}, head, getElementById: (id) => head.children.find((c) => c.id === id) ?? null, createElement: () => ({ id: "", textContent: "" }) };
+  assert.equal(PublicPage.applyChartColors(doc, { "--chart-buy": "#1144aa", "--chart-rent": "javascript:x", "--text": "#000000" }), 1);
+  assert.match(head.children[0].textContent, /:root:not\(\[data-theme="dark"\]\):not\(\[data-theme="comfort"\]\) \{ --chart-buy: #1144aa; \}/);
+  assert.equal(PublicPage.applyChartColors(doc, {}), 0);
+});
+
+test("a chosen picture brings its alt text and its slot shows once it loads", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  let onload = null;
+  const figure = { hidden: true };
+  const img = { alt: "", src: "", matches: () => true, closest: () => figure, addEventListener: (_, f) => { onload = f; } };
+  const part = { dataset: { item: "image" }, hasAttribute: () => false, toggleAttribute() {}, matches: () => false, querySelector: () => img, parentElement: null };
+  const doc = { querySelector: () => ({ dataset: { items: "compare" }, querySelectorAll: () => [part] }) };
+  PublicPage.applyItems(doc, { compare: [{ item: "image", shown: true, image: "/api/public/view?image=4", alt: "A house at sunset" }] });
+  assert.equal(img.alt, "A house at sunset");
+  assert.equal(img.src, "/api/public/view?image=4");
+  onload();
+  assert.equal(figure.hidden, false);
+});
+
+test("Compare has a picture slot that stays hidden until an administrator picks a picture", () => {
+  const html = readFileSync(new URL("../compare.html", import.meta.url), "utf8");
+  assert.match(html, /data-items="compare"/);
+  assert.match(html, /<figure class="page-picture compare-picture" data-item="image" hidden><img alt=""><\/figure>/);
+});

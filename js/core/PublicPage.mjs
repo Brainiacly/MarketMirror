@@ -307,7 +307,8 @@ export class PublicPage {
     const preview = PublicPage.previewSettings(this.#window);
     if (preview) { this.#startPreview(preview); this.showResultsLink(); return; }
     try {
-      const { view, layout, maintenance, items } = await this.#api.request("/api/public/view");
+      const { view, layout, maintenance, items, chart_colors: colors } = await this.#api.request("/api/public/view");
+      PublicPage.applyChartColors(this.#document, colors);
       if (Array.isArray(maintenance)) PublicPage.maintenanceBanner(this.#document, maintenance, globalThis.localStorage, true);
       PublicPage.applyView(this.#document, view);
       PublicPage.applyLayout(this.#document, layout, view);
@@ -319,6 +320,19 @@ export class PublicPage {
     // The layout moves the header items around, so put Admin site and Sign out back in the top-right corner, beside the theme button.
     PublicPage.adminCorner(this.#document, this.#window, globalThis.localStorage);
     this.showResultsLink();
+  }
+
+  /** Settings > Pictures and charts: the two path colors an administrator chose, used in day mode only (night and eye comfort keep their own).
+   *  Only the two known chart variables and plain #rrggbb colors are accepted. */
+  static applyChartColors(doc, colors) {
+    const root = doc?.documentElement;
+    if (!root || !colors || typeof colors !== "object") return 0;
+    let style = doc.getElementById?.("mm-chart-colors");
+    const rules = Object.entries(colors).filter(([k, v]) => (k === "--chart-buy" || k === "--chart-rent") && /^#[0-9a-fA-F]{6}$/.test(String(v)));
+    if (!rules.length) return 0;
+    if (!style) { style = doc.createElement("style"); style.id = "mm-chart-colors"; doc.head?.appendChild(style); }
+    style.textContent = `:root:not([data-theme="dark"]):not([data-theme="comfort"]) { ${rules.map(([k, v]) => `${k}: ${v};`).join(" ")} }`;
+    return rules.length;
   }
 
   /** Settings > Site layout: hide optional parts, put them in the chosen order, and use a custom picture where one is chosen. Each part carries
@@ -334,7 +348,13 @@ export class PublicPage {
       if (!el.hasAttribute("data-required")) el.toggleAttribute("data-item-hidden", !entry.shown);
       if (entry.image && /^\/api\/public\/view\?image=\d+$/.test(entry.image)) {
         const img = el.matches?.("img") ? el : el.querySelector?.("img");
-        if (img) img.src = url(entry.image);
+        if (img) {
+          // A chosen picture brings its own alt text, and its slot shows once the file loads (slots with no built-in picture start hidden).
+          if (typeof entry.alt === "string" && entry.alt) img.alt = entry.alt;
+          const figure = img.closest?.(".page-picture");
+          if (figure) img.addEventListener?.("load", () => { figure.hidden = false; }, { once: true });
+          img.src = url(entry.image);
+        }
       }
     }
     // Parts that share a parent are put in the saved order, starting where the first of them stood.
