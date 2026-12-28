@@ -23,12 +23,16 @@ test("every public page has the site header, without a link to the page it is on
   }
 });
 
-test("Admin sign in opens the private server, and no administrator page is published here", () => {
+test("Admin sign in opens admin.html on this site, which shows the admin pages from the server", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login" data-keep-theme target="_blank" rel="noopener">Admin sign in<span class="phone-hide">&nbsp;\(opens a new tab\)<\/span><\/a>/, name);
+    assert.match(html, /<a href="admin\.html" data-keep-theme target="_blank" rel="noopener">Admin sign in<span class="phone-hide">&nbsp;\(opens a new tab\)<\/span><\/a>/, name);
+    assert.doesNotMatch(html, /142\.44\.240\.172\/admin/, name);
   }
-  assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)));
+  assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)), "no copies of the admin pages are published here");
+  const shell = readFileSync(new URL("../admin.html", import.meta.url), "utf8");
+  assert.match(shell, /<html lang="en" data-admin-shell>/);
+  assert.match(shell, /<script type="module" src="js\/admin\/AdminShell\.mjs"><\/script>/);
 });
 
 test("the public pages use the live server, not the Week 1 prototype", () => {
@@ -94,22 +98,23 @@ test("signed in as admin, the footer swaps Admin sign in for Admin site and Sign
   const doc = { getElementById: () => null, querySelectorAll: () => [signIn], querySelector: () => links,
     createElement: () => ({ set innerHTML(v) { this.html = v; }, get innerHTML() { return this.html; } }) };
   const win = (href) => ({ location: { href }, history: { replaceState: () => {} } });
-  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store, "https://s.test"), null);
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store), null);
   assert.equal(signIn.hidden, false);
-  const corner = PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, "https://s.test");
+  const corner = PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store);
   assert.equal(signIn.hidden, true, "Admin sign in is replaced while signed in");
   assert.equal(made.length, 1, "the links go in the footer");
   assert.match(corner.innerHTML, />Admin site</);
-  assert.match(corner.innerHTML, /href="https:\/\/s\.test\/admin\/signout"[^>]*>Sign out</);
-  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test"));
-  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store, "https://s.test"), null);
+  assert.match(corner.innerHTML, /href="admin\.html"[^>]*>Admin site</);
+  assert.match(corner.innerHTML, /href="admin\.html\?p=%2Fadmin%2Fsignout"[^>]*>Sign out</);
+  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store));
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=0"), store), null);
   assert.equal(signIn.hidden, false);
   // A sign-in left behind, or older than the 2-hour idle limit, no longer shows Sign out.
   data.set(PublicPage.ADMIN_KEY, "1");
-  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store, "https://s.test"), null, "an old flag from before is not trusted");
-  PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, "https://s.test", 1000);
-  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test", 1000 + 60 * 60 * 1000));
-  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, "https://s.test", 1000 + 2 * 60 * 60 * 1000), null);
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/index.html"), store), null, "an old flag from before is not trusted");
+  PublicPage.adminCorner(doc, win("https://x.test/index.html?admin=1"), store, 1000);
+  assert.ok(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, 1000 + 60 * 60 * 1000));
+  assert.equal(PublicPage.adminCorner(doc, win("https://x.test/compare.html"), store, 1000 + 2 * 60 * 60 * 1000), null);
   assert.equal(data.has(PublicPage.ADMIN_KEY), false, "the expired flag is removed");
 });
 

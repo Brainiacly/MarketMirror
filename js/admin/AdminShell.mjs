@@ -1,0 +1,244 @@
+// /js/admin/AdminShell.mjs
+// The administrator site on GitHub Pages (report section 3.3.4.1): admin.html shows each admin screen, fetched from the back-end server over HTTPS.
+// The sign-in is kept for this browser tab only (sessionStorage) and goes to the server as a header, so closing the tab signs this tab out.
+// Links, forms and downloads on the admin screens are handled here so the address bar always stays on GitHub Pages.
+import { Config } from "../core/Config.mjs";
+
+export class AdminShell {
+  static JAR = "mm-admin-cookies";
+  static HTML = "mm-admin-html";
+  static HOME = "/admin";
+
+  constructor(win, store, server = Config.API_ORIGIN, fetcher = win.fetch.bind(win)) {
+    this.win = win;
+    this.doc = win.document;
+    this.store = store;
+    this.server = server;
+    this.fetcher = fetcher;
+    this.loaded = new Set();
+  }
+
+  /** The admin screen this tab shows, from ?p= (only /admin addresses; anything else is the admin home). */
+  page() {
+    const asked = new URLSearchParams(this.win.location.search).get("p") || "";
+    return /^\/admin(\/|$|\?)/.test(asked) ? asked : AdminShell.HOME;
+  }
+
+  /** The admin screen as the admin scripts read it (they would otherwise read the Pages address). */
+  here() {
+    const url = new URL(this.page(), this.server);
+    const win = this.win;
+    return { pathname: url.pathname, search: url.search, origin: this.server, get hash() { return win.location.hash; }, reload: () => win.location.reload() };
+  }
+
+  /** True for an admin address on the server. */
+  isAdmin(url) {
+    return url.origin === this.server && (url.pathname === "/admin" || url.pathname.startsWith("/admin/"));
+  }
+
+  /** The Pages address that shows an admin screen. */
+  shellUrl(path, hash = "") {
+    const loc = this.win.location;
+    return `${loc.origin}${loc.pathname}?p=${encodeURIComponent(path)}${hash}`;
+  }
+
+  jar() {
+    try { return JSON.parse(this.store?.getItem(AdminShell.JAR) || "{}") || {}; } catch { return {}; }
+  }
+
+  cookieHeader() {
+    return Object.entries(this.jar()).map(([k, v]) => `${k}=${v}`).join("; ");
+  }
+
+  /** Keeps the cookies the server sent back (X-MM-Set-Cookie, a JSON list of Set-Cookie lines); a removed cookie is dropped. */
+  keep(lines) {
+    let list;
+    try { list = JSON.parse(lines || "[]"); } catch { return; }
+    if (!Array.isArray(list) || !list.length) return;
+    const jar = this.jar();
+    for (const line of list) {
+      const [pair, ...attrs] = String(line).split(";");
+      const at = pair.indexOf("=");
+      if (at < 1) continue;
+      const name = pair.slice(0, at).trim(), value = pair.slice(at + 1).trim();
+      const gone = value === "" || value === '""' || attrs.some((a) => /^\s*max-age\s*=\s*0\s*$/i.test(a));
+      if (gone) delete jar[name]; else jar[name] = value;
+    }
+    try { this.store?.setItem(AdminShell.JAR, JSON.stringify(jar)); } catch { /* storage unavailable */ }
+  }
+
+  /** One request to the admin, with this tab's sign-in and the screen it came from. */
+  async request(url, init = {}) {
+    const headers = new Headers(init.headers || {});
+    headers.set("X-MM-Shell", "1");
+    headers.set("X-MM-Page", this.page());
+    const cookies = this.cookieHeader();
+    if (cookies) headers.set("X-MM-Cookie", cookies);
+    const response = await this.fetcher(String(url), { ...init, headers, credentials: "omit", cache: "no-store", redirect: "manual" });
+    this.keep(response.headers.get("X-MM-Set-Cookie"));
+    return response;
+  }
+
+  /** Lets the admin scripts' own progress checks go through request(); other addresses are fetched as usual. */
+  wrapFetch() {
+    const plain = this.fetcher;
+    this.win.fetch = (input, init) => {
+      let url;
+      try { url = new URL(typeof input === "string" ? input : input.url, this.doc.baseURI); } catch { return plain(input, init); }
+      return this.isAdmin(url) ? this.request(url, init) : plain(input, init);
+    };
+  }
+
+  /** Shows a server answer: moves on to the next screen, saves a download, or shows the page that came back. */
+  async follow(response, path) {
+    const moved = response.headers.get("X-MM-Location");
+    if (moved) {
+      const url = new URL(moved, this.server);
+      if (this.isAdmin(url)) this.win.location.assign(this.shellUrl(url.pathname + url.search, url.hash));
+      else this.win.location.assign(url.href);
+      return "moved";
+    }
+    const type = response.headers.get("Content-Type") || "";
+    const disposition = response.headers.get("Content-Disposition") || "";
+    if (/attachment/i.test(disposition) || !/text\/html/i.test(type)) {
+      await this.download(response, disposition);
+      return "download";
+    }
+    const html = await response.text();
+    try { this.store?.setItem(AdminShell.HTML, JSON.stringify({ path, html })); } catch { /* storage unavailable: the screen is fetched again */ }
+    if (path === this.page()) this.win.location.reload();
+    else this.win.location.assign(this.shellUrl(path));
+    return "page";
+  }
+
+  async download(response, disposition) {
+    const named = /filename\*?=(?:UTF-8'')?"?([^";]+)"?/i.exec(disposition);
+    const name = named ? decodeURIComponent(named[1]) : "download";
+    const blob = await response.blob();
+    const link = this.doc.createElement("a");
+    link.href = this.win.URL.createObjectURL(blob);
+    link.download = name;
+    this.doc.body.append(link);
+    link.click();
+    link.remove();
+    this.win.setTimeout(() => this.win.URL.revokeObjectURL(link.href), 10000);
+  }
+
+  /** The saved answer for this screen (from a form just sent), used once. */
+  takeSaved(path) {
+    try {
+      const saved = JSON.parse(this.store?.getItem(AdminShell.HTML) || "null");
+      this.store?.removeItem(AdminShell.HTML);
+      return saved && saved.path === path ? saved.html : null;
+    } catch { return null; }
+  }
+
+  async open(url) {
+    try {
+      const response = await this.request(url);
+      return await this.follow(response, url.pathname + url.search);
+    } catch { this.problem(); return "failed"; }
+  }
+
+  async send(form, submitter) {
+    const url = new URL(submitter?.getAttribute?.("formaction") || form.getAttribute("action") || this.page(), this.server);
+    const method = (submitter?.getAttribute?.("formmethod") || form.getAttribute("method") || "get").toLowerCase();
+    const data = new this.win.FormData(form);
+    if (submitter?.name) data.append(submitter.name, submitter.value);
+    if (method !== "post") {
+      url.search = new URLSearchParams(data).toString();
+      return this.open(url);
+    }
+    const multipart = (form.getAttribute("enctype") || "").toLowerCase() === "multipart/form-data";
+    try {
+      const response = await this.request(url, { method: "POST", body: multipart ? data : new URLSearchParams(data) });
+      return await this.follow(response, this.page());
+    } catch { this.problem(); return "failed"; }
+  }
+
+  onClick(event) {
+    if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = event.target?.closest?.("a[href]");
+    if (!link || link.hasAttribute("download")) return;
+    let url;
+    const here = new URL(this.page(), this.server);
+    try { url = new URL(link.getAttribute("href"), here); } catch { return; }
+    if (!this.isAdmin(url)) return;
+    event.preventDefault();
+    if (url.hash && url.pathname === here.pathname && url.search === here.search) {
+      this.doc.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView?.();
+      return;
+    }
+    this.open(url);
+  }
+
+  onSubmit(event) {
+    if (event.defaultPrevented) return;
+    const form = event.target;
+    let url;
+    try { url = new URL(form.getAttribute("action") || this.page(), this.server); } catch { return; }
+    if (!this.isAdmin(url)) return;
+    event.preventDefault();
+    this.send(form, event.submitter);
+  }
+
+  problem() {
+    let box = this.doc.getElementById("shellProblem");
+    if (!box) {
+      box = this.doc.createElement("div");
+      box.id = "shellProblem";
+      box.className = "shell-problem";
+      box.setAttribute("role", "alert");
+      box.innerHTML = '<p>The admin server could not be reached. Check your connection, then <button type="button" data-retry>try again</button>.</p>';
+      box.querySelector("[data-retry]").addEventListener("click", () => this.win.location.reload());
+      this.doc.body.prepend(box);
+    }
+    return box;
+  }
+
+  /** Puts a fetched admin screen into this page and starts its scripts. */
+  async show(html) {
+    const parsed = new this.win.DOMParser().parseFromString(html, "text/html");
+    this.doc.title = parsed.title || this.doc.title;
+    for (const link of parsed.head.querySelectorAll('link[rel="stylesheet"], link[rel="icon"]')) this.doc.head.append(this.doc.importNode(link, true));
+    const scripts = [...parsed.querySelectorAll("script[src]")].map((s) => ({ src: new URL(s.getAttribute("src"), this.server).href, module: s.type === "module" }));
+    for (const s of parsed.querySelectorAll("script[src]")) s.remove();
+    this.doc.body.className = parsed.body.className;
+    this.doc.body.innerHTML = parsed.body.innerHTML;
+    // theme.js is already loaded in admin.html's head; its "page ready" step labels the theme switch on the screen just added.
+    this.doc.dispatchEvent(new this.win.Event("DOMContentLoaded"));
+    for (const script of scripts) {
+      const path = new URL(script.src).pathname;
+      if (this.loaded.has(path) || this.doc.querySelector(`head script[src^="${this.server}${path}"]`)) continue;
+      this.loaded.add(path);
+      if (script.module) await import(script.src);
+      else await new Promise((done) => { const el = this.doc.createElement("script"); el.src = script.src; el.onload = el.onerror = done; this.doc.head.append(el); });
+    }
+  }
+
+  /** Starts admin.html: shows the screen named in ?p=, or the sign-in page when this tab is not signed in. */
+  async start() {
+    const base = this.doc.createElement("base");
+    base.href = `${this.server}/`;
+    this.doc.head.prepend(base);
+    this.win.mmAdminPage = this.here();
+    this.wrapFetch();
+    this.win.addEventListener("click", (e) => this.onClick(e));
+    this.win.addEventListener("submit", (e) => this.onSubmit(e));
+    const path = this.page();
+    let html = this.takeSaved(path);
+    if (html === null) {
+      try {
+        const response = await this.request(new URL(path, this.server));
+        if (response.headers.get("X-MM-Location")) return this.follow(response, path);
+        html = await response.text();
+      } catch { this.problem(); return "failed"; }
+    }
+    await this.show(html);
+    return "shown";
+  }
+}
+
+if (typeof window !== "undefined" && window.document?.documentElement?.dataset.adminShell !== undefined) {
+  new AdminShell(window, window.sessionStorage).start();
+}

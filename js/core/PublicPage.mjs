@@ -97,7 +97,7 @@ export class PublicPage {
      signing out adds ?admin=0. The public site cannot read the admin sign-in itself, so this only changes the links shown; Admin still checks the sign-in. */
   static ADMIN_IDLE_MS = 2 * 60 * 60 * 1000;   // an Admin sign-in ends after 2 idle hours, so the links stop showing then too
 
-  static adminCorner(doc, win, store, origin = Config.API_ORIGIN, now = Date.now()) {
+  static adminCorner(doc, win, store, now = Date.now()) {
     let on = false;
     try {
       const url = new URL(win.location.href);
@@ -113,7 +113,7 @@ export class PublicPage {
       if (!on) store?.removeItem(PublicPage.ADMIN_KEY);
     } catch { on = false; }
     doc.getElementById("adminCorner")?.remove();
-    const signIn = [...(doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || [])];
+    const signIn = [...(doc.querySelectorAll?.('.footer-links a[href="admin.html"]') || [])];
     for (const link of signIn) link.hidden = on;
     if (!on) return null;
     const links = signIn[0]?.parentElement || doc.querySelector(".footer-links");
@@ -121,8 +121,8 @@ export class PublicPage {
     const corner = doc.createElement("span");
     corner.id = "adminCorner";
     corner.className = "admin-corner";
-    corner.innerHTML = `<a class="admin-link" href="${origin}/admin" data-keep-theme>Admin site</a>`
-      + `<a class="admin-link admin-signout" href="${origin}/admin/signout" data-keep-theme>Sign out</a>`;
+    corner.innerHTML = `<a class="admin-link" href="admin.html" data-keep-theme>Admin site</a>`
+      + `<a class="admin-link admin-signout" href="admin.html?p=${encodeURIComponent("/admin/signout")}" data-keep-theme>Sign out</a>`;
     links.insertBefore(corner, signIn[0] || null);
     return corner;
   }

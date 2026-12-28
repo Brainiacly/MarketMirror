@@ -16,6 +16,7 @@ test('all static public pages have a single disclaimer and a report-problem dest
   for(const name of readdirSync(new URL('../',import.meta.url)).filter(n=>n.endsWith('.html'))){
     const html=readFileSync(new URL(`../${name}`,import.meta.url),'utf8');
     if (name==='assumptions.html') {assert.match(html,/http-equiv="refresh"/); continue;}
+    if (name==='admin.html') continue;  // the admin pages come from the server, with their own footer
     assert.equal((html.match(/<footer\b/g)||[]).length,1,name);
     assert.match(html,/educational simulator, not financial advice/i,name);
     if(name!=='problem.html')assert.match(html,/<nav id="siteNav"[^>]*>[\s\S]*?href="problem.html"[\s\S]*?<\/nav>/,name);

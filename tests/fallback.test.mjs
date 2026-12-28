@@ -70,7 +70,7 @@ test("a script error or a page that never finishes starting falls back too", () 
 
 test("every public page loads the fallback and has a no-scripts notice that records its page", () => {
   const root = new URL("../", import.meta.url);
-  for (const name of readdirSync(root).filter((f) => f.endsWith(".html") && !["assumptions.html", "basic.html"].includes(f))) {
+  for (const name of readdirSync(root).filter((f) => f.endsWith(".html") && !["assumptions.html", "basic.html", "admin.html"].includes(f))) {
     const html = readFileSync(new URL(name, root), "utf8");
     const page = name === "index.html" ? "home" : name.replace(".html", "");
     assert.ok(html.indexOf("js/core/fallback.js") < html.indexOf('type="module"'), name);
