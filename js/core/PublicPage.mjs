@@ -305,21 +305,43 @@ export class PublicPage {
 
   async loadView() {
     const preview = PublicPage.previewSettings(this.#window);
-    if (preview) { this.#startPreview(preview); this.showResultsLink(); return; }
-    try {
-      const { view, layout, maintenance, items, chart_colors: colors } = await this.#api.request("/api/public/view");
+    let saved = null;
+    try { saved = await this.#api.request("/api/public/view"); } catch { /* the site still works with its built-in look */ }
+    if (saved) {
+      const { maintenance, items, chart_colors: colors } = saved;
       PublicPage.applyChartColors(this.#document, colors);
-      if (Array.isArray(maintenance)) PublicPage.maintenanceBanner(this.#document, maintenance, globalThis.localStorage, true);
-      PublicPage.applyView(this.#document, view);
-      PublicPage.applyLayout(this.#document, layout, view);
+      if (Array.isArray(maintenance) && !preview) PublicPage.maintenanceBanner(this.#document, maintenance, globalThis.localStorage, true);
       PublicPage.applyItems(this.#document, items, (path) => Config.apiUrl(path));
-    } catch {
+      PublicPage.applyLogo(this.#document, items, (path) => Config.apiUrl(path));
+    }
+    if (preview) {
+      // The preview shows the unsaved look and page-link choice on top of everything already saved (pictures, logo, colors and the sidebar's links).
+      const layout = preview.layout ? { ...(saved?.layout || {}), ...preview.layout } : saved?.layout || null;
+      if (layout?.beta && !(layout.sidebar || []).length) Object.assign(layout, PublicPage.DEFAULT_LAYOUT);
+      this.#startPreview({ ...preview, layout });
+      this.showResultsLink();
+      return;
+    }
+    if (saved) {
+      PublicPage.applyView(this.#document, saved.view);
+      PublicPage.applyLayout(this.#document, saved.layout, saved.view);
+    } else {
       try { if (globalThis.localStorage?.getItem("mm-view") === "classic") PublicPage.applyView(this.#document, "classic"); } catch { /* ignore */ }
       try { PublicPage.applyLayout(this.#document, JSON.parse(globalThis.localStorage?.getItem("mm-layout") || "null"), "modern"); } catch { /* ignore */ }
     }
     // The layout moves the header items around, so put Admin site and Sign out back in the top-right corner, beside the theme button.
     PublicPage.adminCorner(this.#document, this.#window, globalThis.localStorage);
     this.showResultsLink();
+  }
+
+  /** Settings > Pictures and charts: a custom logo replaces the built-in one beside the site name on every page. The built-in logo stays when none is chosen. */
+  static applyLogo(doc, items, url = (path) => path) {
+    const image = items?.logo?.find?.((entry) => entry.item === "image")?.image;
+    if (!image || !/^\/api\/public\/view\?image=\d+$/.test(image)) return false;
+    for (const img of doc.querySelectorAll?.(".brand img") || []) {
+      img.src = url(image); img.classList.add("custom-logo"); img.removeAttribute("width");
+    }
+    return true;
   }
 
   /** Settings > Pictures and charts: the two path colors an administrator chose, used in day mode only (night and eye comfort keep their own).
@@ -375,6 +397,9 @@ export class PublicPage {
     }
     return true;
   }
+
+  /** The sidebar layout's starting lists, used by the admin preview when no sidebar has been saved yet (matches site_layout.DEFAULT). */
+  static DEFAULT_LAYOUT = Object.freeze({ header: ["brand", "title", "theme"], sidebar: ["home", "compare", "results", "runs", "divider", "help", "status", "divider", "problem"] });
 
   static LINKS = Object.freeze({
     home: ["index.html", "Home"], compare: ["compare.html", "Compare"], results: ["results.html", "Results"], runs: ["runs.html", "Side by side"],

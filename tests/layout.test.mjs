@@ -228,3 +228,19 @@ test("Compare explains where the supported forecast ends and offers a supported 
   const html = readFileSync(new URL("../compare.html", import.meta.url), "utf8");
   assert.match(html, /<dialog id="forecastLimit"[\s\S]*value="supported"[\s\S]*value="continue"/);
 });
+
+test("a logo chosen in Admin replaces the built-in one beside the site name, and only a picture address from the server is used", async () => {
+  const { PublicPage } = await import("../js/core/PublicPage.mjs");
+  const img = { src: "assets/logo.svg", classes: new Set(), attrs: { width: "54" }, classList: { add(c) { img.classes.add(c); } }, removeAttribute(n) { delete img.attrs[n]; } };
+  const doc = { querySelectorAll: (s) => (s === ".brand img" ? [img] : []) };
+  assert.equal(PublicPage.applyLogo(doc, { logo: [{ item: "image", image: "javascript:alert(1)" }] }), false);
+  assert.equal(img.src, "assets/logo.svg");
+  assert.equal(PublicPage.applyLogo(doc, { logo: [{ item: "image", image: null }] }), false);
+  assert.equal(PublicPage.applyLogo(doc, { logo: [{ item: "image", image: "/api/public/view?image=3" }] }, (p) => `https://api.example${p}`), true);
+  assert.equal(img.src, "https://api.example/api/public/view?image=3");
+  assert.ok(img.classes.has("custom-logo") && !("width" in img.attrs));
+  assert.deepEqual(PublicPage.DEFAULT_LAYOUT.header, ["brand", "title", "theme"]);
+  assert.ok(PublicPage.DEFAULT_LAYOUT.sidebar.includes("compare"));
+  const css = readFileSync(new URL("../css/layout/header.css", import.meta.url), "utf8");
+  assert.match(css, /\.brand img\.custom-logo \{ width: auto; max-width: 180px; height: 35px; object-fit: contain; \}/);
+});

@@ -121,3 +121,6 @@
 @media (max-width: 1023px) {
   .header-bar .admin-link { padding: 4px 9px; font-size: .82rem; }
 }
+
+/* A logo chosen in the admin Settings keeps the built-in logo's height and its own shape. */
+.brand img.custom-logo { width: auto; max-width: 180px; height: 35px; object-fit: contain; }
