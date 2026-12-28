@@ -190,3 +190,27 @@ test("when the server cannot be reached, one message offers to try again", async
   assert.equal(await shell.send({ getAttribute: (n) => (n === "method" ? "post" : null) }), "failed");
   assert.ok(shell.win.moves.includes("reload"));
 });
+
+test("an admin screen waits for its styles, and a style sheet that fails is tried once more", async () => {
+  const shell = new AdminShell(fakeWin(), memory(), SERVER, async () => reply());
+  const added = [];
+  shell.doc.createElement = () => ({ remove() { this.removed = true; } });
+  shell.doc.head = { append: (link) => added.push(link) };
+  const timers = [];
+  shell.win.setTimeout = (fn) => { timers.push(fn); return timers.length; };
+  shell.win.clearTimeout = () => {};
+  const ok = shell.loadSheet("/static/css/admin.css?v=59");
+  added[0].onload();
+  assert.equal(await ok, true);
+  assert.equal(added[0].href, `${SERVER}/static/css/admin.css?v=59`);
+  const retried = shell.loadSheet("/static/css/admin.css?v=59");
+  added[1].onerror();
+  assert.ok(added[1].removed);
+  assert.match(added[2].href, /admin\.css\?v=59&retry=\d+/);
+  added[2].onload();
+  added[2].onerror();
+  assert.equal(await retried, true, "the second try loaded");
+  const slow = shell.loadSheet("/static/x.css", 1);
+  timers.at(-1)();
+  assert.equal(await slow, false, "after the last try the page goes on without it");
+});

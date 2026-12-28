@@ -196,11 +196,37 @@ export class AdminShell {
     return box;
   }
 
+  /** Adds a style sheet and waits until it and the files it imports have loaded; a failed one is tried once more, then the page goes on without it. */
+  loadSheet(href, tries = 2, wait = 10000) {
+    return new Promise((done) => {
+      const link = this.doc.createElement("link");
+      link.rel = "stylesheet";
+      const url = new URL(href, this.server);
+      if (tries < 2) url.searchParams.set("retry", String(Date.now()));
+      link.href = url.href;
+      let settled = false;
+      const finish = (ok) => {
+        if (settled) return;
+        settled = true;
+        this.win.clearTimeout(timer);
+        if (ok || tries <= 1) { done(ok); return; }
+        link.remove();
+        this.loadSheet(href, tries - 1, wait).then(done);
+      };
+      const timer = this.win.setTimeout(() => finish(false), wait);
+      link.onload = () => finish(true);
+      link.onerror = () => finish(false);
+      this.doc.head.append(link);
+    });
+  }
+
   /** Puts a fetched admin screen into this page and starts its scripts. */
   async show(html) {
     const parsed = new this.win.DOMParser().parseFromString(html, "text/html");
     this.doc.title = parsed.title || this.doc.title;
-    for (const link of parsed.head.querySelectorAll('link[rel="stylesheet"], link[rel="icon"]')) this.doc.head.append(this.doc.importNode(link, true));
+    for (const link of parsed.head.querySelectorAll('link[rel="icon"]')) this.doc.head.append(this.doc.importNode(link, true));
+    // The screen is shown only once its styles have loaded, so it never appears unstyled first.
+    await Promise.all([...parsed.head.querySelectorAll('link[rel="stylesheet"]')].map((link) => this.loadSheet(link.getAttribute("href"))));
     const scripts = [...parsed.querySelectorAll("script[src]")].map((s) => ({ src: new URL(s.getAttribute("src"), this.server).href, module: s.type === "module" }));
     for (const s of parsed.querySelectorAll("script[src]")) s.remove();
     this.doc.body.className = parsed.body.className;
