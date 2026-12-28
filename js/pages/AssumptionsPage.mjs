@@ -354,7 +354,9 @@ export class AssumptionsPage extends PublicPage {
     if (!field || field.tagName === "SELECT") return true;
     let message = "";
     const raw = String(field.value).trim();
-    if (raw !== "") {
+    // A number box reports "5%" or "1,5" as empty; without this check the default would be used quietly instead of what was typed.
+    if (field.validity?.badInput) message = "Enter just the number, for example 5 for 5%.";
+    else if (raw !== "") {
       const value = ScenarioDraft.numberOf(name, raw);
       const min = Number(field.min || field.dataset.moneyMin || 0);
       const max = Number(field.max || field.dataset.moneyMax || 100000000);
