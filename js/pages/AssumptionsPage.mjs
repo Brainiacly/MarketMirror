@@ -158,7 +158,16 @@ export class AssumptionsPage extends PublicPage {
     return m;
   }
 
+  /** The months a comparison covers: it opens in January of the starting year and ends the same month the chosen number of years later. */
+  static periodText(year, years) {
+    const y = Number(year), n = Number(years);
+    if (!Number.isInteger(y) || !Number.isInteger(n) || n < 1) return "How long the comparison runs.";
+    return `Runs from January ${y} to January ${y + n}.`;
+  }
+
   #primaryNotes() {
+    const period = this.byId("msg-p_years");
+    if (period && !this.document.documentElement?.dataset?.edition?.startsWith?.("week1")) period.textContent = AssumptionsPage.periodText(this.#primary.year.value, this.#primary.years.value);
     this.byId("msg-p_loan").textContent = InputRules.LOAN_NOTES[this.#primary.loan.value] || "";
     this.byId("msg-p_term").textContent = InputRules.termNote(this.#primary.term.value);
     this.#cashChecks();

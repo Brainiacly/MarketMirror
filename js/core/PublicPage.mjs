@@ -253,8 +253,8 @@ export class PublicPage {
       else if (!on && el.dataset.modernHtml !== undefined) { el.innerHTML = el.dataset.modernHtml; delete el.dataset.modernHtml; }
     }
     for (const link of doc.querySelectorAll?.('.footer-links a[href$="/admin/login"]') || []) {
-      link.dataset.modernText ??= link.textContent;
-      link.textContent = on ? "Admin sign in" : link.dataset.modernText;
+      link.dataset.modernHtml ??= link.innerHTML;
+      link.innerHTML = on ? "Admin sign in" : link.dataset.modernHtml;
     }
     return true;
   }

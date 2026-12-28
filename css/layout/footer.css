@@ -80,11 +80,13 @@
 /* The original house-and-chart mark, now shown here; the mirror scene is the logo at the top. */
 .site-footer .footer-mark { width: 28px; height: 28px; border-radius: 6px; vertical-align: middle; flex: none; }
 
-/* Phones: two equal columns; long labels wrap instead of overlapping. */
+/* Phones (team review): a slim footer that stays at the bottom of the screen, one row of short links. The note and Credits are on the About page. */
 @media (max-width: 640px) {
-  .site-footer .footer-note { flex-basis: 100%; }
-  .footer-links { flex-basis: 100%; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 12px; }
-  .footer-links a { justify-content: center; text-align: center; white-space: normal; }
+  .site-footer { position: sticky; bottom: 0; z-index: 20; padding: 2px 10px calc(2px + env(safe-area-inset-bottom, 0px)); box-shadow: 0 -4px 12px rgba(0, 0, 0, .08); }
+  .site-footer .footer-note, .footer-links a[href="credits.html"] { display: none; }
+  .footer-links { flex: 1 1 100%; display: flex; flex-wrap: nowrap; justify-content: space-around; gap: 0 8px; }
+  .footer-links a { justify-content: center; text-align: center; white-space: nowrap; min-height: 40px; }
+  .footer-links a .phone-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 }
 /* Signed in: Admin site and Sign out sit where Admin sign in was. */
 .footer-links .admin-corner { display: inline-flex; gap: 14px; margin: 0; }

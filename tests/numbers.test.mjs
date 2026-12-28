@@ -17,3 +17,9 @@ test("the spreadsheet keeps the server's numbers to four decimal places", () => 
   assert.equal(line[4], "1199.1011");
   assert.ok(Math.abs(Number(line[3]) - row.buy) < 0.0001);
 });
+
+test("Compare says which years the comparison covers", async () => {
+  const { AssumptionsPage } = await import("../js/pages/AssumptionsPage.mjs");
+  assert.equal(AssumptionsPage.periodText("2016", "10"), "Runs from January 2016 to January 2026.");
+  assert.equal(AssumptionsPage.periodText("2016", ""), "How long the comparison runs.");
+});

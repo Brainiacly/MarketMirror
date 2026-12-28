@@ -23,7 +23,8 @@
 }
 
 /* Week 1 proposal: the report's prototype screens (Figures 33 to 48): logo only in the header, no extra banners, pictures or About, plain footer. */
-.week1-only { display: none; }
+/* !important: a Week 1 card is also a .card, whose display: grid comes later and would show both Home cards (and two Start buttons). */
+:root:not([data-edition="week1"]) .week1-only { display: none !important; }
 :root[data-edition="week1"] .week1-only { display: block; }
 :root[data-edition="week1"] .not-week1,
 :root[data-edition="week1"] #estimatesNotice,

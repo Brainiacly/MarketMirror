@@ -7,7 +7,7 @@ const PUBLIC = ["index", "compare", "results", "runs", "report", "survey", "lear
 
 function links(html, selector) {
   const block = html.match(selector)?.[1] ?? "";
-  return [...block.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map((m) => m[1]);
+  return [...block.matchAll(/<a [^>]*>([\s\S]*?)<\/a>/g)].map((m) => m[1].replace(/<[^>]+>/g, ""));
 }
 
 test("every public page has the site header, without a link to the page it is on (its name is the title in the middle)", () => {
@@ -16,7 +16,7 @@ test("every public page has the site header, without a link to the page it is on
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
     const header = ["Home", "Compare", "Results", "Help", "Status", "Report a problem"].filter((label) => label !== (name === "problem" ? "Report a problem" : own[name]));
     assert.deepEqual(links(html, /<nav id="siteNav"[^>]*>([\s\S]*?)<\/nav>/), header, name);
-    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Credits and licenses", "Report a problem", "Admin sign in (opens a new tab)"], name);
+    assert.deepEqual(links(html, /<nav class="footer-links"[^>]*>([\s\S]*?)<\/nav>/), ["About", "Credits and licenses", "Report a problem", "Admin sign in&nbsp;(opens a new tab)"], name);
     assert.match(html, name === "index" ? /<a href="#about" data-about>About<\/a>/ : /<a href="index\.html#about" data-about>About<\/a>/, name);
     if (name === "index") assert.match(html, /<section class="card about-section" id="about" data-item="about" tabindex="-1" aria-labelledby="aboutHeading">\s*<h2 id="aboutHeading">About Market Mirror<\/h2>/);
     if (!["results", "runs", "report", "survey"].includes(name)) assert.match(html, /<a href="results.html" data-needs-results hidden/, name);
@@ -26,7 +26,7 @@ test("every public page has the site header, without a link to the page it is on
 test("Admin sign in opens the private server, and no administrator page is published here", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login" data-keep-theme target="_blank" rel="noopener">Admin sign in \(opens a new tab\)<\/a>/, name);
+    assert.match(html, /<a href="https:\/\/142\.44\.240\.172\/admin\/login" data-keep-theme target="_blank" rel="noopener">Admin sign in<span class="phone-hide">&nbsp;\(opens a new tab\)<\/span><\/a>/, name);
   }
   assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)));
 });
