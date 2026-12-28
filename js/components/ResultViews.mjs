@@ -98,7 +98,7 @@ export class ResultViews {
     const m = Format.money;
     const rows = views.filter((v) => v.run.monthly_picture).map((v) => {
       const p = v.run.monthly_picture;
-      return [Html.escape(v.name), `${m(p.average_owner_cost)}/mo`, `${m(p.average_rent_cost)}/mo`, `${m(p.average_owner_invested)}/mo`, `${m(p.average_renter_invested)}/mo`, Format.money(v.run.mortgage_payment)];
+      return [Html.escape(v.name), `${m(p.average_owner_cost)}/mo`, `${m(p.average_rent_cost)}/mo`, `${m(p.average_owner_invested)}/mo`, `${m(p.average_renter_invested)}/mo`, Format.cents(v.run.mortgage_payment)];
     });
     if (!rows.length) return "";
     return '<section class="picture" aria-labelledby="pictureHeading"><h3 id="pictureHeading">Monthly breakdown <button type="button" class="icon-btn" data-term="monthly-breakdown" aria-label="About the monthly breakdown">i</button></h3>'
@@ -209,7 +209,7 @@ export class ResultViews {
       row("Home price level", (r) => (r.scenario.price_tier === "all" ? "All three (middle shown)" : r.scenario.price_tier || "middle")),
       row("Years in the home", (r) => (r.scenario.years_in_home ? Format.plural(r.scenario.years_in_home, "year") : "Whole period")),
       row("Monthly budget", (r) => (r.scenario.monthly_budget ? `${Format.money(r.scenario.monthly_budget)} a month, ${r.scenario.budget_growth === undefined || r.scenario.budget_growth === null ? "rising with inflation" : r.scenario.budget_growth === 0 ? "same every year" : `${r.scenario.budget_growth}% a year`}` : "Same spending on both paths")),
-      row("Monthly mortgage payment", (r) => Format.money(r.mortgage_payment)),
+      row("Monthly mortgage payment", (r) => Format.cents(r.mortgage_payment)),
       row("Average monthly housing cost: buying", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_owner_cost) : "—")),
       row("Average monthly rent", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_rent_cost) : "—")),
       row("Average invested each month: buying", (r) => (r.monthly_picture ? Format.money(r.monthly_picture.average_owner_invested) : "—")),
@@ -245,7 +245,7 @@ export class ResultViews {
 
   static costFacts(result) {
     const facts = [
-      ["Monthly mortgage payment (principal and interest)", Format.money(result.mortgage_payment)],
+      ["Monthly mortgage payment (principal and interest)", Format.cents(result.mortgage_payment)],
       ["Closing costs", Format.money(result.closing_cost)],
       ["Down payment", Format.money(result.down_payment)],
       ["Total mortgage interest", Format.money(result.interest)],

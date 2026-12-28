@@ -25,6 +25,12 @@ export class Format {
     return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(amount);
   }
 
+  /** Dollars and cents, for a payment someone would write a check for (200,000 at 6% for 30 years is $1,199.10). */
+  static cents(amount) {
+    if (!Number.isFinite(amount)) return "—";
+    return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(amount);
+  }
+
   static compactMoney(amount) {
     if (!Number.isFinite(amount)) return "—";
     const sign = amount < 0 ? "−" : "", a = Math.abs(amount);
