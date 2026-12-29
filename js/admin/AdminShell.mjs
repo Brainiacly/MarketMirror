@@ -167,9 +167,19 @@ export class AdminShell {
     } catch { return null; }
   }
 
+  /** A page load (never a form send) tried again twice when the server is briefly busy, before the problem box shows. */
+  async load(url, init) {
+    for (let attempt = 0; ; attempt += 1) {
+      try { return await this.request(url, init); } catch (error) {
+        if (attempt >= 2) throw error;
+        await new Promise((done) => this.win.setTimeout(done, 1500 * (attempt + 1)));
+      }
+    }
+  }
+
   async open(url) {
     try {
-      const response = await this.request(url);
+      const response = await this.load(url);
       return await this.follow(response, url.pathname + url.search);
     } catch { this.problem(); return "failed"; }
   }
@@ -312,7 +322,7 @@ export class AdminShell {
     let html = this.takeSaved(path);
     if (html === null) {
       try {
-        const response = await this.request(new URL(path, this.server));
+        const response = await this.load(new URL(path, this.server));
         if (response.headers.get("X-MM-Location")) return this.follow(response, path);
         html = await response.text();
       } catch { this.problem(); return "failed"; }

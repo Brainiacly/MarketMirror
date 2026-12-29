@@ -175,7 +175,9 @@ test("forms are sent to the server with the tab's sign-in", async () => {
 });
 
 test("when the server cannot be reached, one message offers to try again", async () => {
-  const shell = new AdminShell(fakeWin(), memory(), SERVER, async () => { throw new Error("offline"); });
+  let tries = 0;
+  const shell = new AdminShell(fakeWin(), memory(), SERVER, async () => { tries += 1; throw new Error("offline"); });
+  shell.win.setTimeout = (fn) => fn();
   let shown = null;
   const box = { setAttribute() {}, set innerHTML(v) { this.html = v; }, querySelector: () => ({ addEventListener: (_, fn) => fn() }) };
   shell.doc.createElement = () => box;
@@ -183,10 +185,21 @@ test("when the server cannot be reached, one message offers to try again", async
   assert.equal(await shell.open(new URL(`${SERVER}/admin`)), "failed");
   assert.equal(shown, box);
   assert.match(box.html, /could not be reached/);
+  assert.equal(tries, 3, 'a page load is tried three times before the message shows');
+  tries = 0;
   shell.doc.getElementById = () => box;
   shell.win.FormData = class { [Symbol.iterator]() { return [][Symbol.iterator](); } };
   assert.equal(await shell.send({ getAttribute: (n) => (n === "method" ? "post" : null) }), "failed");
   assert.ok(shell.win.moves.includes("reload"));
+  assert.equal(tries, 1, 'a form is sent only once');
+});
+
+test("a page load that fails once while the server is busy still opens", async () => {
+  let tries = 0;
+  const shell = new AdminShell(fakeWin(), memory(), SERVER, async () => { tries += 1; if (tries === 1) throw new Error("busy"); return reply({ "Content-Type": "text/html" }, "<main>ok</main>"); });
+  shell.win.setTimeout = (fn) => fn();
+  assert.equal(await shell.open(new URL(`${SERVER}/admin/models`)), "page");
+  assert.equal(tries, 2);
 });
 
 test("an admin screen waits for its styles, and a style sheet that fails is tried once more", async () => {
