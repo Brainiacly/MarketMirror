@@ -97,7 +97,7 @@ export class ModelCard {
       + `<article class="board-panel"><h3>Housing downturn test</h3><p class="note">${month(x.downturn.first)} to ${month(x.downturn.last)}: a real fall in prices that a separately trained copy never saw. The LSTM may miss by at most ${fmt(rules.downturn_allowance, 0)}% more than the baseline.</p>`
       + `${ModelCard.bars(x.downturn.series, { limitKey: "none" })}</article>`
       + '</div>'
-      + ModelCard.facts([["Test rules", `error limits ${fmt(rules.limit_home)}% home values, ${fmt(rules.limit_rent)}% rent (${rules.horizon_home} and ${rules.horizon_rent} months ahead), ${fmt(rules.limit_stock)} points stock returns (${rules.horizon_stock} month ahead), with ${fmt(rules.tolerance, 0)}% tolerance`],
+      + ModelCard.facts([["Test rules", `Allowed error ${fmt(rules.limit_home)}% for home values, ${fmt(rules.limit_rent)}% for rent and ${fmt(rules.limit_stock)} points for stock returns, ${fmt(rules.horizon_home || 12, 0)} months ahead${rules.tolerance ? `, with ${fmt(rules.tolerance, 0)}% tolerance` : ""}`],
         ["Saved forecasts reproduced", x.forecasts_reproduced ? "Yes" : "No"], ["Checked against current data", x.current_data_check ? "Passed" : "Not passed"],
         ["Result", x.summary || (x.passed ? "Passed" : "Not passed")]]);
   }
