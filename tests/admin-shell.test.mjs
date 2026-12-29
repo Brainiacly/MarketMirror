@@ -133,8 +133,6 @@ test("links to admin screens stay on this page; other links are left alone", asy
   const opened = [];
   const shell = new AdminShell(fakeWin("?p=%2Fadmin%2Fmodels"), memory(), SERVER, async () => reply());
   shell.open = (url) => opened.push(url.href);
-  let scrolled = null;
-  shell.doc.getElementById = (id) => ({ scrollIntoView: () => { scrolled = id; } });
   const click = (href, extra = {}) => {
     const event = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, target: { closest: () => (href === null ? null : { getAttribute: () => href, hasAttribute: (n) => n === "download" && extra.download }) }, ...extra };
     shell.onClick(event);
@@ -142,7 +140,7 @@ test("links to admin screens stay on this page; other links are left alone", asy
   };
   assert.equal(click("/admin/logs"), true);
   assert.equal(click("#jobs"), true);
-  assert.equal(scrolled, "jobs");
+  assert.equal(shell.win.location.hash, "#jobs", "a part of this screen: the address's #part changes and the page follows it");
   assert.equal(click("https://pages.test/MarketMirror/"), false);
   assert.equal(click("/admin/x", { ctrlKey: true }), false);
   assert.equal(click("/admin/x", { download: true }), false);
@@ -213,4 +211,60 @@ test("an admin screen waits for its styles, and a style sheet that fails is trie
   const slow = shell.loadSheet("/static/x.css", 1);
   timers.at(-1)();
   assert.equal(await slow, false, "after the last try the page goes on without it");
+});
+
+
+test("the same screen with only a new #part is reloaded, and links to this page name an admin screen", () => {
+  const shell = new AdminShell(fakeWin("?p=%2Fadmin%2Fmodels"), memory(), SERVER, async () => reply());
+  shell.go("/admin/models", "#train-model");
+  assert.deepEqual(shell.win.moves, ["reload"]);
+  assert.equal(shell.win.location.hash, "#train-model");
+  shell.go("/admin/data");
+  assert.equal(shell.win.moves[1], "https://pages.test/MarketMirror/admin.html?p=%2Fadmin%2Fdata");
+  assert.equal(shell.linkTarget("/admin/logs?x=1#y").href, `${SERVER}/admin/logs?x=1#y`);
+  assert.equal(shell.linkTarget("https://pages.test/MarketMirror/admin.html?p=%2Fadmin%2Fdata#z").href, `${SERVER}/admin/data#z`);
+  assert.equal(shell.linkTarget("https://pages.test/MarketMirror/admin.html").href, `${SERVER}/admin`);
+  assert.equal(shell.linkTarget("https://pages.test/MarketMirror/admin.html?p=https%3A%2F%2Fevil.test"), null);
+  assert.equal(shell.linkTarget("https://pages.test/MarketMirror/index.html"), null);
+  assert.equal(shell.linkTarget("http://[bad"), null);
+  const link = (href, download = false) => ({ href, getAttribute: () => href, hasAttribute: () => download, setAttribute(_, v) { this.href = v; } });
+  const menu = link("/admin/data"); shell.rewrite(menu);
+  assert.equal(menu.href, "https://pages.test/MarketMirror/admin.html?p=%2Fadmin%2Fdata", "a new tab or a copied link opens the admin on GitHub Pages");
+  for (const keep of [link("#part"), link("https://pages.test/MarketMirror/"), link("/admin/files/x.zip", true)]) { const before = keep.href; shell.rewrite(keep); assert.equal(keep.href, before); }
+  shell.rewrite(null);
+  shell.rewrite({ getAttribute: () => null });
+  const opened = [];
+  shell.open = (u) => opened.push(u.href);
+  const click = (href) => { const e = { button: 0, defaultPrevented: false, preventDefault() { this.defaultPrevented = true; }, target: { closest: () => link(href) } }; shell.onClick(e); return e.defaultPrevented; };
+  assert.equal(click("https://pages.test/MarketMirror/admin.html?p=%2Fadmin%2Flogs"), true);
+  assert.equal(click("/admin/models"), true);
+  assert.deepEqual(opened, [`${SERVER}/admin/logs`]);
+  assert.equal(shell.win.moves.at(-1), "reload", "the same screen again reloads it");
+});
+
+test("a new admin tab borrows the sign-in from an admin tab already open", async () => {
+  const channels = [];
+  class Channel { constructor() { channels.push(this); } postMessage(m) { for (const c of channels) if (c !== this) c.onmessage?.({ data: m }); } }
+  const openTab = new AdminShell(fakeWin(), memory(), SERVER, async () => reply());
+  openTab.win.BroadcastChannel = Channel;
+  openTab.store.setItem(AdminShell.JAR, JSON.stringify({ mm_admin: "tok" }));
+  assert.equal(await openTab.borrowSignIn(0), false, "already signed in: asks nobody");
+  const newTab = new AdminShell(fakeWin(), memory(), SERVER, async () => reply());
+  newTab.win.BroadcastChannel = Channel;
+  newTab.win.setTimeout = (fn) => fn();
+  assert.equal(await newTab.borrowSignIn(0), true);
+  assert.equal(newTab.cookieHeader(), "mm_admin=tok");
+  channels[0].onmessage({ data: { jar: { mm_admin: "other" } } });
+  assert.equal(openTab.cookieHeader(), "mm_admin=tok", "a tab that is signed in keeps its own sign-in");
+  const alone = new AdminShell(fakeWin(), memory(), SERVER, async () => reply());
+  alone.win.BroadcastChannel = class { postMessage() {} };
+  alone.win.setTimeout = (fn) => fn();
+  assert.equal(await alone.borrowSignIn(0), false, "no other admin tab: the sign-in page shows");
+  alone.channel.onmessage({ data: "ask" });
+  const full = new AdminShell(fakeWin(), { getItem: () => null, setItem: () => { throw new Error("full"); }, removeItem() {} }, SERVER, async () => reply());
+  full.win.BroadcastChannel = class { postMessage() {} };
+  full.win.setTimeout = (fn) => fn();
+  await full.borrowSignIn(0);
+  full.channel.onmessage({ data: { jar: { a: "1" } } });
+  assert.equal(await new AdminShell(fakeWin(), memory(), SERVER, async () => reply()).borrowSignIn(0), false, "no channel support: nothing to borrow");
 });

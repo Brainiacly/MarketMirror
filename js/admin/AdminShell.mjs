@@ -42,6 +42,40 @@ export class AdminShell {
     return `${loc.origin}${loc.pathname}?p=${encodeURIComponent(path)}${hash}`;
   }
 
+  /** Opens an admin screen in this tab. The same screen with only a new #part is reloaded: the browser would only scroll, not load it again. */
+  go(path, hash = "") {
+    const target = this.shellUrl(path, hash);
+    const loc = this.win.location;
+    if (target.split("#")[0] === `${loc.origin}${loc.pathname}${loc.search}`) {
+      loc.hash = hash;
+      loc.reload();
+    } else loc.assign(target);
+  }
+
+  /** The admin address a link means: its own, or the screen named by a link to this page (admin.html?p=...). */
+  linkTarget(href) {
+    const here = new URL(this.page(), this.server);
+    let url;
+    try { url = new URL(href, here); } catch { return null; }
+    const loc = this.win.location;
+    if (url.origin === loc.origin && url.pathname === loc.pathname) {
+      const asked = url.searchParams.get("p") || AdminShell.HOME;
+      if (!/^\/admin(\/|$|\?)/.test(asked)) return null;
+      const inner = new URL(asked, this.server);
+      inner.hash = url.hash;
+      return inner;
+    }
+    return this.isAdmin(url) ? url : null;
+  }
+
+  /** Gives an admin link this page's address, so opening it in a new tab, middle-clicking or copying it works. Links to a part of this screen stay as they are. */
+  rewrite(link) {
+    const href = link?.getAttribute?.("href");
+    if (!href || href.startsWith("#") || link.hasAttribute("download")) return;
+    const url = this.linkTarget(href);
+    if (url) link.setAttribute("href", this.shellUrl(url.pathname + url.search, url.hash));
+  }
+
   jar() {
     try { return JSON.parse(this.store?.getItem(AdminShell.JAR) || "{}") || {}; } catch { return {}; }
   }
@@ -94,7 +128,7 @@ export class AdminShell {
     const moved = response.headers.get("X-MM-Location");
     if (moved) {
       const url = new URL(moved, this.server);
-      if (this.isAdmin(url)) this.win.location.assign(this.shellUrl(url.pathname + url.search, url.hash));
+      if (this.isAdmin(url)) this.go(url.pathname + url.search, url.hash);
       else this.win.location.assign(url.href);
       return "moved";
     }
@@ -160,15 +194,14 @@ export class AdminShell {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     const link = event.target?.closest?.("a[href]");
     if (!link || link.hasAttribute("download")) return;
-    let url;
     const here = new URL(this.page(), this.server);
-    try { url = new URL(link.getAttribute("href"), here); } catch { return; }
-    if (!this.isAdmin(url)) return;
+    const url = this.linkTarget(link.getAttribute("href"));
+    if (!url) return;
     event.preventDefault();
-    if (url.hash && url.pathname === here.pathname && url.search === here.search) {
-      this.doc.getElementById(decodeURIComponent(url.hash.slice(1)))?.scrollIntoView?.();
-      return;
-    }
+    const same = url.pathname === here.pathname && url.search === here.search;
+    // A part of this screen: the page's own tabs and sections follow the address's #part.
+    if (same && url.hash) { this.win.location.hash = url.hash; return; }
+    if (same) { this.go(url.pathname + url.search); return; }
     this.open(url);
   }
 
@@ -231,6 +264,7 @@ export class AdminShell {
     for (const s of parsed.querySelectorAll("script[src]")) s.remove();
     this.doc.body.className = parsed.body.className;
     this.doc.body.innerHTML = parsed.body.innerHTML;
+    for (const link of this.doc.querySelectorAll("a[href]")) this.rewrite(link);
     // theme.js is already loaded in admin.html's head; its "page ready" step labels the theme switch on the screen just added.
     this.doc.dispatchEvent(new this.win.Event("DOMContentLoaded"));
     for (const script of scripts) {
@@ -242,6 +276,26 @@ export class AdminShell {
     }
   }
 
+  /** A new admin tab asks the admin tabs already open for their sign-in, so opening a screen in a new tab needs no second sign-in.
+      Only this site's own tabs can answer (the channel is limited to this address); closing every admin tab still signs out. */
+  async borrowSignIn(wait = 400) {
+    const Channel = this.win.BroadcastChannel;
+    if (!Channel) return false;
+    const channel = new Channel("mm-admin-sign-in");
+    channel.onmessage = (event) => {
+      const jar = this.jar();
+      if (event.data === "ask" && Object.keys(jar).length) channel.postMessage({ jar });
+      else if (event.data?.jar && !Object.keys(this.jar()).length) {
+        try { this.store?.setItem(AdminShell.JAR, JSON.stringify(event.data.jar)); } catch { /* storage unavailable */ }
+      }
+    };
+    this.channel = channel;
+    if (Object.keys(this.jar()).length) return false;
+    channel.postMessage("ask");
+    await new Promise((done) => this.win.setTimeout(done, wait));
+    return Object.keys(this.jar()).length > 0;
+  }
+
   /** Starts admin.html: shows the screen named in ?p=, or the sign-in page when this tab is not signed in. */
   async start() {
     const base = this.doc.createElement("base");
@@ -251,6 +305,9 @@ export class AdminShell {
     this.wrapFetch();
     this.win.addEventListener("click", (e) => this.onClick(e));
     this.win.addEventListener("submit", (e) => this.onSubmit(e));
+    // Links the admin scripts add later get this page's address just before they are used.
+    for (const kind of ["pointerdown", "focusin", "contextmenu", "auxclick"]) this.win.addEventListener(kind, (e) => this.rewrite(e.target?.closest?.("a[href]")), true);
+    await this.borrowSignIn();
     const path = this.page();
     let html = this.takeSaved(path);
     if (html === null) {
