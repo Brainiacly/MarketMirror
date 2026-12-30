@@ -19,7 +19,7 @@ const GREEN_LIGHT = "var(--chart-rent-light)";
 const BLUE_DARK = "var(--chart-buy-dark)";
 const BLUE_MID = "var(--chart-buy-mid)";
 const BLUE_PALE = "var(--chart-buy-pale)";
-const STYLES = Object.freeze(["line", "area", "bars", "pie"]);
+const STYLES = Object.freeze(["line", "bars"]);
 const VIEW_KEY = "resultsView";
 const SERIES_NAMES = Object.freeze({ home: "Home value", rent: "Rent", stock: "Stock market return", cpi: "Consumer Price Index" });
 

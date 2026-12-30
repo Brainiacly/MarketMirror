@@ -220,11 +220,12 @@ test("Compare has a picture slot that stays hidden until an administrator picks 
   assert.match(html, /<figure class="page-picture compare-picture" data-item="image" hidden><img src="data:," alt=""><\/figure>/);
 });
 
-test("Compare explains where the supported forecast ends and offers a supported period", async () => {
+test("Compare explains where the tested forecast ends and offers the tested period", async () => {
   const { AssumptionsPage } = await import("../js/pages/AssumptionsPage.mjs");
   const text = AssumptionsPage.forecastLimitMessage({ supported_through: "2036-09", beyond_supported_months: 168, supported_years: 10 });
-  assert.match(text, /supported forecast ends in September 2036/);
-  assert.match(text, /last 168 months of this comparison only continue the forecast's trend/);
+  assert.match(text, /tested forecast ends in September 2036/);
+  assert.match(text, /last 168 months of this comparison use the model's predictive estimate/);
+  assert.match(text, /next to the standard baseline/);
   assert.match(text, /up to 10 years/);
   assert.match(AssumptionsPage.forecastLimitMessage({ supported_through: "2036-09", beyond_supported_months: 3, supported_years: 0 }), /Choose a later starting year/);
   const merged = AssumptionsPage.allLevels(["lower", "middle"], [{ beyond_supported_months: 5, supported_years: 9, scenario: {} }, { beyond_supported_months: 2, supported_years: 10, scenario: {} }]);
@@ -248,4 +249,45 @@ test("a logo chosen in Admin replaces the built-in one beside the site name, and
   assert.ok(PublicPage.DEFAULT_LAYOUT.sidebar.includes("compare"));
   const css = readFileSync(new URL("../css/layout/header.css", import.meta.url), "utf8");
   assert.match(css, /\.brand img\.custom-logo \{ width: auto; max-width: 180px; height: 35px; object-fit: contain; \}/);
+});
+
+test("the comparison page says where the years begin and why, and nothing is guessed before the data", async () => {
+  const { AssumptionsPage } = await import("../js/pages/AssumptionsPage.mjs");
+  const note = AssumptionsPage.rangeNote({ data_start: "1975-07", data_end: "2036-10", verified_start: "2015-01", verified_end: "2026-10" });
+  assert.match(note, /Comparisons can run from July 1975 to October 2036/);
+  assert.match(note, /no earlier month is guessed/);
+  assert.match(note, /Rent before 2015 comes from government rent indexes and is labeled estimated/);
+  assert.match(note, /up to 10 years\. Published data for every series runs from January 2015 to October 2026\./);
+  assert.doesNotMatch(AssumptionsPage.rangeNote({ data_start: "1975-07", data_end: "2036-10" }), /Published data for every series/);
+});
+
+test("Status draws the standard baseline beside forecast months past the tested period, and the key says which months were tested", async () => {
+  const { StatusPage } = await import("../js/pages/StatusPage.mjs");
+  const chart = { key: "home", history: [["2026-08", 900000], ["2026-09", 905000], ["2026-10", 910000]],
+    forecast: [["2026-11", 912000, 900000, 924000, 910000, true], ["2026-12", 914000, 898000, 930000, 910000, true], ["2027-01", 916000, 896000, 936000, 910000, false], ["2027-02", 918000, 894000, 942000, 910000, false]] };
+  const svg = StatusPage.svg("money", chart);
+  assert.match(svg, /class="line baseline"/);
+  assert.match(svg, /class="tested-edge"/);
+  assert.match(svg, /estimate →/);
+  const key = StatusPage.legend("money", chart);
+  assert.match(key, /Forecast, tested on months the model never saw/);
+  assert.match(key, /a predictive estimate/);
+  assert.match(key, /Standard baseline, for comparison/);
+  const untested = StatusPage.svg("money", { ...chart, forecast: chart.forecast.map((p) => [...p.slice(0, 5), false]) });
+  assert.match(untested, /untested estimate →/);
+  const old = { key: "home", history: chart.history, forecast: chart.forecast.map((p) => p.slice(0, 4)) };
+  assert.doesNotMatch(StatusPage.svg("money", old), /line baseline/, "older publications without a baseline draw no baseline line");
+});
+
+test("the public model card lists, for each forecast, the periods passed, how far ahead it was tested and how often the range held", async () => {
+  const { ModelCard } = await import("../js/components/ModelCard.mjs");
+  const html = ModelCard.checks([
+    { name: "Home values (middle)", method: "lstm", periods_passed: 5, periods_tested: 5, tested_months: 24, range_inside: 0.875, range_checked: 168 },
+    { name: "Rent", method: "statistical", periods_passed: 2, periods_tested: 2, tested_months: 0, range_inside: null },
+    { name: "Stock returns", method: "none" }]);
+  assert.match(html, /Home values \(middle\)<\/strong>: passed 5 of 5 other test periods; tested 24 months ahead; later months are a predictive estimate; 88% of 168 held-out months inside the likely range \(about 90% expected\)/);
+  assert.match(html, /Rent<\/strong>: passed 2 of 2 other test periods; no horizon passed; every forecast month is a predictive estimate; range not checked/);
+  assert.doesNotMatch(html, /Stock returns/);
+  assert.equal(ModelCard.checks([{ method: "none" }]), "");
+  assert.match(ModelCard.checks([{ name: "X", method: "lstm" }]), /other test periods not recorded/);
 });

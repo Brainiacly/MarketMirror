@@ -9,8 +9,7 @@ import { LineChart } from "../components/LineChart.mjs";
 const TIERS = { lower: "home_lower", middle: "home", upper: "home_upper" };
 // How a missing value was filled, in everyday words (the same wording as "In plain words" on Results).
 const METHODS = { "mean rent-to-home-value ratio": "from home values, using the usual ratio of rent to home value in the years that have rent data",
-  "estimated backward from the compound growth of the first ten years of data": "by running the growth of the first ten years of data backward",
-  "estimated backward from the average of the first ten years of data": "from the average of the first ten years of data" };
+  "san diego rent index (bls), monthly shape from the u.s. rent index, scaled to zillow rent": "from the government's San Diego rent index (once a year), with the month-to-month shape of its national rent index, scaled to Zillow's rent" };
 const KIND_NAMES = { Historical: "Published", Estimated: "Estimated", Forecast: "Forecast", "User-entered": "You entered it", Calculated: "Calculated" };
 
 export class DataUsed {
@@ -47,7 +46,8 @@ export class DataUsed {
       const p = m.market_provenance?.[key] || {};
       const kind = p.classification || "Historical";
       const how = kind === "Estimated" ? `Estimated${p.method ? ` ${METHODS[p.method.toLowerCase()] ?? `(${p.method})`}` : ""}${p.source && p.source !== key ? ` (from ${ResultViews.SOURCES[p.source] ?? p.source})` : ""}`
-        : kind === "Forecast" ? `Forecast${p.method ? ` (${p.method === "lstm" ? "LSTM model" : p.method === "statistical" ? "trend baseline" : p.method})` : ""}`
+        : kind === "Forecast" ? `Forecast${p.method ? ` (${p.method === "lstm" ? "LSTM model" : p.method === "statistical" ? "standard baseline" : p.method})` : ""}`
+          + (p.tested === true ? ", tested on months the model never saw" : p.tested === false ? `, a predictive estimate past the tested months${Number.isFinite(p.baseline) ? `; the standard baseline is ${key === "stock" ? `${(p.baseline * 100).toFixed(2)}%` : `$${Math.round(p.baseline).toLocaleString("en-US")}`}` : ""}` : "")
         : kind === "Historical" ? "Published value from the downloaded file" : KIND_NAMES[kind] || kind;
       return { month: m.month, value: p.value, kind, how };
     });

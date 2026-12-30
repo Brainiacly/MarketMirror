@@ -36,13 +36,21 @@ export class AssumptionsPage extends PublicPage {
       + `and the data covers ${Format.monthName(limit.data_start)} to ${Format.monthName(limit.data_end)}. Choose an earlier starting year or a shorter investment period.`;
   }
 
-  /** Table 10, Forecast limit: the comparison runs past the published forecast, so its last months only continue the forecast's trend (FR-MISS-02). */
+  /** FR-MISS-02: why the starting years begin and end where they do, said where the year is chosen. */
+  static rangeNote(data) {
+    const first = data.data_start, last = data.data_end;
+    const published = data.verified_start && data.verified_end ? ` Published data for every series runs from ${Format.monthName(data.verified_start)} to ${Format.monthName(data.verified_end)}.` : "";
+    return `Comparisons can run from ${Format.monthName(first)} to ${Format.monthName(last)}. They start where San Diego's market data begins: home prices from the Federal Housing Finance Agency reach back to the mid-1970s, and no earlier month is guessed. `
+      + `Rent before 2015 comes from government rent indexes and is labeled estimated, and months after the latest data are forecast, up to 10 years.${published}`;
+  }
+
+  /** Table 10, Forecast limit: the comparison uses forecast months past the period the model was tested on, so they are a predictive estimate. */
   static forecastLimitMessage(result) {
     const months = Number(result.beyond_supported_months) || 0;
     const years = Number(result.supported_years) || 0;
-    return `The supported forecast ends in ${Format.monthName(result.supported_through)}. The last ${Format.plural(months, "month")} of this comparison `
-      + "only continue the forecast's trend, so treat them as rough estimates. "
-      + (years >= 1 ? `A supported period from your starting year is up to ${Format.plural(years, "year")}.` : "Choose a later starting year for a fully supported period.");
+    return `The tested forecast ends in ${Format.monthName(result.supported_through)}. The last ${Format.plural(months, "month")} of this comparison `
+      + "use the model's predictive estimate, which was not tested that far ahead; the results show it next to the standard baseline. "
+      + (years >= 1 ? `A fully tested period from your starting year is up to ${Format.plural(years, "year")}.` : "Choose a later starting year for a fully tested period.");
   }
 
   /** Buttons for short choices and sliders for percentages; the fields underneath stay the source of truth. */
@@ -101,9 +109,7 @@ export class AssumptionsPage extends PublicPage {
         fill(this.#primary.term, terms.map(String), (v) => InputRules.termLabel(v));
         this.#primary.term.value = terms.includes(Number(keep)) ? keep : String(terms.includes(30) ? 30 : terms[terms.length - 1]);
       }
-      const from = data.verified_start || data.data_start, to = data.verified_end || data.data_end;
-      this.byId("dataRange").textContent = `Market data runs from ${Format.monthName(from)} to ${Format.monthName(to)}. `
-        + "Earlier months are estimated from the trend of the data and later months are forecast. The further a month is from the data, the less reliable it is.";
+      this.byId("dataRange").textContent = AssumptionsPage.rangeNote(data);
     } catch (error) {
       fill(this.#primary.year, [String(this.#draft.inputs.year)], String);
       this.byId("dataRange").textContent = error.connection ? "Dates could not be loaded. Select Try again at the top of the page." : "Dates could not be loaded. Refresh the page to try again.";

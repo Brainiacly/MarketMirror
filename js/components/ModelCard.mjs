@@ -71,6 +71,16 @@ export class ModelCard {
     }).join("")}</div>${gap}<p class="note chart-key"><span class="k a"></span> ${labelA} <span class="k b"></span> ${labelB}${rows.some((r) => Number.isFinite(r[limitKey])) ? ' <span class="k limit"></span> Allowed error' : ""}</p>`;
   }
 
+  /** For each forecast: the test periods passed, how far ahead it was tested, and how often real values landed inside its likely range. */
+  static checks(series) {
+    const rows = (series || []).filter((s) => s.method && s.method !== "none");
+    if (!rows.length) return "";
+    const share = (s) => (Number.isFinite(s.range_inside) ? `${Math.round(s.range_inside * 100)}% of ${fmt(s.range_checked, 0)} held-out months inside the likely range (about 90% expected)` : "range not checked");
+    const periods = (s) => (Number.isFinite(s.periods_tested) ? `passed ${fmt(s.periods_passed, 0)} of ${fmt(s.periods_tested, 0)} other test periods` : "other test periods not recorded");
+    const ahead = (s) => (Number.isFinite(s.tested_months) && s.tested_months > 0 ? `tested ${fmt(s.tested_months, 0)} months ahead; later months are a predictive estimate` : "no horizon passed; every forecast month is a predictive estimate");
+    return `<ul class="model-checks">${rows.map((s) => `<li><strong>${Html.escape(s.name)}</strong>: ${Html.escape(periods(s))}; ${Html.escape(ahead(s))}; ${Html.escape(share(s))}.</li>`).join("")}</ul>`;
+  }
+
   static render(model) {
     const d = model?.details;
     if (!d) return '<p>No forecast model is approved yet. Until one is, forecasts use the simple baseline.</p>';
@@ -92,12 +102,12 @@ export class ModelCard {
         ["Chosen epoch", `${fmt(t.chosen_epoch, 0)}: the middle of its best run of ${fmt(t.range_size, 0)} epochs`],
         ["Alpha (learning rate)", `started ${sci(t.alpha_start)}, ended ${sci(t.alpha_end)} (range ${sci(t.alpha_low)} to ${sci(t.alpha_high)})${t.smart_alpha ? "; adjusted automatically" : ""}`],
         ["Why it stopped", t.stop_reason || "—"], ["Training time", t.seconds ? `${fmt(t.seconds / 60, 1)} minutes` : "—"]])}</article>`
-      + `<article class="board-panel"><h3>Test on months it never saw</h3><p class="note">${month(x.first)} to ${month(x.last)} (${fmt(x.months, 0)} months). Average miss of each forecast; the baseline keeps home values and rents at their last value and uses the long-run average for stock returns. A series uses the LSTM only if it is within the allowed error${rules.beat_baseline ? " and better than the baseline" : ""}.</p>`
-      + `${ModelCard.bars(x.series)}</article>`
-      + `<article class="board-panel"><h3>Housing downturn test</h3><p class="note">${month(x.downturn.first)} to ${month(x.downturn.last)}: a real fall in prices that a copy of the model, retrained from the same start, never saw. ${Number(rules.downturn_allowance) > 0 ? `The LSTM may miss by at most ${fmt(rules.downturn_allowance, 0)}% more than the baseline.` : "The LSTM must not miss by more than the baseline."}</p>`
-      + `${ModelCard.bars(x.downturn.series, { limitKey: "none" })}</article>`
+      + `<article class="board-panel"><h3>Test on months it never saw</h3><p class="note">${month(x.first)} to ${month(x.last)} (${fmt(x.months, 0)} months). Average miss of each forecast; the baseline keeps home values and rents at their last value and uses the long-run average for stock returns. A series uses the LSTM only if it is within the allowed error and better than the baseline, and the method in use must also pass every earlier test period and, for home values, the housing downturn.</p>`
+      + `${ModelCard.bars(x.series)}${ModelCard.checks(x.series)}</article>`
+      + `<article class="board-panel"><h3>Housing downturn test</h3><p class="note">${month(x.downturn.first)} to ${month(x.downturn.last)}: a real fall in prices that a copy of the model, retrained from the same start, never saw. The LSTM must not miss by more than the baseline, and the forecast in use must stay within the allowed error here too.</p>`
+      + `${ModelCard.bars(x.downturn.series)}</article>`
       + '</div>'
-      + ModelCard.facts([["Test rules", `Allowed error ${fmt(rules.limit_home)}% for home values, ${fmt(rules.limit_rent)}% for rent and ${fmt(rules.limit_stock)} points for stock returns, ${fmt(rules.horizon_home || 12, 0)} months ahead${rules.tolerance ? `, with ${fmt(rules.tolerance, 0)}% tolerance` : ""}`],
+      + ModelCard.facts([["Test rules", `Allowed error ${fmt(rules.limit_home)}% for home values, ${fmt(rules.limit_rent)}% for rent and ${fmt(rules.limit_stock)} points for stock returns, ${fmt(rules.horizon_home || 12, 0)} months ahead, with no tolerance`],
         ["Saved forecasts reproduced", x.forecasts_reproduced ? "Yes" : "No"], ["Checked against current data", x.current_data_check ? "Passed" : "Not passed"],
         ["Result", x.summary || (x.passed ? "Passed" : "Not passed")]]);
   }

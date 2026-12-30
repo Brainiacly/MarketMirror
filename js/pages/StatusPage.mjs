@@ -83,7 +83,7 @@ export class StatusPage extends PublicPage {
   static GEOMETRY = Object.freeze({ width: 560, height: 230, left: 64, right: 12, top: 22, bottom: 30 });
 
   static points(chart) {
-    return [...(chart.history || []).map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...(chart.forecast || []).map(([m, v, lo, hi]) => ({ m, v, lo, hi, f: true }))];
+    return [...(chart.history || []).map(([m, v, e]) => ({ m, v, e: e === "estimated" })), ...(chart.forecast || []).map(([m, v, lo, hi, b, t]) => ({ m, v, lo, hi, b, t: Boolean(t), f: true }))];
   }
 
   /** About four round values spanning lo to hi, for the side scale. */
@@ -134,6 +134,11 @@ export class StatusPage extends PublicPage {
     const band = future.filter((p) => Number.isFinite(p.lo) && Number.isFinite(p.hi));
     const area = band.length ? `M${band.map((p) => `${X(p.i).toFixed(1)},${Y(p.hi).toFixed(1)}`).join("L")}L${band.slice().reverse().map((p) => `${X(p.i).toFixed(1)},${Y(p.lo).toFixed(1)}`).join("L")}Z` : "";
     const join = future.length ? [past.at(-1), ...future] : [];
+    // Past the tested months the forecast is a predictive estimate: the standard baseline is drawn beside it, from where testing ends.
+    const estimate = future.filter((p) => !p.t && Number.isFinite(p.b));
+    const baseline = estimate.length ? `<path d="${path(estimate, "b")}" class="line baseline"/>` : "";
+    const tested = future.filter((p) => p.t);
+    const edge = estimate.length && future.length ? `<line x1="${X(estimate[0].i).toFixed(1)}" x2="${X(estimate[0].i).toFixed(1)}" y1="${top}" y2="${top + H}" class="tested-edge"/><text x="${(X(estimate[0].i) + 4).toFixed(1)}" y="${top + 22}" class="tag">${tested.length ? "estimate →" : "untested estimate →"}</text>` : "";
     const barW = Math.max(1, W / points.length - 1);
     const bars = kind === "return" ? past.map((p) => `<rect x="${(X(p.i) - barW / 2).toFixed(1)}" y="${Math.min(Y(p.v), Y(0)).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.abs(Y(p.v) - Y(0)).toFixed(1)}" class="${p.v >= 0 ? "up" : "down"}"/>`).join("") : "";
     const grid = ticks.map((v) => `<line x1="${left}" x2="${left + W}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" class="grid"/><text x="${left - 6}" y="${(Y(v) + 4).toFixed(1)}" class="tick y">${Html.escape(StatusPage.axisValue(kind, v, ticks[1] - ticks[0]))}</text>`).join("");
@@ -151,7 +156,7 @@ export class StatusPage extends PublicPage {
       + `<defs><linearGradient id="g-${chart.key}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="currentColor" stop-opacity=".28"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs>`
       + zero + bars + shade + (area ? `<path d="${area}" class="band"/>` : "")
       + (kind === "return" ? "" : `<path d="${path(past, "v")}L${X(past.at(-1).i)},${top + H}L${X(0)},${top + H}Z" fill="url(#g-${chart.key})"/><path d="${path(past, "v")}" class="line"/>`)
-      + (join.length ? `<path d="${path(join, "v")}" class="line forecast"/>` : "") + today + years
+      + (join.length ? `<path d="${path(join, "v")}" class="line forecast"/>` : "") + baseline + edge + today + years
       + `<line class="cursor" x1="0" x2="0" y1="${top}" y2="${top + H}" hidden/><circle class="dot" r="4" cx="0" cy="0" hidden/></svg>`;
   }
 
@@ -162,7 +167,9 @@ export class StatusPage extends PublicPage {
     if (kind === "return") items.push(["up", "Month with a gain"], ["down", "Month with a loss"]);
     else items.push(["line", "Published data"]);
     if (points.some((p) => p.e)) items.push(["estimated", "Estimated months (filled in, not published)"]);
-    if (points.some((p) => p.f)) items.push(["forecast", "Forecast"]);
+    if (points.some((p) => p.f && p.t)) items.push(["forecast", "Forecast, tested on months the model never saw"]);
+    if (points.some((p) => p.f && !p.t)) items.push(["forecast", "Forecast past the tested months: a predictive estimate"]);
+    if (points.some((p) => p.f && !p.t && Number.isFinite(p.b))) items.push(["baseline", "Standard baseline, for comparison"]);
     if (points.some((p) => p.f && Number.isFinite(p.lo))) items.push(["band", "Likely forecast range"]);
     return items.length ? `<ul class="chart-key" aria-label="Chart key">${items.map(([k, t]) => `<li><span class="key-mark ${k}" aria-hidden="true"></span><span class="key-text">${Html.escape(t)}</span></li>`).join("")}</ul>` : "";
   }

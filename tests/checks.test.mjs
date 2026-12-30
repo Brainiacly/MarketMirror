@@ -50,8 +50,9 @@ test("the baseline and the downturn test are described as the report defines the
   const status = readFileSync(new URL("../js/pages/StatusPage.mjs", import.meta.url), "utf8");
   for (const text of [card, terms, status]) assert.doesNotMatch(text, /recent trend|continue the trend|trend of recent years/, "the baseline keeps the last value (Table 10); it does not follow a trend");
   assert.match(card, /keeps home values and rents at their last value and uses the long-run average for stock returns/);
-  assert.match(card, /The LSTM must not miss by more than the baseline\./, "an allowance of 0 is said plainly, not as 'at most 0% more'");
-  assert.match(terms, /the page says so and offers to shorten it to the supported period/, "past the forecast limit the user is told and offered a shorter period (report: Forecast limit)");
+  assert.match(card, /The LSTM must not miss by more than the baseline, and the forecast in use must stay within the allowed error here too\./, "the downturn has no allowance (Table 10)");
+  assert.doesNotMatch(card, /downturn_allowance|tolerance \?|beat_baseline \?/, "the rules the report fixes are not settings");
+  assert.match(terms, /the page says so and offers to shorten it to the tested period/, "past the tested months the user is told and offered a shorter period (report: Forecast limit)");
 });
 
 test("every line chart carries a text summary of its lines (NFR-PLT-04)", async () => {
