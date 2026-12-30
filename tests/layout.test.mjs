@@ -217,7 +217,7 @@ test("a chosen picture brings its alt text and its slot shows once it loads", as
 test("Compare has a picture slot that stays hidden until an administrator picks a picture", () => {
   const html = readFileSync(new URL("../compare.html", import.meta.url), "utf8");
   assert.match(html, /data-items="compare"/);
-  assert.match(html, /<figure class="page-picture compare-picture" data-item="image" hidden><img alt=""><\/figure>/);
+  assert.match(html, /<figure class="page-picture compare-picture" data-item="image" hidden><img src="data:," alt=""><\/figure>/);
 });
 
 test("Compare explains where the supported forecast ends and offers a supported period", async () => {

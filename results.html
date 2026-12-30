@@ -79,15 +79,15 @@
 <p class="note">This run, explained in plain words. Closing it takes you back to the same results.</p>
 <div id="easyBody" class="plain-story"></div>
 </div></dialog>
-<section class="card plain-card" id="plainWords" data-item="plain" aria-labelledby="plainHeading" hidden>
+<section class="card plain-card" id="plainWords" data-item="plain" role="tabpanel" aria-labelledby="plainHeading" hidden>
 <div class="card-head"><h2 id="plainHeading">In plain words</h2><p>What this comparison found, explained without jargon. Every number comes from this run.</p></div>
 <div id="plainStory" class="plain-story"></div>
 </section>
-<section class="card" id="details" data-item="graphs" data-required aria-labelledby="detailsHeading">
+<section class="card" id="details" data-item="graphs" data-required role="tabpanel" aria-labelledby="detailsHeading">
 <div class="card-head"><h2 id="detailsHeading">Both paths by year</h2><p id="detailsNote">Select a tab. Each graph is followed by its table.</p></div>
 <div class="segmented" role="tablist" aria-label="Result details"><button type="button" role="tab" id="tab-overview" aria-controls="panel" aria-selected="true">Overview</button><button type="button" role="tab" id="tab-housing" aria-controls="panel" aria-selected="false" tabindex="-1">Housing costs</button><button type="button" role="tab" id="tab-investments" aria-controls="panel" aria-selected="false" tabindex="-1">Investments</button><button type="button" role="tab" id="tab-equity" aria-controls="panel" aria-selected="false" tabindex="-1">Home equity</button><button type="button" role="tab" id="tab-market" aria-controls="panel" aria-selected="false" tabindex="-1">Market data</button></div>
 <div class="tab-panel" id="panel" role="tabpanel" aria-labelledby="tab-overview">
-<div class="card-head"><h3 id="panelTitle"></h3><p class="note panel-note"><span id="panelNote"></span> <button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button></p></div>
+<div class="card-head"><h3 id="panelTitle">Overview</h3><p class="note panel-note"><span id="panelNote"></span> <button type="button" class="icon-btn" data-term="chart-results" aria-label="How to read the results charts">i</button></p></div>
 <div class="level-filter chart-levels" id="chartLevels" hidden></div>
 <div class="chart-styles segmented" role="group" aria-label="Chart type"><button type="button" id="style-line" aria-pressed="true">Line</button><button type="button" id="style-area" aria-pressed="false">Area</button><button type="button" id="style-bars" aria-pressed="false">Bars by year</button><button type="button" id="style-pie" aria-pressed="false">Pie</button></div>
 <div id="marketPicker" class="field" hidden><label for="marketSeries" class="field-label">Market series</label>
