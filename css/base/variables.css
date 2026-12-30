@@ -70,17 +70,17 @@
   --footer-link: var(--blue);
   --footer-current: var(--navy);
 
-  /* Charts (results and Status) */
-  --chart-buy: #2b7de9;
+  /* Charts (results and Status): each line and label is at least 4.5:1 against the page (WCAG 2.1 AA, NFR-PLT-01) */
+  --chart-buy: #1d6fd8;
   --chart-buy-light: #8ab8f3;
   --chart-buy-dark: #1f5fae;
   --chart-buy-mid: #7fb2f0;
   --chart-buy-pale: #b9d5f7;
-  --chart-rent: #14a77b;
+  --chart-rent: #0b7a5a;
   --chart-rent-light: #7fd8b6;
-  --chart-gold: #e3a21a;
-  --chart-red: #e0525a;
-  --chart-purple: #8b5cf6;
+  --chart-gold: #b45309;
+  --chart-red: #c0392b;
+  --chart-purple: #7c3aed;
   --chart-axis: #9aa6b2;
   --chart-grid: #d9e1ea;
 
@@ -192,6 +192,11 @@
   --shadow: #0000;
   --watermark: #ffffff10;
   --chart-grid: #2c3e55;
+  --chart-buy: #5ea0f2;
+  --chart-rent: #2fc597;
+  --chart-gold: #f0b43c;
+  --chart-red: #f07a80;
+  --chart-purple: #a78bfa;
 
   --header-bg: linear-gradient(105deg, #193652, #234b69 58%, #17344d);
   --header-text: #fff;
@@ -318,16 +323,16 @@
   --footer-link: #2d5f73;
   --footer-current: #3d3326;
 
-  --chart-buy: #3a6f96;
+  --chart-buy: #2f5f82;
   --chart-buy-light: #9dbad0;
   --chart-buy-dark: #2b5574;
   --chart-buy-mid: #7fa3bd;
   --chart-buy-pale: #c3d4df;
-  --chart-rent: #4f8a5b;
+  --chart-rent: #3d6f47;
   --chart-rent-light: #a9c9ad;
-  --chart-gold: #b8863b;
-  --chart-red: #b0503f;
-  --chart-purple: #7c6596;
+  --chart-gold: #8a6224;
+  --chart-red: #9a3f30;
+  --chart-purple: #67507f;
   --chart-axis: #8a7c64;
   --chart-grid: #e2d6bd;
 

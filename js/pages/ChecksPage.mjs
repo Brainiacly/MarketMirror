@@ -37,7 +37,7 @@ export function summaryTable(forecasts) {
     + `<td class="num">${fmt.miss(f.limit, f.unit)}</td><td>${versus(f)}</td><td>${f.periods_tested ? `${f.periods_won} of ${f.periods_tested}` : "—"}</td>`
     + `<td>${f.downturn_passed === null || f.downturn_passed === undefined ? "—" : f.downturn_passed ? '<span class="tag good">Passed</span>' : '<span class="tag warn">Missed more</span>'}</td>`
     + `<td>${esc(used[f.method] || f.method)}</td><td>${f.matches ? '<span class="tag good">Matches</span>' : '<span class="tag warn">Different</span>'}</td></tr>`).join("");
-  return '<div class="table-wrap" role="region" aria-label="How the forecasts did" tabindex="0"><table><caption class="visually-hidden">How the forecasts did</caption>'
+  return '<div class="table-wrap" role="region" aria-label="Table of forecast results" tabindex="0"><table><caption class="visually-hidden">How the forecasts did</caption>'
     + '<thead><tr><th scope="col">Forecast</th><th scope="col">Count</th><th scope="col">Model miss</th><th scope="col">Baseline miss</th><th scope="col">Allowed</th>'
     + '<th scope="col">Vs baseline</th><th scope="col">Earlier wins</th><th scope="col">Downturn</th><th scope="col">Used</th><th scope="col">Check</th></tr></thead>'
     + `<tbody>${rows}</tbody></table></div>`;

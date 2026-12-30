@@ -51,5 +51,12 @@ test("the baseline and the downturn test are described as the report defines the
   for (const text of [card, terms, status]) assert.doesNotMatch(text, /recent trend|continue the trend|trend of recent years/, "the baseline keeps the last value (Table 10); it does not follow a trend");
   assert.match(card, /keeps home values and rents at their last value and uses the long-run average for stock returns/);
   assert.match(card, /The LSTM must not miss by more than the baseline\./, "an allowance of 0 is said plainly, not as 'at most 0% more'");
-  assert.match(terms, /is shortened, and the page says so/, "past the forecast limit a comparison is shortened (report: Forecast limit)");
+  assert.match(terms, /the page says so and offers to shorten it to the supported period/, "past the forecast limit the user is told and offered a shorter period (report: Forecast limit)");
+});
+
+test("every line chart carries a text summary of its lines (NFR-PLT-04)", async () => {
+  const { LineChart } = await import("../js/components/LineChart.mjs");
+  const said = LineChart.summary(["2016-02", "2016-03", "2016-04"], [{ name: "Buying", values: [39558, 40000, 245582] }, { name: "Renting", values: [81044, null, 286781] }], (v) => `$${Math.round(v).toLocaleString("en-US")}`);
+  assert.match(said, /^Buying: \$39,558 in .+2016, \$245,582 in .+2016\. Renting: \$81,044 in .+, \$286,781 in .+\.$/);
+  assert.equal(LineChart.summary(["2016-02"], [{ name: "Empty", values: [null] }]), "");
 });

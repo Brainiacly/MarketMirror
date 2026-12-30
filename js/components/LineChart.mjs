@@ -53,9 +53,9 @@ export class LineChart {
     return LineChart.DAY[m[1]] || "#888";
   }
 
-  static DAY = Object.freeze({ "--chart-buy": "#2b7de9", "--chart-buy-light": "#8ab8f3", "--chart-buy-dark": "#1f5fae", "--chart-buy-mid": "#7fb2f0",
-    "--chart-buy-pale": "#b9d5f7", "--chart-rent": "#14a77b", "--chart-rent-light": "#7fd8b6", "--chart-gold": "#e3a21a", "--chart-red": "#e0525a",
-    "--chart-purple": "#8b5cf6", "--chart-axis": "#9aa6b2" });
+  static DAY = Object.freeze({ "--chart-buy": "#1d6fd8", "--chart-buy-light": "#8ab8f3", "--chart-buy-dark": "#1f5fae", "--chart-buy-mid": "#7fb2f0",
+    "--chart-buy-pale": "#b9d5f7", "--chart-rent": "#0b7a5a", "--chart-rent-light": "#7fd8b6", "--chart-gold": "#b45309", "--chart-red": "#c0392b",
+    "--chart-purple": "#7c3aed", "--chart-axis": "#9aa6b2" });
 
   static render({ months, series, kinds = [], range, format = String, title, width, style = "line", gap = null }) {
     series = series.map((s) => ({ ...s, color: LineChart.color(s.color) }));
@@ -99,7 +99,20 @@ export class LineChart {
 
     if (empty) return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" data-empty="true" role="img" aria-label="${Html.escape(title)}. No values yet.">${parts.join("")}</svg>`;
     parts.push(`<line data-role="cursor" x1="0" y1="${box.top}" x2="0" y2="${box.height - box.bottom}" style="stroke:var(--muted)" stroke-opacity=".7" stroke-width="1" stroke-dasharray="3 3" visibility="hidden"/>`);
-    return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" role="img" tabindex="0" aria-label="${Html.escape(title)}. Use the left and right arrow keys to read values by month.">${parts.join("")}</svg>`;
+    const summary = LineChart.summary(months, series, format);
+    return `<svg viewBox="0 0 ${box.width} ${box.height}" data-width="${box.width}" role="img" tabindex="0" aria-label="${Html.escape(title)}. ${Html.escape(summary)} Use the left and right arrow keys to read values by month."><title>${Html.escape(summary)}</title>${parts.join("")}</svg>`;
+  }
+
+  /** A text summary of the chart (NFR-PLT-04): each line's first and last value, with their months. */
+  static summary(months, series, format = String) {
+    const lines = series.map((item) => {
+      const at = item.values.map((v, i) => [v, i]).filter(([v]) => Number.isFinite(v));
+      if (!at.length) return "";
+      const [first, last] = [at[0], at.at(-1)];
+      return first[1] === last[1] ? `${item.name}: ${format(first[0])} in ${Format.shortMonth(months[first[1]])}.`
+        : `${item.name}: ${format(first[0])} in ${Format.shortMonth(months[first[1]])}, ${format(last[0])} in ${Format.shortMonth(months[last[1]])}.`;
+    }).filter(Boolean);
+    return lines.join(" ");
   }
 
   /** The space between two lines, filled month by month in the color of the one that is higher. */
