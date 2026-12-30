@@ -256,7 +256,7 @@ export class StatusPage extends PublicPage {
   }
 
   #accuracy(model) {
-    if (!model) return '<p>No forecasting model is approved yet, so comparisons past the data continue the trend of recent years.</p>';
+    if (!model) return '<p>No forecasting model is approved yet, so comparisons past the data use the simple baseline: the last value carried forward, or the long-run average for stock returns.</p>';
     return model.accuracy.filter((a) => NAMES[a.series]).map((a) => {
       const unit = a.series === "stock" ? " pts" : "%";
       const ok = Number.isFinite(a.error) && Number.isFinite(a.limit) && a.error <= a.limit * 1.1;

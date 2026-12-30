@@ -43,3 +43,13 @@ test("Data and checks is reached from Help and from Home", () => {
   assert.match(readFileSync(new URL("../learn.html", import.meta.url), "utf8"), /href="sources\.html">Data and checks<\/a>/);
   assert.match(readFileSync(new URL("../index.html", import.meta.url), "utf8"), /href="sources\.html">See the data sources<\/a>/);
 });
+
+test("the baseline and the downturn test are described as the report defines them", () => {
+  const card = readFileSync(new URL("../js/components/ModelCard.mjs", import.meta.url), "utf8");
+  const terms = readFileSync(new URL("../js/data/TermLibrary.mjs", import.meta.url), "utf8");
+  const status = readFileSync(new URL("../js/pages/StatusPage.mjs", import.meta.url), "utf8");
+  for (const text of [card, terms, status]) assert.doesNotMatch(text, /recent trend|continue the trend|trend of recent years/, "the baseline keeps the last value (Table 10); it does not follow a trend");
+  assert.match(card, /keeps home values and rents at their last value and uses the long-run average for stock returns/);
+  assert.match(card, /The LSTM must not miss by more than the baseline\./, "an allowance of 0 is said plainly, not as 'at most 0% more'");
+  assert.match(terms, /is shortened, and the page says so/, "past the forecast limit a comparison is shortened (report: Forecast limit)");
+});

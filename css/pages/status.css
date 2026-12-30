@@ -103,7 +103,8 @@
 @media (max-width: 1000px) {
   .lights { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .board-grid, .freshness { grid-template-columns: 1fr; }
-  .meter-row { grid-template-columns: 1fr; gap: 6px; }
+  .meter-row { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .meter-value { white-space: normal; }  /* the score and its limit wrap on a phone instead of pushing the page sideways */
 }
 
 /* Phones: one light per row, so each label and detail reads on one or two lines. */
