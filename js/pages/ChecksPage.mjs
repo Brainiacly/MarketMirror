@@ -38,8 +38,8 @@ export function summaryTable(forecasts) {
     + `<td>${f.downturn_passed === null || f.downturn_passed === undefined ? "—" : f.downturn_passed ? '<span class="tag good">Passed</span>' : '<span class="tag warn">Missed more</span>'}</td>`
     + `<td>${esc(used[f.method] || f.method)}</td><td>${f.matches ? '<span class="tag good">Matches</span>' : '<span class="tag warn">Different</span>'}</td></tr>`).join("");
   return '<div class="table-wrap" role="region" aria-label="How the forecasts did" tabindex="0"><table><caption class="visually-hidden">How the forecasts did</caption>'
-    + '<thead><tr><th scope="col">Forecast</th><th scope="col">Forecasts</th><th scope="col">Model miss</th><th scope="col">Baseline miss</th><th scope="col">Allowed</th>'
-    + '<th scope="col">Model vs baseline</th><th scope="col">Earlier periods won</th><th scope="col">Downturn</th><th scope="col">Used</th><th scope="col">Rechecked</th></tr></thead>'
+    + '<thead><tr><th scope="col">Forecast</th><th scope="col">Count</th><th scope="col">Model miss</th><th scope="col">Baseline miss</th><th scope="col">Allowed</th>'
+    + '<th scope="col">Vs baseline</th><th scope="col">Earlier wins</th><th scope="col">Downturn</th><th scope="col">Used</th><th scope="col">Check</th></tr></thead>'
     + `<tbody>${rows}</tbody></table></div>`;
 }
 
