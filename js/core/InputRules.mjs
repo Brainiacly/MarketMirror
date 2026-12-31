@@ -58,6 +58,11 @@ export class InputRules {
     return `Minimum cash for ${year}: ${money(m.total)} (${money(m.down)} down payment + ${money(m.closing)} closing costs).${rounding}${which}${kind}${m.typed ? " Uses your own home price or closing cost." : ""}`;
   }
 
+  /** One short line for under the cash box; minimumText holds the full working. */
+  static minimumShort(year, m) {
+    return m ? `Minimum for ${year}: $${Math.round(m.total).toLocaleString("en-US")}` : "";
+  }
+
   /** The separate low-cash warning: more than the margin below closing costs and 20% down on the lowest price level. It never blocks. */
   static lowCashWarning(table, year, cash, margin = 10000, closingRate) {
     const r = table?.[String(year)]?.lower;

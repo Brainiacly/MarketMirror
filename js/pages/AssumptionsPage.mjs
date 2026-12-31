@@ -146,12 +146,21 @@ export class AssumptionsPage extends PublicPage {
     return InputRules.minimumFor(this.#minimums, this.#primary.year.value, tier, this.#primary.loan.value, this.#overrides());
   }
 
-  /** FR-CALC-05: the minimum line above Total available cash, and the separate low-cash warning in the assumptions before Run. */
+  /** FR-CALC-05: the short minimum line under Total available cash (its working folds out), and the separate low-cash warning in the assumptions before Run. */
   #cashChecks() {
     const line = this.byId("minimumCash");
     const m = this.#minimum();
     if (line) {
-      line.textContent = InputRules.minimumText(this.#primary.year.value, m, !this.#draft.assumptions.price_tier);
+      const doc = line.ownerDocument;
+      const short = doc.createElement("strong");
+      short.textContent = InputRules.minimumShort(this.#primary.year.value, m);
+      const more = doc.createElement("details");
+      const why = doc.createElement("summary");
+      why.textContent = "How";
+      const full = doc.createElement("span");
+      full.textContent = InputRules.minimumText(this.#primary.year.value, m, !this.#draft.assumptions.price_tier);
+      more.append(why, full);
+      line.replaceChildren(short, more);
       line.hidden = !m;
     }
     const warn = this.byId("lowCashWarning");
