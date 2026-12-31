@@ -83,7 +83,8 @@ test("the basic page lives on GitHub Pages, needs no scripts, and every fallback
   const basic = readFileSync(new URL("basic.html", root), "utf8");
   assert.doesNotMatch(basic, /type="module"|fallback\.js/);
   assert.match(basic, /<form class="basic-form" method="post" action="https:\/\/142\.44\.240\.172\/api\/basic\/compare">/);
-  for (const t of [5, 10, 15, 20, 25, 30, 35, 40, 45, 50]) assert.match(basic, new RegExp(`<option value="${t}"`));
+  for (const t of [10, 15, 20, 25, 30]) assert.match(basic, new RegExp(`<option value="${t}"`));
+  for (const t of [5, 35, 40, 45, 50]) assert.doesNotMatch(basic, new RegExp(`<option value="${t}"`));
   for (const name of readdirSync(root).filter((f) => f.endsWith(".html"))) {
     const html = readFileSync(new URL(name, root), "utf8");
     assert.doesNotMatch(html, /href="https:\/\/142\.44\.240\.172\/api\/basic/, name);

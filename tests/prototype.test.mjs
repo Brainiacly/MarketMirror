@@ -56,10 +56,13 @@ test("comparison inputs reject cash outside a reasonable range", () => {
   assert.equal(InputRules.cashProblem("500"), "");
   assert.equal(InputRules.cashProblem("50,000,000"), "");
   assert.match(InputRules.cashProblem("0"), /more than \$0/);
-  assert.match(InputRules.termNote("20"), /calculated from Freddie Mac's published 15- and 30-year rates/);
+  assert.match(InputRules.termNote("20"), /Its rate is an estimate: Freddie Mac publishes only 15- and 30-year rates/);
+  assert.match(InputRules.termNote("10"), /an estimate/);
+  assert.match(InputRules.termNote("25"), /an estimate/);
+  assert.doesNotMatch(InputRules.termNote("30"), /estimate/);
   assert.equal(InputRules.termLabel(15), "15-year fixed · published rate");
-  assert.equal(InputRules.termLabel(25), "25-year fixed · calculated rate");
-  assert.deepEqual(InputRules.TERMS, ["5", "10", "15", "20", "25", "30", "35", "40", "45", "50"]);
+  assert.equal(InputRules.termLabel(25), "25-year fixed · estimated rate");
+  assert.deepEqual(InputRules.TERMS, ["10", "15", "20", "25", "30"]);
   assert.equal(InputRules.cashProblem("80,000"), "");
 });
 
@@ -200,7 +203,7 @@ test("the data-used viewer lists every month with its type, source file and plai
   assert.deepEqual(DataUsed.sources(result, "home").map((s) => s.key), ["home", "fhfa"]);
   assert.deepEqual(DataUsed.sources(result, "rate").map((s) => s.key), ["rate15", "rate30"]);
   assert.equal(DataUsed.rows(result, "rate")[0].value, 4.1);
-  assert.match(DataUsed.rows(result, "rate")[0].how, /^Calculated for a 20-year loan from the 15- and 30-year rates published by Freddie Mac for December 2014\. Only the 15- and 30-year rates are published\./);
+  assert.match(DataUsed.rows(result, "rate")[0].how, /^Calculated for a 20-year loan from the 15- and 30-year rates published by Freddie Mac for December 2014\. Only the 15- and 30-year rates are published, so this rate is an estimate\./);
   const published = { scenario: { term: 15 }, sources: result.sources, monthly: [{ month: "2016-01", market_provenance: { rate: { classification: "Historical", value: 3.155, as_of: "2016-01" } } }] };
   assert.deepEqual(DataUsed.sources(published, "rate").map((s) => s.key), ["rate15"]);
   assert.equal(DataUsed.rows(published, "rate")[0].how, "Freddie Mac 15-year mortgage rate (FRED), published for January 2016.");

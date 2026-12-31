@@ -64,7 +64,7 @@ export class DataUsed {
         ? `Typed by you under Change assumptions for the ${from}-year loan, and still used for this ${term}-year loan. The ${term}-year rate for ${when} was not used.`
         : `Typed by you under Change assumptions for this ${term}-year loan. The ${term === 15 || term === 30 ? "published" : "calculated"} rate for ${when} was not used.`;
     }
-    if (kind === "Calculated") return `${p.method || `Calculated for a ${term}-year loan from the 15- and 30-year rates`} published by Freddie Mac for ${when}. Only the 15- and 30-year rates are published.`;
+    if (kind === "Calculated") return `${p.method || `Estimated for a ${term}-year loan from the 15- and 30-year rates`} published by Freddie Mac for ${when}. Only the 15- and 30-year rates are published, so this rate is an estimate.`;
     const from = p.source === "rate" ? `rate${term}` : p.source;
     if (kind === "Estimated") return `Estimated${p.method ? ` ${METHODS[p.method.toLowerCase()] ?? `(${p.method})`}` : ""}${from ? ` (from the ${ResultViews.SOURCES[from] ?? from})` : ""}. Freddie Mac has no ${term}-year rate for ${when}.`;
     if (kind === "Forecast") return `Forecast${p.method ? ` (${p.method})` : ""}: ${when} is after the last published rate.`;
