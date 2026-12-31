@@ -79,6 +79,7 @@ export class InputRules {
     const amount = MoneyField.number(text);
     if (!Number.isFinite(amount)) return "Enter a dollar amount, such as 80,000.";
     if (amount <= 0) return "Enter an amount more than $0.";
+    if (amount > 100000000) return "Enter $100,000,000 or less.";
     return "";
   }
 

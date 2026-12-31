@@ -55,6 +55,8 @@ test("comparison inputs reject cash outside a reasonable range", () => {
   assert.match(InputRules.cashProblem("abc"), /dollar amount/);
   assert.equal(InputRules.cashProblem("500"), "");
   assert.equal(InputRules.cashProblem("50,000,000"), "");
+  assert.equal(InputRules.cashProblem("100,000,000"), "");
+  assert.match(InputRules.cashProblem("999999999999999"), /100,000,000 or less/);
   assert.match(InputRules.cashProblem("0"), /more than \$0/);
   assert.match(InputRules.termNote("20"), /Its rate is an estimate: Freddie Mac publishes only 15- and 30-year rates/);
   assert.match(InputRules.termNote("10"), /an estimate/);
