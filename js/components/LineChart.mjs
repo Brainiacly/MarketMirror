@@ -53,6 +53,30 @@ export class LineChart {
     return LineChart.DAY[m[1]] || "#888";
   }
 
+  /** True when the visitor turned on color-blind charts (the eye switch): lines then carry shape markers and bars and slices a pattern. */
+  static safe() {
+    try { return globalThis.document?.documentElement?.dataset?.vision === "safe"; } catch { return false; }
+  }
+
+  /* One shape per series for color-blind charts: circle, square, triangle, diamond, then around again. */
+  static marker(n, cx, cy, color) {
+    const x = cx.toFixed(1), y = cy.toFixed(1), shape = n % 4;
+    const look = `fill="${color}" stroke="${LineChart.color("var(--surface)") || "#fff"}" stroke-width="1.5"`;
+    if (shape === 0) return `<circle data-role="marker" cx="${x}" cy="${y}" r="4.5" ${look}/>`;
+    if (shape === 1) return `<rect data-role="marker" x="${(cx - 4.5).toFixed(1)}" y="${(cy - 4.5).toFixed(1)}" width="9" height="9" ${look}/>`;
+    if (shape === 2) return `<path data-role="marker" d="M${x} ${(cy - 5.5).toFixed(1)}l5.5 9.5h-11z" ${look}/>`;
+    return `<path data-role="marker" d="M${x} ${(cy - 6).toFixed(1)}l6 6-6 6-6-6z" ${look}/>`;
+  }
+
+  /* Hatching laid over a bar or slice for color-blind charts: none for the first series, then stripes, dots and crosses. */
+  static patterns() {
+    const ink = "rgba(255,255,255,.75)";
+    return `<defs><pattern id="cvd-1" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="${ink}" stroke-width="2.5"/></pattern>`
+      + `<pattern id="cvd-2" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="3.5" cy="3.5" r="1.6" fill="${ink}"/></pattern>`
+      + `<pattern id="cvd-3" width="8" height="8" patternUnits="userSpaceOnUse"><path d="M0 0L8 8M8 0L0 8" stroke="${ink}" stroke-width="1.6"/></pattern>`
+      + `<pattern id="cvd-4" width="7" height="7" patternUnits="userSpaceOnUse"><line x1="0" y1="3.5" x2="7" y2="3.5" stroke="${ink}" stroke-width="2.5"/></pattern></defs>`;
+  }
+
   static DAY = Object.freeze({ "--chart-buy": "#1d6fd8", "--chart-buy-light": "#8ab8f3", "--chart-buy-dark": "#1f5fae", "--chart-buy-mid": "#7fb2f0",
     "--chart-buy-pale": "#b9d5f7", "--chart-rent": "#0b7a5a", "--chart-rent-light": "#7fd8b6", "--chart-gold": "#b45309", "--chart-red": "#c0392b",
     "--chart-purple": "#7c3aed", "--chart-axis": "#9aa6b2" });
@@ -192,6 +216,10 @@ export class LineChart {
         const dashed = item.values.map((value, i) => [i, value]).filter(([i]) => i >= solidEnd).map(([i, value]) => point(i, value)).join(" ");
         parts.push(`<polyline data-role="forecast" points="${dashed}" fill="none" stroke="${item.color}" stroke-width="3" stroke-dasharray="8 6"/>`);
       }
+      if (LineChart.safe()) {
+        const n = series.indexOf(item), every = Math.max(1, Math.round(count / 9)), offset = Math.round((every * n) / Math.max(1, series.length));
+        for (let i = offset; i < count; i += every) if (Number.isFinite(item.values[i])) parts.push(LineChart.marker(n, x(i), y(item.values[i]), item.color));
+      }
       kinds.forEach((kind, i) => {
         if (kind !== "Estimated" || longRun.has(i)) return;
         const cx = x(i);
@@ -251,8 +279,10 @@ export class LineChart {
         const left = center(i) - group / 2 + n * width;
         const look = forecast ? ` fill-opacity=".45" stroke="${item.color}" stroke-width="1.5" stroke-dasharray="4 3"` : "";
         parts.push(`<rect data-role="bar" x="${left.toFixed(1)}" y="${top.toFixed(1)}" width="${(width - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="${item.color}"${look}><title>${Html.escape(item.name)}</title></rect>`);
+        if (LineChart.safe() && n % 5) parts.push(`<rect data-role="hatch" x="${left.toFixed(1)}" y="${top.toFixed(1)}" width="${(width - 2).toFixed(1)}" height="${h.toFixed(1)}" rx="2" fill="url(#cvd-${n % 5})" pointer-events="none"/>`);
       });
     }
+    if (LineChart.safe()) parts.unshift(LineChart.patterns());
     // Names at the right, like the line chart, so each color is labeled.
     series.forEach((item, n) => {
       parts.push(`<text x="${box.width - box.right + 6}" y="${(box.top + 14 + n * 18).toFixed(1)}" font-size="12" font-weight="700" fill="${item.color}">${Html.escape(item.name)}</text>`);
@@ -271,7 +301,9 @@ export class LineChart {
       const p = (a) => `${(size / 2 + r * Math.cos(a)).toFixed(2)},${(size / 2 + r * Math.sin(a)).toFixed(2)}`;
       const d = part >= 0.9999 ? `M${size / 2},${size / 2 - r}a${r},${r} 0 1 1 -0.01 0` : `M${p(angle)}A${r},${r} 0 ${part > 0.5 ? 1 : 0} 1 ${p(end)}`;
       angle = end;
-      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${stroke}"><title>${Html.escape(s.name)}: ${Html.escape(format(s.value))} (${(part * 100).toFixed(1)}%)</title></path>`;
+      const n = shown.indexOf(s) % 5;
+      const hatch = LineChart.safe() && n ? `<path data-role="hatch" d="${d}" fill="none" stroke="url(#cvd-${n})" stroke-width="${stroke}" pointer-events="none"/>` : "";
+      return `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${stroke}"><title>${Html.escape(s.name)}: ${Html.escape(format(s.value))} (${(part * 100).toFixed(1)}%)</title></path>${hatch}`;
     }).join("");
     const groups = [];
     for (const s of slices) {
@@ -281,10 +313,11 @@ export class LineChart {
     }
     const keys = groups.map((g) => `${g.name ? `<li class="pie-group">${Html.escape(g.name)}</li>` : ""}${g.items.map((s) => {
       const drawn = Number.isFinite(s.value) && s.value > 0;
-      return `<li><span class="swatch" style="background:${s.color}"></span><span class="pie-name">${Html.escape(s.name)}</span><strong>${Html.escape(format(s.value))}</strong>`
+      const n = shown.indexOf(s) % 5;
+      return `<li><span class="swatch${LineChart.safe() && n > 0 ? ` cvd-${n}` : ""}" style="background-color:${s.color}"></span><span class="pie-name">${Html.escape(s.name)}</span><strong>${Html.escape(format(s.value))}</strong>`
         + `<span class="pct">${drawn ? `${((s.value / (sum || 1)) * 100).toFixed(1)}%` : "not shown"}</span></li>`;
     }).join("")}`).join("");
-    return `<div class="pie-view" data-empty="true"><figure class="donut big"><svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${Html.escape(title)}">${sum ? arcs : `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="${stroke}"/>`}`
+    return `<div class="pie-view" data-empty="true"><figure class="donut big"><svg viewBox="0 0 ${size} ${size}" role="img" aria-label="${Html.escape(title)}">${LineChart.safe() ? LineChart.patterns() : ""}${sum ? arcs : `<circle cx="${size / 2}" cy="${size / 2}" r="${r}" fill="none" style="stroke:var(--line)" stroke-width="${stroke}"/>`}`
       + `<text x="${size / 2}" y="${size / 2 - 8}" text-anchor="middle" font-size="13" style="fill:var(--muted)">${Html.escape(center)}</text>`
       + `<text x="${size / 2}" y="${size / 2 + 18}" text-anchor="middle" font-size="22" font-weight="800" style="fill:var(--text)">${Html.escape(format(total))}</text></svg></figure>`
       + `<div class="pie-key"><h4>${Html.escape(title)}</h4><ul>${keys}</ul>${note ? `<p class="note">${Html.escape(note)}</p>` : ""}</div></div>`;

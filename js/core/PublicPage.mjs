@@ -418,11 +418,12 @@ export class PublicPage {
     if (persist) try { globalThis.localStorage?.setItem("mm-layout", on ? JSON.stringify(layout) : ""); } catch { /* storage unavailable */ }
     const top = doc.querySelector(".header-top"), bar = doc.querySelector(".header-bar");
     const brand = doc.querySelector(".site-header .brand, #siteSidebar .brand"), title = doc.querySelector(".page-title"), theme = doc.querySelector("[data-theme-toggle]");
+    const vision = doc.querySelector("[data-vision-toggle]");
     doc.getElementById("betaBar")?.remove();
     doc.getElementById("siteSidebar")?.remove();
     if (!top || !bar) return;
     if (!on) {
-      for (const node of [brand, title, theme]) if (node) bar.appendChild(node);
+      for (const node of [brand, title, theme, vision]) if (node) bar.appendChild(node);
       bar.hidden = false;
       delete root.dataset.layout; delete root.dataset.sidebar; delete root.dataset.titleAlign;
       for (const g of ["title", "header", "sidebar"]) for (const p of ["font", "size", "weight"]) root.style.removeProperty(`--bt-${g}-${p}`);
@@ -440,7 +441,13 @@ export class PublicPage {
     const make = (id, place) => {
       if (id === "brand") return brand;
       if (id === "title") return title;
-      if (id === "theme") return theme;
+      if (id === "theme") {
+        // The color-blind charts switch always travels with the day and night switch, wherever the administrator places it.
+        if (!vision) return theme;
+        const both = doc.createDocumentFragment();
+        for (const node of [theme, vision]) if (node) both.appendChild(node);
+        return both.childNodes.length ? both : null;
+      }
       if (id === "divider") { const d = doc.createElement(place === "header" ? "span" : "hr"); d.className = "beta-divider"; d.setAttribute("aria-hidden", "true"); return d; }
       if (id === "space") { const s = doc.createElement("span"); s.className = "beta-space"; s.setAttribute("aria-hidden", "true"); return s; }
       const [href, label] = PublicPage.LINKS[id] || [];

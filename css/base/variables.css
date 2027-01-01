@@ -400,3 +400,42 @@ input, select, textarea { color: var(--text); }
 :root[data-theme="dark"] img.logo-light { display: none; }
 /* Eye comfort also eases motion and glare a little: no glowing lamps, softer shadows. */
 @media (prefers-reduced-motion: no-preference) { :root[data-theme="comfort"] .lamp { animation: none !important; } }
+
+/* Color-blind charts (the eye switch): the Okabe–Ito colors, which stay apart for red-green and blue-yellow color blindness.
+   Lines also get their own dash patterns and bars their own hatching (LineChart reads data-vision), so no chart relies on color alone. */
+:root[data-vision="safe"] {
+  --chart-buy: #0072b2;
+  --chart-rent: #c46f00;
+  --chart-buy-light: #56b4e9;
+  --chart-rent-light: #a89a00;
+  --chart-buy-dark: #009e73;
+  --chart-buy-mid: #cc79a7;
+  --chart-buy-pale: #8c8c8c;
+  --chart-gold: #a89a00;
+  --chart-red: #d55e00;
+  --chart-purple: #882255;
+}
+:root[data-vision="safe"][data-theme="dark"] {
+  --chart-buy: #56b4e9;
+  --chart-rent: #e69f00;
+  --chart-buy-light: #a6dbf7;
+  --chart-rent-light: #f0e442;
+  --chart-buy-dark: #2fd3a0;
+  --chart-buy-mid: #e8a2cb;
+  --chart-buy-pale: #b5b5b5;
+  --chart-gold: #f0e442;
+  --chart-red: #ff8a4c;
+  --chart-purple: #d38bb8;
+}
+:root[data-vision="safe"][data-theme="comfort"] {
+  --chart-buy: #005f94;
+  --chart-rent: #a65d00;
+  --chart-buy-light: #3f8fc0;
+  --chart-rent-light: #857a00;
+  --chart-buy-dark: #00795a;
+  --chart-buy-mid: #a85a86;
+  --chart-buy-pale: #7a7a7a;
+  --chart-gold: #857a00;
+  --chart-red: #b34a00;
+  --chart-purple: #6e1c45;
+}

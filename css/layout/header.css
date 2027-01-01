@@ -124,3 +124,8 @@
 
 /* A logo chosen in the admin Settings keeps the built-in logo's height and its own shape. */
 .brand img.custom-logo { width: auto; max-width: 180px; height: 35px; object-fit: contain; }
+
+/* Color-blind charts switch: the eye with a half-filled iris. Pressed, it wears a ring so on and off differ by shape, not only by color. */
+.vision-toggle { margin-left: 6px; }
+.vision-toggle[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--gold, #d4a017); }
+.vision-toggle[aria-pressed="true"] svg { transform: scale(1.08); }

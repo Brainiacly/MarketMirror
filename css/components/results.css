@@ -291,3 +291,9 @@
 /* Up front and each month: kept apart from the ending totals, on its own full-width row. */
 .metric.upfront { grid-column: 1 / -1; background: var(--surface-grey); }
 .metric.upfront .value { font-size: 1.15rem; }
+
+/* Color-blind charts: each key swatch carries the same hatching as its slice, so a slice and its name match by pattern too. */
+.swatch.cvd-1 { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .75) 0 2px, transparent 2px 5px); }
+.swatch.cvd-2 { background-image: radial-gradient(rgba(255, 255, 255, .8) 1.4px, transparent 1.6px); background-size: 5px 5px; }
+.swatch.cvd-3 { background-image: repeating-linear-gradient(45deg, rgba(255, 255, 255, .7) 0 1.5px, transparent 1.5px 5px), repeating-linear-gradient(-45deg, rgba(255, 255, 255, .7) 0 1.5px, transparent 1.5px 5px); }
+.swatch.cvd-4 { background-image: repeating-linear-gradient(0deg, rgba(255, 255, 255, .75) 0 2px, transparent 2px 5px); }
