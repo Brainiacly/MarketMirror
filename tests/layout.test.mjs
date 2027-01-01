@@ -26,7 +26,7 @@ test("every public page has the site header, without a link to the page it is on
 test("Admin sign in opens admin.html on this site, which shows the admin pages from the server", () => {
   for (const name of PUBLIC) {
     const html = readFileSync(new URL(`../${name}.html`, import.meta.url), "utf8");
-    assert.match(html, /<a href="admin\.html" data-keep-theme target="_blank" rel="noopener">Admin sign in<span class="phone-hide">&nbsp;\(opens a new tab\)<\/span><\/a>/, name);
+    assert.match(html, /<a href="admin\.html" data-keep-theme target="_blank" rel="noopener" title="Opens in a new tab">Admin sign in<span class="phone-hide">&nbsp;\(opens a new tab\)<\/span><\/a>/, name);
     assert.doesNotMatch(html, /142\.44\.240\.172\/admin/, name);
   }
   assert.throws(() => readdirSync(new URL("../admin/", import.meta.url)), "no copies of the admin pages are published here");
@@ -290,4 +290,10 @@ test("the public model card lists, for each forecast, the periods passed, how fa
   assert.doesNotMatch(html, /Stock returns/);
   assert.equal(ModelCard.checks([{ method: "none" }]), "");
   assert.match(ModelCard.checks([{ name: "X", method: "lstm" }]), /other test periods not recorded/);
+});
+
+test("the footer is the same 46-pixel bar on every page, with the new-tab note for screen readers only", () => {
+  const css = readFileSync(new URL("../css/layout/footer.css", import.meta.url), "utf8");
+  assert.match(css, /\.site-footer \{ flex-wrap: nowrap; height: 46px;/);
+  assert.match(css, /\.footer-links a \.phone-hide \{ position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect\(0 0 0 0\);/);
 });

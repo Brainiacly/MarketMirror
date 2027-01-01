@@ -90,3 +90,11 @@
 }
 /* Signed in: Admin site and Sign out sit where Admin sign in was. */
 .footer-links .admin-corner { display: inline-flex; gap: 14px; margin: 0; }
+
+/* The same bar on every page, public and Admin (the Admin copy is in the server's admin components.css): one line, always 46 pixels tall, at every width. */
+.site-footer { flex-wrap: nowrap; height: 46px; padding-top: 0; padding-bottom: env(safe-area-inset-bottom, 0px); line-height: 1.55; }
+.site-footer .footer-note { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; overflow-wrap: normal; }
+@media (min-width: 641px) { .site-footer .footer-links { flex: none; flex-wrap: nowrap; } }
+.site-footer .footer-links a { white-space: nowrap; }
+/* "(opens a new tab)" is for screen readers; the link's title says it on hover. */
+.footer-links a .phone-hide { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
